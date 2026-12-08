@@ -1,0 +1,332 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String
+  name          String
+  role          UserRole
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  teacherProfile TeacherProfile?
+  studentProfile StudentProfile?
+  parentProfile  ParentProfile?
+  
+  // Materials created by teacher
+  materials      Material[]
+  
+  // Assignments and quizzes created by teacher
+  assignments    Assignment[]
+  quizzes        Quiz[]
+  
+  // Submissions reviewed by teacher
+  reviewedSubmissions Submission[] @relation("TeacherReviews")
+  
+  // Grades assigned by teacher
+  assignedGrades Grade[] @relation("TeacherAssigns")
+  
+  @@index([email])
+  @@index([role])
+}
+
+model TeacherProfile {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Subjects taught by this teacher
+  subjects   Subject[]
+  
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model StudentProfile {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Parent relationships
+  parentLinks ParentStudent[]
+  
+  // Student classes (Many-to-Many)
+  classes    Class[]
+  
+  // Student submissions
+  submissions Submission[]
+  
+  // Student grades
+  grades      Grade[]
+  
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model ParentProfile {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Children monitored by this parent
+  studentLinks ParentStudent[]
+  
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model ParentStudent {
+  id           String   @id @default(uuid())
+  parentId     String
+  parent       ParentProfile @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  studentId    String
+  student      StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  
+  createdAt    DateTime @default(now())
+  
+  @@unique([parentId, studentId])
+}
+
+model Class {
+  id           String   @id @default(uuid())
+  name         String
+  gradeLevel   Int      @db.Integer // Grade 1-6
+  academicYear String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  students     StudentProfile[]
+  subjects     Subject[]
+  materials    Material[]
+  assignments  Assignment[]
+  quizzes      Quiz[]
+  
+  @@index([gradeLevel])
+}
+
+model Subject {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  classId     String
+  class       Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacherId   String?
+  teacher     TeacherProfile? @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  materials   Material[]
+  assignments Assignment[]
+  quizzes     Quiz[]
+  grades      Grade[]
+  
+  @@index([classId])
+  @@index([teacherId])
+}
+
+model Material {
+  id          String         @id @default(uuid())
+  title       String
+  description String?
+  fileUrl     String?
+  fileType    MaterialType?
+  content     String?        // For text-based materials
+  subjectId   String
+  subject     Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacherId   String
+  teacher     User           @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  classId     String
+  class       Class          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  status      MaterialStatus @default(DRAFT)
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  // Relations
+  submissions Submission[]
+  
+  @@index([subjectId])
+  @@index([teacherId])
+  @@index([classId])
+  @@index([status])
+}
+
+model Assignment {
+  id             String            @id @default(uuid())
+  title          String
+  description    String?
+  subjectId      String
+  subject        Subject           @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  classId        String
+  class          Class             @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacherId      String
+  teacher        User              @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  deadline       DateTime
+  maxScore       Int               @default(100)
+  submissionType SubmissionType
+  instructions   String?
+  isActive       Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  // Relations
+  grades         Grade[]
+  submissions    Submission[]
+  
+  @@index([subjectId])
+  @@index([classId])
+  @@index([deadline])
+}
+
+model Quiz {
+  id            String   @id @default(uuid())
+  title         String
+  description   String?
+  subjectId     String
+  subject       Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  classId       String
+  class         Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacherId     String
+  teacher       User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  timeLimit     Int?     // in minutes
+  maxScore      Int      @default(100)
+  passingScore  Int      @default(60)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  questions     Question[]
+  submissions   Submission[]
+  grades        Grade[]
+  
+  @@index([subjectId])
+  @@index([classId])
+}
+
+model Question {
+  id             String         @id @default(uuid())
+  quizId         String
+  quiz           Quiz           @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questionText   String
+  questionType   QuestionType   @default(MULTIPLE_CHOICE)
+  score          Int            @default(10)
+  orderIndex     Int            @default(0)
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+
+  // Relations
+  answers        Answer[]
+  
+  @@index([quizId])
+}
+
+model Answer {
+  id           String   @id @default(uuid())
+  questionId   String
+  question     Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answerText   String
+  isCorrect    Boolean  @default(false)
+  orderIndex   Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([questionId])
+  @@index([isCorrect])
+}
+
+model Submission {
+  id             String   @id @default(uuid())
+  studentId      String
+  student        StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  assignmentId   String?
+  assignment     Assignment? @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  quizId         String?
+  quiz           Quiz? @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  materialId     String?
+  material       Material? @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  submissionText String?
+  fileUrl        String?
+  score          Int?
+  feedback       String?
+  gradedBy       String?
+  gradedByUser   User? @relation("TeacherReviews", fields: [gradedBy], references: [id], onDelete: SetNull)
+  submittedAt    DateTime @default(now())
+  gradedAt       DateTime?
+  isLate         Boolean  @default(false)
+
+  @@index([studentId])
+  @@index([assignmentId])
+  @@index([quizId])
+  @@index([materialId])
+}
+
+model Grade {
+  id           String   @id @default(uuid())
+  studentId    String
+  student      StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subjectId    String
+  subject      Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  assignmentId String?
+  assignment   Assignment? @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  quizId       String?
+  quiz         Quiz? @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  score        Int
+  maxScore     Int
+  percentage   Float    // Calculated field
+  gradeLetter  String?
+  teacherId    String
+  teacher      User     @relation("TeacherAssigns", fields: [teacherId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([studentId])
+  @@index([subjectId])
+  @@index([percentage])
+}
+
+// Enums
+enum UserRole {
+  ADMIN
+  TEACHER
+  STUDENT
+  PARENT
+}
+
+enum MaterialType {
+  PDF
+  VIDEO
+  TEXT
+  IMAGE
+}
+
+enum MaterialStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum SubmissionType {
+  FILE
+  TEXT
+  BOTH
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  SHORT_ANSWER
+}
