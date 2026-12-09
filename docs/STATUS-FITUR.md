@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 2 (`fix/halaman-galat`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 3 (`fix/sesi-isactive`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -16,8 +16,8 @@ Arti status:
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
 | Kebutuhan fungsional (FR) | 6 | 10 | 0 | 14 | 30 |
-| Kebutuhan nonfungsional (NFR) | 3 | 9 | 0 | 6 | 18 |
-| Bug lama B1 s.d. B10 | 4 diperbaiki | 2 | 4 masih ada | | 10 |
+| Kebutuhan nonfungsional (NFR) | 4 | 8 | 0 | 6 | 18 |
+| Bug lama B1 s.d. B10 | 5 diperbaiki | 2 | 3 masih ada | | 10 |
 | Bug baru B11 s.d. B26 | 8 diperbaiki | | 8 terbuka | | 16 |
 | Skenario uji black box (UJ) | 28 lulus | 2 lulus sebagian | | 49 gagal atau belum bisa diuji | 79 |
 
@@ -33,7 +33,7 @@ Gambaran singkat:
 
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
-| FR-ADM-01 | Login admin | **Selesai** | Login dengan role ADMIN masuk ke `/dashboard/admin`. Password salah, email salah, dan role salah ditolak dengan pesan yang sama. Akun nonaktif ditolak. Halaman dijaga `requireAdmin()` | Sesi lama tetap hidup setelah akun dinonaktifkan (B8) |
+| FR-ADM-01 | Login admin | **Selesai** | Login dengan role ADMIN masuk ke `/dashboard/admin`. Password salah, email salah, dan role salah ditolak dengan pesan yang sama. Akun nonaktif ditolak. Halaman dijaga `requireAdmin()` | Tidak ada |
 | FR-ADM-02 | Kelola data guru | **Belum** | Tabel `User` dan `TeacherProfile`. Dashboard admin terus terang menulis bahwa halaman pengelolaan belum tersedia | Halaman dan API kelola guru belum ada (404). Hapus guru berbahaya karena nilai siswa ikut terhapus (B13) |
 | FR-ADM-03 | Kelola siswa dan penempatan kelas | **Belum** | Relasi siswa-kelas ada di skema dan seed | Halaman, API, pindah kelas, dan filter per kelas belum ada |
 | FR-ADM-04 | Kelola orang tua dan tautan ke siswa | **Belum** | Tabel `ParentStudent` (unik per pasangan), seed menautkan 10 pasangan | Halaman dan API kelola akun serta tautan belum ada |
@@ -44,7 +44,7 @@ Gambaran singkat:
 
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
-| FR-GRU-01 | Login guru | **Selesai** | Login TEACHER masuk ke `/dashboard/teacher`, role salah ditolak, halaman dijaga | B8 berlaku umum |
+| FR-GRU-01 | Login guru | **Selesai** | Login TEACHER masuk ke `/dashboard/teacher`, role salah ditolak, halaman dijaga | Tidak ada |
 | FR-GRU-02 | Kelola materi | **Sebagian** | Daftar materi (Draf/Terbit) dan dialog isi. **Buat materi berfungsi** (B1 diperbaiki): hanya untuk mapel yang diampu, kelas diambil dari mapel, judul/status/jenis/URL divalidasi | Belum ada unggah berkas PDF dan input URL video di form (B2). Belum ada ubah dan hapus |
 | FR-GRU-03 | Buat dan kelola tugas | **Sebagian** | Daftar tugas (berjalan/lewat tenggat), form lengkap dengan validasi di browser, tugas tersimpan dan tampil di siswa, jumlah pengumpulan per tugas | Server tidak memvalidasi: judul kosong diterima, field hilang jadi 500, nilai maksimum negatif diterima (B7). Guru bisa membuat tugas di mapel guru lain. Belum ada ubah dan hapus |
 | FR-GRU-04 | Tentukan tenggat tugas | **Sebagian** | Input tenggat wajib, browser menolak tanggal lampau, siswa melihat tenggat | Server menerima tenggat kemarin dan tenggat kosong jadi 500. Tenggat tidak bisa diubah |
@@ -57,7 +57,7 @@ Gambaran singkat:
 
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
-| FR-SIS-01 | Login siswa | **Selesai** | Login STUDENT masuk ke `/dashboard/student`, role salah dan akun nonaktif ditolak | B8 |
+| FR-SIS-01 | Login siswa | **Selesai** | Login STUDENT masuk ke `/dashboard/student`, role salah dan akun nonaktif ditolak | Tidak ada |
 | FR-SIS-02 | Lihat dan akses materi | **Sebagian** | Hanya materi Terbit dari kelas sendiri yang tampil, dikelompokkan per mapel, dengan tombol Unduh bila ada berkas | Belum ada pemutar video. Seed tidak punya berkas, jadi unduh belum terbukti. API membalas 500 untuk orang yang tidak berhak (B4) |
 | FR-SIS-03 | Lihat tugas | **Sebagian** | Tugas kelas sendiri dikelompokkan Perlu dikerjakan, Lewat tenggat, dan Sudah dikumpulkan, lengkap dengan tenggat dan sisa waktu | Umpan balik guru tidak ditampilkan. Belum ada status Terlambat dan Sudah dinilai. Nilai berbeda dengan rekap (B16) |
 | FR-SIS-04 | Kumpulkan tugas | **Belum** | Dialog terus terang menulis bahwa pengumpulan belum tersedia | Belum ada endpoint, form teks/berkas, cek tenggat, dan aturan kirim ulang |
@@ -81,16 +81,16 @@ Gambaran singkat:
 |---|---|---|---|---|
 | FR-UMM-01 | Dwibahasa Indonesia/Inggris | **Selesai** (halaman yang ada) | Tombol bahasa di login, header, dan halaman galat. Kamus `id`/`en` punya kunci yang sama. Default Indonesia, pilihan tersimpan. Halaman 404, galat, dan galat login dwibahasa. Deskripsi halaman ikut bahasa aktif | Halaman admin kelola data dan halaman detail orang tua belum ada, nanti memakai kamus yang sama |
 | FR-UMM-02 | Penilaian otomatis kuis | **Belum** | Kunci jawaban tidak bocor ke siswa | Fungsi `Skor = benar / total x 100`, endpoint kirim, tabel jawaban per soal, dan penulisan nilai belum ada. **Ini inti skripsi** |
-| FR-UMM-03 | Kontrol akses berbasis role | **Sebagian** | Semua halaman yang ada dijaga di server. Role salah dialihkan ke dashboard sendiri. **Semua API membalas 401 tanpa login dan 403 untuk role salah** (B4, B14 diperbaiki). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu | Orang tua dialihkan ke 404 (B11). Validasi field tugas dan kuis belum ada (B7). Sesi tidak dicek ulang (B8) |
-| FR-UMM-04 | Logout | **Selesai** | Tombol Keluar di sidebar, menu akun, dan halaman galat, untuk keempat role. Setelah logout diarahkan ke login. Tombol Back setelah logout tidak membuka halaman lama | Token JWT lama tetap berlaku sampai kedaluwarsa (B8) |
+| FR-UMM-03 | Kontrol akses berbasis role | **Sebagian** | Semua halaman yang ada dijaga di server. Role salah dialihkan ke dashboard sendiri. **Semua API membalas 401 tanpa login dan 403 untuk role salah** (B4, B14 diperbaiki). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu | Validasi field tugas dan kuis belum ada (B7). Sesi kini dibatasi 8 jam dan status akun dicek setiap akses (B8 diperbaiki) |
+| FR-UMM-04 | Logout | **Selesai** | Tombol Keluar di sidebar, menu akun, dan halaman galat, untuk keempat role. Setelah logout diarahkan ke login. Tombol Back setelah logout tidak membuka halaman lama | Tidak ada |
 
 ## 3. Status kebutuhan nonfungsional
 
 | ID | Kebutuhan | Status | Catatan |
 |---|---|---|---|
 | NFR-01 | Password di-hash bcrypt | **Selesai** | 31 dari 31 akun berawalan `$2b$12$` |
-| NFR-02 | Kontrol akses di server | **Sebagian** | B4 dan B14 diperbaiki. Tersisa B7, B8, B9. Belum ada `middleware.ts` |
-| NFR-03 | Sesi terbatas, status akun dicek ulang | **Sebagian** | Sesi 30 hari tanpa cek ulang ke DB (B8, KT-16) |
+| NFR-02 | Kontrol akses di server | **Sebagian** | B4, B8, dan B14 diperbaiki. Tersisa B7 dan B9. Belum ada `middleware.ts` |
+| NFR-03 | Sesi terbatas, status akun dicek ulang | **Selesai** | Sesi paling lama 8 jam sejak login (KT-16). Status dan role akun dicek ke database setiap kali sesi dibaca: akun yang dinonaktifkan atau diubah role-nya langsung kehilangan akses |
 | NFR-04 | Rahasia tidak masuk repositori | **Sebagian** | `.env` aman, **tetapi `elearning-portal.zip` di repo berisi `.env`** (B12). Belum ada `.env.example` |
 | NFR-05 | Kunci jawaban aman, penilaian di server | **Sebagian** | Kunci tidak bocor. Penilaian di server belum ada |
 | NFR-06 | Validasi masukan di server | **Sebagian** | POST materi divalidasi zod dengan pesan per field. Body bukan JSON dijawab 400 di semua POST. Tugas dan kuis menyusul (B7) |
@@ -120,7 +120,7 @@ Gambaran singkat:
 | B5 | Dashboard admin terbuka untuk siapa pun | **Diperbaiki** | |
 | B6 | Halaman materi tanpa cek role di server | **Diperbaiki** | |
 | B7 | POST tugas dan kuis tanpa validasi dan cek kepemilikan | **Masih ada** | `feat/validasi-kuis-server`, `fix/validasi-tugas` |
-| B8 | Sesi 30 hari tanpa cek ulang status akun | **Masih ada** | `fix/sesi-isactive` |
+| B8 | Sesi 30 hari tanpa cek ulang status akun | **Diperbaiki** | `fix/sesi-isactive` |
 | B9 | Orang tua ditolak di semua API data | **Masih ada** | `feat/api-orang-tua` |
 | B10 | Server tidak membatasi tipe soal dan jumlah kunci | **Masih ada** | `feat/validasi-kuis-server` |
 
@@ -153,7 +153,8 @@ Gambaran singkat:
 | Dokumen status dan rencana kerja ini | `docs/status-fitur` | **Selesai**, di-merge lewat PR #2 |
 | Fondasi API: cek akses, kepemilikan mapel, validasi materi | `fix/api-foundation` | **Selesai**, di-merge lewat PR #3 |
 | Judul login menyebut e-learning, bukan portal IPA | `fix/teks-login` | **Selesai**, di-merge lewat PR #4 |
-| Halaman galat dan dashboard sementara orang tua | `fix/halaman-galat` | Menunggu dicek pemilik proyek |
+| Halaman galat dan dashboard sementara orang tua | `fix/halaman-galat` | **Selesai**, di-merge lewat PR #5 |
+| Sesi 8 jam dan cek status akun setiap akses | `fix/sesi-isactive` | Menunggu dicek pemilik proyek |
 
 ## 6. Rencana kerja
 
@@ -173,8 +174,8 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 |---|---|---|---|---|---|
 | 0 | Prasyarat | PR `feat/redesign-ui`, tangani B12 | | B12 | PR selesai, B12 menunggu pemilik repo |
 | 1 | Fondasi | `fix/api-foundation` | 1 | B1, B3, B4, B14, B15, B19, B22, B24 | Selesai (PR #3) |
-| 2 | Fondasi | `fix/halaman-galat` | 0,5 | B11, B20, B21 | Menunggu dicek |
-| 3 | Fondasi | `fix/sesi-isactive` | 0,5 | B8, NFR-03 | Belum mulai |
+| 2 | Fondasi | `fix/halaman-galat` | 0,5 | B11, B20, B21 | Selesai (PR #5) |
+| 3 | Fondasi | `fix/sesi-isactive` | 0,5 | B8, NFR-03 | Menunggu dicek |
 | 4 | Fondasi | `chore/seed-mts` | 1 | B16, B17, B18, B25 | Belum mulai |
 | 5 | M1 Kuis | `feat/validasi-kuis-server` | 0,75 | B7 (kuis), B10, B23 | Belum mulai |
 | 6 | M1 Kuis | `feat/penilaian-otomatis-kuis` | 1,5 | FR-UMM-02, FR-SIS-06, FR-SIS-07, NFR-12 | Belum mulai |
@@ -248,12 +249,14 @@ Hasil: login orang tua lewat form masuk ke `/dashboard/parent`, logout dari side
 
 #### Langkah 3. `fix/sesi-isactive`
 
-Butuh: KT-16.
+Butuh: KT-16 (diputuskan 9 Des 2026: opsi a, 8 jam dan cek setiap akses).
 
-- [ ] Callback `jwt` membaca ulang `isActive` dan `role` dari DB
-- [ ] `maxAge` sesi 8 jam
+- [x] Callback `jwt` membaca ulang `isActive` dan `role` dari DB
+- [x] `maxAge` sesi 8 jam
 
 Uji: nonaktifkan student1 lewat SQL saat sesinya masih hidup. Permintaan berikutnya harus ditolak. Setelah itu aktifkan lagi.
+
+Hasil: login baru mendapat sesi 8 jam. Saat student1 dinonaktifkan lewat SQL, sesi yang masih hidup langsung ditolak (API 401, halaman dialihkan ke login), dan login ulang juga ditolak. Setelah diaktifkan lagi, akses kembali. Mengubah role di database juga memutus sesi. Token uji dengan waktu login 9 jam lalu ditolak, 7,9 jam lalu masih diterima. Sesi 30 hari yang dibuat sebelum perubahan ini dianggap habis, jadi semua pengguna perlu login ulang sekali.
 
 #### Langkah 4. `chore/seed-mts`
 
@@ -466,13 +469,20 @@ Bisa dikerjakan kapan saja.
 - [ ] Ukur NFR-07 dan NFR-08, uji di Firefox, Edge, dan Safari, serta di lebar 1920 px
 - [ ] Sinkronkan status akhir di SRS, PRD, dan dokumen ini
 
-## 7. Keputusan yang masih ditunggu
+## 7. Keputusan
+
+### 7.1 Sudah diputuskan
+
+| Tanggal | Keputusan |
+|---|---|
+| 9 Des 2026 | KT-01 hanya pilihan ganda. KT-02 nilai maksimum kuis 100 tanpa bobot soal. KT-07 tingkat kelas hanya 7/8/9. KT-08 mapel dibuat per kelas. KT-10 refleksi materi dihapus. KT-16 sesi paling lama 8 jam dan status akun dicek setiap akses. Izin menjalankan `db:seed` (database hanya berisi data demo) |
+
+### 7.2 Masih ditunggu
 
 Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urutan kapan keputusan itu dibutuhkan.
 
 | Dibutuhkan sebelum | Keputusan |
 |---|---|
-| Tahap fondasi | KT-01 hanya pilihan ganda. KT-02 nilai maksimum 100 tanpa bobot. KT-07 tingkat 7/8/9. KT-08 mapel per kelas. KT-10 hapus refleksi materi. KT-16 sesi 8 jam. **Izin menjalankan `db:seed`** (menghapus semua data) |
 | M1 Kuis | KT-03 pembulatan nilai. KT-04 kuis sekali kerja. KT-13 KKM dan nilai huruf. KT-14 sumber nilai. KT-20 timer. KT-21 aturan ubah kuis |
 | M3 Tugas | KT-05 kirim setelah tenggat. KT-06 kirim ulang. KT-09 penyimpanan berkas. KT-19 isian tugas teks+berkas. Hapus tugas yang sudah ada kirimannya |
 | M2 Orang tua | KT-23 satu orang tua banyak anak |

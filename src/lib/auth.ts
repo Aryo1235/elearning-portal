@@ -1,8 +1,15 @@
-import { NextAuthOptions } from "next-auth"
+import { NextAuthOptions, Session } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
 import { UserRole } from "@prisma/client"
+
+/**
+ * Batas sesi (KT-16 opsi a): paling lama 8 jam sejak login, tidak diperpanjang oleh aktivitas.
+ * Selain itu status dan role akun dicek ulang ke database setiap kali sesi dibaca (B8), sehingga
+ * akun yang dinonaktifkan admin atau diubah role-nya langsung kehilangan akses.
+ */
+export const SESSION_MAX_AGE_SECONDS = 8 * 60 * 60
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -64,13 +71,15 @@ export const authOptions: NextAuthOptions = {
   ],
   session: {
     strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    maxAge: SESSION_MAX_AGE_SECONDS,
   },
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
         token.role = user.role
         token.id = user.id
+        token.loginAt = Date.now()
+        token.active = true
         // Store additional user data in token
         if (user.role === "TEACHER" && user.teacherProfile) {
           token.teacherProfile = user.teacherProfile
@@ -81,10 +90,26 @@ export const authOptions: NextAuthOptions = {
         if (user.role === "PARENT" && user.parentProfile) {
           token.parentProfile = user.parentProfile
         }
+        return token
       }
+
+      // Setiap kali sesi dibaca (halaman atau API): cek umur sesi lalu status akun di database.
+      // Token lama tanpa loginAt (sesi 30 hari sebelum perubahan ini) dianggap habis.
+      const expired = !token.loginAt || Date.now() - token.loginAt > SESSION_MAX_AGE_SECONDS * 1000
+      if (expired || !token.id) {
+        token.active = false
+        return token
+      }
+      const account = await prisma.user.findUnique({
+        where: { id: token.id },
+        select: { isActive: true, role: true },
+      })
+      token.active = !!account && account.isActive && account.role === token.role
       return token
     },
     async session({ session, token }) {
+      // Sesi tanpa user: requireAuth() mengarahkan ke login dan requireApiRole() membalas 401.
+      if (!token?.active) return { expires: session.expires } as unknown as Session
       if (token) {
         session.user.id = token.id as string
         session.user.role = token.role as UserRole
