@@ -496,7 +496,7 @@ Keterangan kolom:
 | Prakondisi | Akun orang tua aktif |
 | Alur utama | Sama dengan FR-ADM-01; tujuan `/dashboard/parent` |
 | Kriteria penerimaan | Sama dengan FR-ADM-01 butir a-c; halaman tujuan tersedia (bukan 404) |
-| Status | **Sebagian**. Autentikasi berhasil, tetapi redirect ke `/dashboard/parent` yang tidak ada (`src/app/page.tsx:20`, `src/app/auth/login/page.tsx:57`, `src/lib/auth-utils.ts:28`) |
+| Status | **Selesai**. Login PARENT diarahkan ke `/dashboard/parent` (`src/app/dashboard/parent/page.tsx`, dijaga `requireParent()`), halaman sementara dengan menu dan tombol Keluar (`fix/halaman-galat`). Isi dashboard dibangun di FR-ORT-02 s.d. FR-ORT-04 |
 
 #### FR-ORT-02 Lihat Perkembangan Pembelajaran Anak
 
@@ -550,7 +550,7 @@ Keterangan kolom:
 | Prakondisi | Tidak ada |
 | Alur utama | Klik tombol bahasa; seluruh label berganti; pilihan tersimpan |
 | Kriteria penerimaan | a) Seluruh label, tombol, pesan galat, dan pesan konfirmasi di semua halaman berganti bahasa. b) Pilihan bertahan setelah reload dan login ulang di browser yang sama. c) Konten buatan pengguna (judul materi, soal) tidak diterjemahkan. d) Bahasa default Indonesia [Asumsi] (KT-11) |
-| Status | **Selesai** untuk halaman yang sudah ada. Tombol bahasa di halaman login dan header semua halaman (`src/components/language-toggle.tsx`); kamus `src/lib/dictionaries/id.ts` dan `en.ts` (tipe `Dictionary` memaksa kunci identik). Default `id`, pilihan disimpan di `localStorage` (`src/contexts/LanguageContext.tsx`). Semua teks halaman berasal dari kamus. Diuji: ganti EN ke ID di dashboard, tugas, kuis, nilai siswa; pilihan bertahan setelah pindah halaman dan muat ulang. Halaman yang belum dibangun (admin kelola data, orang tua) akan memakai kamus yang sama |
+| Status | **Selesai** untuk halaman yang sudah ada. Tombol bahasa di halaman login dan header semua halaman (`src/components/language-toggle.tsx`); kamus `src/lib/dictionaries/id.ts` dan `en.ts` (tipe `Dictionary` memaksa kunci identik). Default `id`, pilihan disimpan di `localStorage` (`src/contexts/LanguageContext.tsx`). Semua teks halaman berasal dari kamus. Diuji: ganti EN ke ID di dashboard, tugas, kuis, nilai siswa; pilihan bertahan setelah pindah halaman dan muat ulang. Halaman 404, galat, dan galat login juga dwibahasa, dan deskripsi halaman ikut bahasa aktif (`fix/halaman-galat`). Halaman yang belum dibangun (admin kelola data, detail orang tua) akan memakai kamus yang sama |
 
 #### FR-UMM-02 Penilaian Otomatis Kuis Pilihan Ganda
 
@@ -595,8 +595,8 @@ Keterangan kolom:
 
 | Status | Jumlah | ID |
 |---|---|---|
-| Selesai | 5 | FR-ADM-01, FR-GRU-01, FR-SIS-01, FR-UMM-01, FR-UMM-04 |
-| Sebagian | 11 | FR-GRU-02, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-SIS-02, FR-SIS-03, FR-SIS-05, FR-SIS-08, FR-ORT-01, FR-UMM-03 |
+| Selesai | 6 | FR-ADM-01, FR-GRU-01, FR-SIS-01, FR-ORT-01, FR-UMM-01, FR-UMM-04 |
+| Sebagian | 10 | FR-GRU-02, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-SIS-02, FR-SIS-03, FR-SIS-05, FR-SIS-08, FR-UMM-03 |
 | Belum | 14 | FR-ADM-02 s.d. FR-ADM-06, FR-GRU-07, FR-GRU-08, FR-SIS-04, FR-SIS-06, FR-SIS-07, FR-ORT-02 s.d. FR-ORT-04, FR-UMM-02 |
 
 ---
