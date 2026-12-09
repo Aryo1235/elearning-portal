@@ -1,0 +1,74 @@
+import { z } from 'zod'
+import { QUIZ_LIMITS } from '@/lib/schemas/limits'
+
+/** null dan string kosong dari form diperlakukan sama dengan tidak diisi. */
+const blankToUndefined = (value: unknown) =>
+  value === null || (typeof value === 'string' && value.trim() === '') ? undefined : value
+
+/** Teks wajib yang dipangkas. Karakter NUL ditolak karena PostgreSQL tidak bisa menyimpannya (tanpa ini jadi 500). */
+const requiredText = (max: number, message: string) =>
+  z
+    .string({ error: message })
+    .trim()
+    .min(1, message)
+    .max(max)
+    .refine((value) => !value.includes('\u0000'), 'Text contains an invalid character')
+
+const answerSchema = z.object({
+  answerText: requiredText(QUIZ_LIMITS.answerText, 'Option text is required'),
+  isCorrect: z.boolean({ error: 'isCorrect must be true or false' }),
+})
+
+const questionSchema = z
+  .object({
+    questionText: requiredText(QUIZ_LIMITS.questionText, 'Question text is required'),
+    // Hanya pilihan ganda (KT-01). Field boleh tidak dikirim.
+    questionType: z
+      .literal('MULTIPLE_CHOICE', { error: 'Only multiple choice questions are supported' })
+      .default('MULTIPLE_CHOICE'),
+    answers: z
+      .array(answerSchema, { error: 'Options are required' })
+      .min(QUIZ_LIMITS.minOptions, `Each question needs at least ${QUIZ_LIMITS.minOptions} options`)
+      .max(QUIZ_LIMITS.maxOptions, `Each question can have at most ${QUIZ_LIMITS.maxOptions} options`),
+  })
+  .superRefine((question, ctx) => {
+    const keys = question.answers.filter((a) => a.isCorrect).length
+    if (keys !== 1) {
+      ctx.addIssue({ code: 'custom', path: ['answers'], message: 'Each question needs exactly one correct option' })
+    }
+    const texts = question.answers.map((a) => a.answerText.toLocaleLowerCase())
+    if (new Set(texts).size !== texts.length) {
+      ctx.addIssue({ code: 'custom', path: ['answers'], message: 'Options in one question must be different' })
+    }
+  })
+
+// maxScore, passingScore, dan Question.score dari klien diabaikan (zod membuang field yang tidak dikenal):
+// nilai kuis selalu 0-100 tanpa bobot (KT-02), KKM ikut mapel (KT-13).
+export const createQuizSchema = z.object({
+  title: requiredText(QUIZ_LIMITS.title, 'Title is required'),
+  description: z.preprocess(
+    blankToUndefined,
+    z
+      .string()
+      .trim()
+      .max(QUIZ_LIMITS.description)
+      .refine((value) => !value.includes('\u0000'), 'Text contains an invalid character')
+      .optional(),
+  ),
+  subjectId: z.string({ error: 'Subject is required' }).min(1, 'Subject is required'),
+  timeLimit: z.preprocess(
+    blankToUndefined,
+    z.coerce
+      .number({ error: 'Time limit must be a number of minutes' })
+      .int('Time limit must be a whole number of minutes')
+      .min(1, 'Time limit must be at least 1 minute')
+      .max(QUIZ_LIMITS.maxTimeLimit, `Time limit can be at most ${QUIZ_LIMITS.maxTimeLimit} minutes`)
+      .optional(),
+  ),
+  questions: z
+    .array(questionSchema, { error: 'Questions are required' })
+    .min(1, 'A quiz needs at least one question')
+    .max(QUIZ_LIMITS.maxQuestions, `A quiz can have at most ${QUIZ_LIMITS.maxQuestions} questions`),
+})
+
+export type CreateQuizInput = z.infer<typeof createQuizSchema>
