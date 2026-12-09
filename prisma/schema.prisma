@@ -266,7 +266,13 @@ model Submission {
   feedback       String?
   gradedBy       String?
   gradedByUser   User? @relation("TeacherReviews", fields: [gradedBy], references: [id], onDelete: SetNull)
-  submittedAt    DateTime @default(now())
+  // Kuis: startedAt diisi saat siswa mulai (dasar batas waktu, KT-20); submittedAt null selama masih dikerjakan.
+  // Tugas: startedAt null dan submittedAt diisi saat dikumpulkan.
+  startedAt      DateTime?
+  submittedAt    DateTime? @default(now())
+  // Kuis: pilihan jawaban yang tersimpan selama masih dikerjakan ({ idSoal: idOpsi }). Bila waktu habis
+  // tanpa dikirim, server menilai dari sini (KT-20 a). Dikosongkan saat dinilai; hasil akhir ada di QuizAnswer.
+  draftAnswers   Json?
   gradedAt       DateTime?
   isLate         Boolean  @default(false)
 

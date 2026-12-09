@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { jsonError, requireApiRole } from '@/lib/api-guard'
+import { gradeExpiredAttempts } from '@/lib/quiz-attempt'
 
 export async function GET() {
   const { user, response } = await requireApiRole(['TEACHER', 'STUDENT'])
@@ -8,6 +9,8 @@ export async function GET() {
 
   try {
     if (user.role === 'TEACHER') {
+      // Kuis yang waktunya habis tanpa dikirim dinilai dulu supaya rekap lengkap (KT-20 a).
+      await gradeExpiredAttempts({ quiz: { teacherId: user.id } })
       const grades = await prisma.grade.findMany({
         where: {
           teacherId: user.id
@@ -30,7 +33,8 @@ export async function GET() {
           },
           subject: {
             select: {
-              name: true
+              name: true,
+              kkm: true
             }
           },
           assignment: {
@@ -59,6 +63,7 @@ export async function GET() {
         return jsonError(404, 'Student profile not found')
       }
 
+      await gradeExpiredAttempts({ studentId: studentProfile.id })
       const grades = await prisma.grade.findMany({
         where: {
           studentId: studentProfile.id
@@ -66,7 +71,8 @@ export async function GET() {
         include: {
           subject: {
             select: {
-              name: true
+              name: true,
+              kkm: true
             }
           },
           assignment: {

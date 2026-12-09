@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
 import { findWritableSubject } from '@/lib/ownership'
+import { gradeExpiredAttempts } from '@/lib/quiz-attempt'
+import { isAttemptExpired } from '@/lib/quiz-time'
 import { createQuizSchema } from '@/lib/schemas/quiz'
 
 export async function GET() {
@@ -10,6 +12,8 @@ export async function GET() {
 
   try {
     if (user.role === 'TEACHER') {
+      // Pengerjaan yang waktunya habis tanpa dikirim dinilai dulu supaya jumlah pengumpulan lengkap.
+      await gradeExpiredAttempts({ quiz: { teacherId: user.id } })
       const quizzes = await prisma.quiz.findMany({
         where: {
           teacherId: user.id
@@ -28,7 +32,8 @@ export async function GET() {
           },
           _count: {
             select: {
-              submissions: true,
+              // Hanya pengerjaan yang sudah dikirim; yang masih dikerjakan belum dihitung.
+              submissions: { where: { submittedAt: { not: null } } },
               questions: true
             }
           }
@@ -52,56 +57,33 @@ export async function GET() {
       }
 
       const classIds = studentProfile.classes.map(c => c.id)
+      // Pengerjaan yang waktunya habis tanpa dikirim dinilai dari jawaban tersimpan (KT-20 a).
+      await gradeExpiredAttempts({ studentId: studentProfile.id })
 
+      // Soal tidak dikirim di daftar: soal baru dikirim saat siswa mulai (POST /api/quizzes/[id]/start),
+      // supaya tidak bisa dibaca sebelum hitung mundur berjalan.
       const quizzes = await prisma.quiz.findMany({
         where: {
           classId: { in: classIds },
           isActive: true
         },
-        include: {
-          teacher: {
-            select: {
-              name: true
-            }
-          },
-          subject: {
-            select: {
-              name: true
-            }
-          },
-          // Soal yang dinonaktifkan tidak dikirim ke siswa dan tidak ikut dinilai.
-          questions: {
-            where: { isActive: true },
-            select: {
-              id: true,
-              questionText: true,
-              questionType: true,
-              score: true,
-              orderIndex: true,
-              answers: {
-                select: {
-                  id: true,
-                  answerText: true,
-                  orderIndex: true
-                },
-                orderBy: {
-                  orderIndex: 'asc'
-                }
-              }
-            },
-            orderBy: {
-              orderIndex: 'asc'
-            }
-          },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          timeLimit: true,
+          maxScore: true,
+          createdAt: true,
+          teacher: { select: { name: true } },
+          subject: { select: { name: true, kkm: true } },
+          _count: { select: { questions: { where: { isActive: true } } } },
           submissions: {
-            where: {
-              studentId: studentProfile.id
-            },
-            select: {
-              id: true,
-              score: true,
-              submittedAt: true
-            }
+            where: { studentId: studentProfile.id },
+            select: { id: true, score: true, startedAt: true, submittedAt: true }
+          },
+          grades: {
+            where: { studentId: studentProfile.id },
+            select: { percentage: true }
           }
         },
         orderBy: {
@@ -109,7 +91,20 @@ export async function GET() {
         }
       })
 
-      return NextResponse.json(quizzes)
+      // Waktu habis dihitung dengan jam server, bukan jam perangkat siswa yang bisa salah.
+      const now = Date.now()
+      return NextResponse.json(
+        quizzes.map((quiz) => ({
+          ...quiz,
+          submissions: quiz.submissions.map((attempt) => ({
+            ...attempt,
+            expired:
+              attempt.submittedAt === null &&
+              attempt.startedAt !== null &&
+              isAttemptExpired(attempt.startedAt, quiz.timeLimit, now),
+          })),
+        })),
+      )
     }
   } catch (error) {
     console.error('Error fetching quizzes:', error)

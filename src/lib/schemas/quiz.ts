@@ -72,3 +72,30 @@ export const createQuizSchema = z.object({
 })
 
 export type CreateQuizInput = z.infer<typeof createQuizSchema>
+
+/**
+ * Jawaban siswa: id soal ke id opsi (null = dikosongkan). Dipakai saat menyimpan draf dan saat mengirim.
+ * Skor, jumlah benar, atau field lain dari klien diabaikan (SRS 4.4 butir 4).
+ */
+export const quizAnswersSchema = z.object({
+  answers: z
+    .record(z.string(), z.string().nullable(), { error: 'answers must map question ids to option ids' })
+    .refine((answers) => Object.keys(answers).length <= 500, 'Too many answers'),
+})
+
+/**
+ * Pilihan yang disimpan selama kuis dikerjakan. at = kapan dipilih (milidetik, jam server menurut perkiraan
+ * browser), supaya kiriman lama dari tab atau perangkat lain tidak menimpa pilihan yang lebih baru.
+ */
+export const quizPicksSchema = z.object({
+  picks: z
+    .array(
+      z.object({
+        questionId: z.string({ error: 'questionId is required' }),
+        answerId: z.string().nullable(),
+        at: z.number({ error: 'at must be a timestamp in milliseconds' }).int().nonnegative(),
+      }),
+      { error: 'picks must be a list' },
+    )
+    .max(500, 'Too many picks'),
+})

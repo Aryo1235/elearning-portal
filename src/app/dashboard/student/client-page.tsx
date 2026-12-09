@@ -8,11 +8,12 @@ import { FocusBlock, FocusMeta, FocusTitle } from '@/components/focus-block'
 import { buttonClasses } from '@/components/ui/button'
 import { MonoDate } from '@/components/ui/mono-date'
 import { Row, RowList } from '@/components/ui/rows'
-import { Score } from '@/components/ui/score'
+import { GradeScore } from '@/components/grade-score'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { StatusText } from '@/components/ui/status'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { dayAndMonth, formatDateTime } from '@/lib/format'
+import { quizState } from '@/lib/quiz-status'
 import { useFetch, useNow } from '@/lib/use-fetch'
 import type { StudentAssignment, StudentGrade, StudentQuiz } from '@/types/api'
 
@@ -53,7 +54,11 @@ export default function StudentDashboardClient({ user }: { user: ShellUser }) {
   const upcoming = pending.filter((a) => new Date(a.deadline).getTime() >= now)
   // Lewat tenggat: yang paling baru lewat di atas.
   const overdue = pending.filter((a) => new Date(a.deadline).getTime() < now).reverse()
-  const pendingQuizzes = (quizzes.data ?? []).filter((q) => q.submissions.length === 0)
+  // Kuis yang masih bisa dikerjakan: belum dimulai atau sedang dikerjakan dan waktunya belum habis.
+  const pendingQuizzes = (quizzes.data ?? []).filter((q) => {
+    const state = quizState(q)
+    return state === 'todo' || state === 'inProgress'
+  })
 
   // Isi blok fokus: tugas dengan tenggat terdekat, lalu kuis yang belum dikerjakan,
   // lalu tugas yang sudah lewat tenggat tapi belum dikumpulkan.
@@ -104,7 +109,7 @@ export default function StudentDashboardClient({ user }: { user: ShellUser }) {
           }
           action={
             <Link href="/student/quizzes" className={buttonClasses('inverse')}>
-              {t.doQuiz}
+              {quizState(quiz) === 'inProgress' ? dict.quizzes.resume : t.doQuiz}
             </Link>
           }
         >
@@ -112,7 +117,7 @@ export default function StudentDashboardClient({ user }: { user: ShellUser }) {
           <FocusMeta>
             {quiz.subject.name}
             <span aria-hidden="true"> · </span>
-            {fill(t.quizQuestions, { n: quiz.questions.length })}
+            {fill(t.quizQuestions, { n: quiz._count.questions })}
             {quiz.timeLimit !== null && (
               // Batas waktu sudah tampil besar di kolom kiri (aria-hidden); di sini untuk pembaca layar.
               <span className="sr-only">, {fill(dict.time.minutesLong, { n: quiz.timeLimit })}</span>
@@ -200,12 +205,18 @@ export default function StudentDashboardClient({ user }: { user: ShellUser }) {
                       <>
                         {quiz.subject.name}
                         <span aria-hidden="true"> · </span>
-                        {fill(t.quizRow, { n: quiz.questions.length })}
+                        {fill(t.quizRow, { n: quiz._count.questions })}
                       </>
                     }
-                    status={<StatusText tone="muted">{t.quizNotTaken}</StatusText>}
+                    status={
+                      quizState(quiz) === 'inProgress' ? (
+                        <StatusText tone="due">{dict.quizzes.statusInProgress}</StatusText>
+                      ) : (
+                        <StatusText tone="muted">{t.quizNotTaken}</StatusText>
+                      )
+                    }
                     href="/student/quizzes"
-                    actionLabel={t.doQuiz}
+                    actionLabel={quizState(quiz) === 'inProgress' ? dict.quizzes.resume : t.doQuiz}
                   />
                 ))}
               </RowList>
@@ -257,7 +268,7 @@ export default function StudentDashboardClient({ user }: { user: ShellUser }) {
                       {grade.assignment ? t.kindAssignment : t.kindQuiz}
                     </>
                   }
-                  status={<Score value={grade.score} max={grade.maxScore} size="md" />}
+                  status={<GradeScore value={grade.percentage} kkm={grade.subject.kkm} align="right" />}
                 />
               )
             })}

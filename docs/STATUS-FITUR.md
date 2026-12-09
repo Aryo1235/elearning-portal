@@ -15,16 +15,17 @@ Arti status:
 
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
-| Kebutuhan fungsional (FR) | 7 | 9 | 0 | 14 | 30 |
-| Kebutuhan nonfungsional (NFR) | 4 | 8 | 0 | 6 | 18 |
+| Kebutuhan fungsional (FR) | 11 | 8 | 0 | 11 | 30 |
+| Kebutuhan nonfungsional (NFR) | 7 | 7 | 0 | 4 | 18 |
 | Bug lama B1 s.d. B10 | 6 diperbaiki | 3 | 1 masih ada | | 10 |
 | Bug baru B11 s.d. B26 | 13 diperbaiki | | 3 terbuka | | 16 |
-| Skenario uji black box (UJ) | 31 lulus | 3 lulus sebagian | | 45 gagal atau belum bisa diuji | 79 |
+| Skenario uji black box (UJ) | 41 lulus | 2 lulus sebagian | | 36 gagal atau belum bisa diuji | 79 |
 
 Gambaran singkat:
 
 - **Yang sudah jalan:** login dan logout keempat role, dwibahasa (termasuk halaman 404 dan galat), tampilan baru (sidebar dan header), daftar materi, tugas, kuis, serta nilai untuk guru dan siswa, dan guru membuat materi. Semua API membalas 401/403/400 dengan benar. Orang tua masuk ke dashboard sementara, tidak lagi 404.
-- **Yang belum ada sama sekali:** siswa mengirim kuis dan tugas, penilaian otomatis, guru menilai tugas, halaman orang tua, dan semua halaman kelola data admin.
+- **Inti skripsi sudah jalan (langkah 6):** siswa mengerjakan kuis dengan hitung mundur, mengirim, dan langsung melihat nilai otomatis beserta Tuntas/Belum tuntas.
+- **Yang belum ada sama sekali:** siswa mengirim tugas, guru melihat hasil kuis per siswa, guru menilai tugas, halaman orang tua, dan semua halaman kelola data admin.
 - **Yang menghambat semuanya:** tidak adanya validasi field tugas di server (B7 bagian tugas). Validasi kuis sudah lengkap sejak langkah 5. Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
@@ -61,10 +62,10 @@ Gambaran singkat:
 | FR-SIS-02 | Lihat dan akses materi | **Sebagian** | Hanya materi Terbit dari kelas sendiri yang tampil, dikelompokkan per mapel, dengan tombol Unduh bila ada berkas | Belum ada pemutar video. Seed tidak punya berkas, jadi unduh belum terbukti. API membalas 500 untuk orang yang tidak berhak (B4) |
 | FR-SIS-03 | Lihat tugas | **Sebagian** | Tugas kelas sendiri dikelompokkan Perlu dikerjakan, Lewat tenggat, dan Sudah dikumpulkan, lengkap dengan tenggat dan sisa waktu | Umpan balik guru tidak ditampilkan. Belum ada status Terlambat dan Sudah dinilai. Nilai berbeda dengan rekap (B16) |
 | FR-SIS-04 | Kumpulkan tugas | **Belum** | Dialog terus terang menulis bahwa pengumpulan belum tersedia | Belum ada endpoint, form teks/berkas, cek tenggat, dan aturan kirim ulang |
-| FR-SIS-05 | Kerjakan kuis | **Sebagian** | Dialog kuis dengan navigasi antarsoal, satu pilihan per soal, jawaban tersimpan saat pindah soal, penghitung soal terjawab. Kunci tidak bocor | Belum ada hitung mundur dan kirim otomatis. Belum ada penanda soal mana yang belum dijawab |
-| FR-SIS-06 | Kirim jawaban kuis | **Belum** | Tombol Kirim dinonaktifkan dengan keterangan, tanpa pesan palsu | Belum ada endpoint kirim dan transaksi. Tabel jawaban per soal dan constraint satu pengerjaan per siswa sudah ada (langkah 5) |
-| FR-SIS-07 | Lihat nilai kuis langsung | **Belum** | Daftar kuis dapat menampilkan skor bila ada pengerjaan | Belum ada pengiriman, layar hasil, dan rekap. Seed sengaja tidak membuat skor kuis |
-| FR-SIS-08 | Lihat rekap nilai | **Sebagian** | Rekap per mapel dengan rata-rata, hanya nilai milik sendiri, ringkasan di dashboard | Nilai kuis tidak pernah muncul. Nilai tugas di rekap berbeda dengan di halaman tugas (B16). Semua nilai masih dari seed |
+| FR-SIS-05 | Kerjakan kuis | **Selesai** | Kuis dimulai di server (waktu mulai tercatat, soal tanpa kunci). Navigasi antarsoal, satu pilihan per soal, setiap pilihan langsung tersimpan di server (cadangan di perangkat bila koneksi putus), pengerjaan yang waktunya habis tanpa dikirim dinilai dari jawaban tersimpan, penghitung soal terjawab, hitung mundur dari jam server dan kirim otomatis saat waktu habis, konfirmasi yang menyebut nomor soal kosong | Tidak ada |
+| FR-SIS-06 | Kirim jawaban kuis | **Selesai** | POST `/api/quizzes/[id]/submit`: jawaban per soal, `Submission`, dan `Grade` dalam satu transaksi. Satu kali pengerjaan (409 untuk kiriman kedua). Kiriman lewat batas waktu + 60 detik ditolak | Tidak ada |
+| FR-SIS-07 | Lihat nilai kuis langsung | **Selesai** | Layar hasil langsung setelah kirim: nilai, "8 dari 10 soal benar", Tuntas/Belum tuntas, KKM. Nilai sama di daftar kuis, rekap siswa, dan rekap guru | Tidak ada |
+| FR-SIS-08 | Lihat rekap nilai | **Sebagian** | Rekap per mapel dengan rata-rata dan KKM, hanya nilai milik sendiri, ringkasan di dashboard. Nilai kuis masuk otomatis dengan label "Dinilai otomatis" dan Tuntas/Belum tuntas | Nilai tugas masih dari seed sampai guru bisa menilai tugas (langkah 12) |
 
 ### 2.4 Orang tua
 
@@ -80,7 +81,7 @@ Gambaran singkat:
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
 | FR-UMM-01 | Dwibahasa Indonesia/Inggris | **Selesai** (halaman yang ada) | Tombol bahasa di login, header, dan halaman galat. Kamus `id`/`en` punya kunci yang sama. Default Indonesia, pilihan tersimpan. Halaman 404, galat, dan galat login dwibahasa. Deskripsi halaman ikut bahasa aktif | Halaman admin kelola data dan halaman detail orang tua belum ada, nanti memakai kamus yang sama |
-| FR-UMM-02 | Penilaian otomatis kuis | **Belum** | Kunci jawaban tidak bocor ke siswa | Fungsi `Skor = benar / total x 100`, endpoint kirim, dan penulisan nilai belum ada (tabel jawaban per soal sudah ada sejak langkah 5). **Ini inti skripsi** |
+| FR-UMM-02 | Penilaian otomatis kuis | **Selesai** | `src/lib/grading.ts`: `Skor = benar / total x 100`, soal kosong dan opsi soal lain dihitung salah. Dipakai POST kirim kuis. Lulus semua baris tabel SRS 4.5 | Tidak ada |
 | FR-UMM-03 | Kontrol akses berbasis role | **Sebagian** | Semua halaman yang ada dijaga di server. Role salah dialihkan ke dashboard sendiri. **Semua API membalas 401 tanpa login dan 403 untuk role salah** (B4, B14 diperbaiki). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu | Validasi field tugas belum ada (B7 bagian tugas). Sesi kini dibatasi 8 jam dan status akun dicek setiap akses (B8 diperbaiki) |
 | FR-UMM-04 | Logout | **Selesai** | Tombol Keluar di sidebar, menu akun, dan halaman galat, untuk keempat role. Setelah logout diarahkan ke login. Tombol Back setelah logout tidak membuka halaman lama | Tidak ada |
 
@@ -92,14 +93,14 @@ Gambaran singkat:
 | NFR-02 | Kontrol akses di server | **Sebagian** | B4, B8, dan B14 diperbaiki. Tersisa B7 dan B9. Belum ada `middleware.ts` |
 | NFR-03 | Sesi terbatas, status akun dicek ulang | **Selesai** | Sesi paling lama 8 jam sejak login (KT-16). Status dan role akun dicek ke database setiap kali sesi dibaca: akun yang dinonaktifkan atau diubah role-nya langsung kehilangan akses |
 | NFR-04 | Rahasia tidak masuk repositori | **Sebagian** | `.env` aman, **tetapi `elearning-portal.zip` di repo berisi `.env`** (B12). Belum ada `.env.example` |
-| NFR-05 | Kunci jawaban aman, penilaian di server | **Sebagian** | Kunci tidak bocor. Penilaian di server belum ada |
+| NFR-05 | Kunci jawaban aman, penilaian di server | **Selesai** | Kunci tidak pernah dikirim ke siswa (daftar, mulai, kirim). Nilai dihitung di server; `score` dari klien diabaikan |
 | NFR-06 | Validasi masukan di server | **Sebagian** | POST materi divalidasi zod dengan pesan per field. Body bukan JSON dijawab 400 di semua POST. **POST kuis divalidasi zod** (langkah 5). Tugas menyusul (B7 bagian tugas) |
 | NFR-07 | Waktu respons halaman dan API | **Belum** | Belum diukur |
-| NFR-08 | Waktu penilaian otomatis | **Belum** | Fiturnya belum ada |
+| NFR-08 | Waktu penilaian otomatis | **Selesai** | Kuis 50 soal: kirim sampai respons nilai 0,09 detik (build produksi lokal) |
 | NFR-09 | Antarmuka responsif | **Sebagian** | Lulus di 320 s.d. 1440 px untuk halaman yang ada. Lebar 1920 px, halaman orang tua, dan halaman admin belum diuji |
 | NFR-10 | Dwibahasa menyeluruh | **Selesai** (halaman yang ada) | Lihat FR-UMM-01 |
 | NFR-11 | Kode rapi dan terketik | **Sebagian** | `tsc`: 0 error. `eslint src`: 0 error, 0 warning. `npm run lint` gagal karena ikut memeriksa `.kilo` (B26). Belum ada migrasi Prisma |
-| NFR-12 | Integritas data nilai | **Belum** | Constraint unik (`studentId`, `quizId`) sudah ada (langkah 5). Transaksi kirim kuis belum ada |
+| NFR-12 | Integritas data nilai | **Selesai** | Kirim kuis dalam satu transaksi dengan constraint unik (`studentId`, `quizId`). Lima kiriman bersamaan: satu tersimpan, empat 409 |
 | NFR-13 | Kompatibilitas browser | **Belum** | Belum diuji di Firefox, Edge, dan Safari |
 | NFR-14 | Portabilitas OS | **Sebagian** | Jalan di Linux. Windows dan macOS belum diuji |
 | NFR-15 | HTTPS di produksi | **Belum** | Tergantung hosting |
@@ -156,7 +157,8 @@ Gambaran singkat:
 | Halaman galat dan dashboard sementara orang tua | `fix/halaman-galat` | **Selesai**, di-merge lewat PR #5 |
 | Sesi 8 jam dan cek status akun setiap akses | `fix/sesi-isactive` | **Selesai**, di-merge lewat PR #6 |
 | Data demo MTs: kelas VII-IX, kuis 10 soal, nilai tugas konsisten | `chore/seed-mts` | **Selesai**, di-merge lewat PR #7 |
-| Validasi kuis di server, form 2-6 opsi, KKM per mapel | `feat/validasi-kuis-server` | Menunggu dicek pemilik proyek |
+| Validasi kuis di server, form 2-6 opsi, KKM per mapel | `feat/validasi-kuis-server` | **Selesai**, di-merge lewat PR #8 |
+| Penilaian otomatis kuis, hitung mundur, simpan jawaban di server, KKM | `feat/penilaian-otomatis-kuis` | **Selesai**, di-merge lewat PR #9 |
 
 ## 6. Rencana kerja
 
@@ -179,11 +181,11 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 2 | Fondasi | `fix/halaman-galat` | 0,5 | B11, B20, B21 | Selesai (PR #5) |
 | 3 | Fondasi | `fix/sesi-isactive` | 0,5 | B8, NFR-03 | Selesai (PR #6) |
 | 4 | Fondasi | `chore/seed-mts` | 1 | B16, B17, B18, B25 | Selesai (PR #7) |
-| 5 | M1 Kuis | `feat/validasi-kuis-server` | 0,75 | B7 (kuis), B10, B23 | Menunggu dicek |
-| 6 | M1 Kuis | `feat/penilaian-otomatis-kuis` | 1,5 | FR-UMM-02, FR-SIS-06, FR-SIS-07, NFR-12 | Belum mulai |
+| 5 | M1 Kuis | `feat/validasi-kuis-server` | 0,75 | B7 (kuis), B10, B23 | Selesai (PR #8) |
+| 6 | M1 Kuis | `feat/penilaian-otomatis-kuis` | 1,5 | FR-UMM-02, FR-SIS-05, FR-SIS-06, FR-SIS-07, NFR-05, NFR-08, NFR-12 | Selesai (PR #9) |
 | 7 | M1 Kuis | `feat/hasil-kuis-guru` | 1 | FR-GRU-07 | Belum mulai |
 | 8 | M1 Kuis | `feat/kelola-kuis` | 1 | FR-GRU-05 | Belum mulai |
-| 9 | M1 Kuis | `feat/timer-kuis` | 1 | FR-SIS-05 | Belum mulai |
+| 9 | M1 Kuis | `feat/timer-kuis` | 1 | FR-SIS-05 | Digabung ke langkah 6 |
 | 10 | M3 Tugas | `fix/validasi-tugas` | 0,5 | B7 (tugas), FR-GRU-04 | Belum mulai |
 | 11 | M3 Tugas | `feat/pengumpulan-tugas-teks` | 1,5 | FR-SIS-03, FR-SIS-04 | Belum mulai |
 | 12 | M3 Tugas | `feat/penilaian-tugas` | 1,5 | FR-GRU-08, FR-SIS-08 | Belum mulai |
@@ -211,7 +213,7 @@ Ada tiga titik pemeriksaan:
 - **Setelah langkah 14:** alur tugas lengkap dari guru ke siswa dan kembali ke guru.
 - **Setelah langkah 23:** semua 30 kebutuhan fungsional punya implementasi.
 
-Kalau waktu mepet, ada tiga langkah yang paling aman ditunda: 9 (timer), 23 (statistik admin), dan 14 (ubah/hapus tugas).
+Kalau waktu mepet, ada dua langkah yang paling aman ditunda: 23 (statistik admin) dan 14 (ubah/hapus tugas). Langkah 9 (timer) sudah digabung ke langkah 6.
 
 ### 6.2 Rincian per langkah
 
@@ -291,18 +293,24 @@ Hasil: 23 kasus POST `/api/quizzes` diuji dengan curl. Kuis valid (2, 4, dan 6 o
 
 #### Langkah 6. `feat/penilaian-otomatis-kuis` (inti skripsi)
 
-Butuh: KT-03, KT-04, KT-14, KT-21.
+Butuh: KT-03, KT-04, KT-14, KT-20, KT-21 (semua sudah diputuskan).
 
-- [ ] Fungsi murni `src/lib/grading.ts`: `Skor = benar / total × 100`, soal kosong dihitung salah, opsi dari soal lain dihitung salah
-- [ ] Uji fungsi dengan tabel SRS 4.5: 8 dari 10 = 80, 0 benar, semua benar, nilai pecahan
-- [ ] Skema `Submission.startedAt` dan alur mulai kuis (KT-20 a: hitung mundur, kirim otomatis, toleransi server 60 detik)
-- [ ] `POST /api/quizzes/[id]/submit`: hanya siswa kelas itu, skor dari klien diabaikan, `Submission` + `QuizAnswer` + `Grade` ditulis dalam satu transaksi, kiriman kedua 409
-- [ ] Label Tuntas/Belum tuntas dari `Subject.kkm` di samping nilai kuis (KT-13)
-- [ ] UI: tombol Kirim aktif, konfirmasi bila ada soal kosong, keadaan mengirim dan galat, layar hasil "8 dari 10 benar, nilai 80"
-- [ ] Nilai kuis muncul di `/student/grades`
+- [x] Fungsi murni `src/lib/grading.ts`: `Skor = benar / total × 100`, soal kosong dihitung salah, opsi dari soal lain dihitung salah
+- [x] Uji fungsi dengan tabel SRS 4.5: 8 dari 10 = 80, 0 benar, semua benar, nilai pecahan
+- [x] Skema `Submission.startedAt` (dan `submittedAt` boleh kosong selama dikerjakan) serta `POST /api/quizzes/[id]/start` (KT-20 a: hitung mundur, kirim otomatis, toleransi server 60 detik)
+- [x] `POST /api/quizzes/[id]/submit`: hanya siswa kelas itu, skor dari klien diabaikan, `Submission` + `QuizAnswer` + `Grade` ditulis dalam satu transaksi, kiriman kedua 409
+- [x] Label Tuntas/Belum tuntas dari `Subject.kkm` di samping nilai kuis dan tugas (KT-13), di daftar kuis, rekap siswa, rekap guru, dan dashboard siswa
+- [x] UI: tombol Kirim aktif, konfirmasi yang menyebut nomor soal kosong, keadaan mengirim dan galat, layar hasil "8 dari 10 soal benar, nilai 80"
+- [x] Nilai kuis muncul di `/student/grades` dengan label "Dinilai otomatis"
+- [x] Isi langkah 9 ikut dikerjakan: hitung mundur, kirim otomatis, penanda soal kosong. Konfirmasi saat menutup dialog diganti keterangan bahwa waktu tetap berjalan dan pilihan tersimpan
+- [x] Jawaban tersimpan di server setiap dipilih (`PUT /api/quizzes/[id]/answers`, `Submission.draftAnswers`). Bila waktu habis tanpa dikirim (perangkat mati, browser ditutup), server menilai jawaban tersimpan saat daftar kuis atau nilai dibuka siswa maupun guru
 
 Uji: UJ-52 s.d. UJ-57, UJ-69 s.d. UJ-72.
 Selesai bila: FR-UMM-02, FR-SIS-06, dan FR-SIS-07 berstatus Selesai.
+
+Hasil: fungsi penilaian lulus 17 kasus (semua baris tabel SRS 4.5, kuis tanpa soal ditolak, batas KKM 75). Lewat API di build produksi: kirim sebelum mulai 409; mulai mengirim 10 soal tanpa kunci dan mulai ulang memakai waktu mulai yang sama; 8 dari 10 dengan `score: 100` palsu tersimpan 80 (`Submission` 80, 10 baris `QuizAnswer`, `Grade` 80/100, `gradedBy` kosong); kiriman kedua dan mulai setelah kirim 409; kuis kelas lain 404; guru 403; tanpa login 401; body rusak 400; 7 dari 9 (satu soal dinonaktifkan) tersimpan 78 dan tampil 77,78; kiriman 21 menit 30 detik pada kuis 20 menit ditolak 409, kiriman 20 menit 30 detik diterima; lima kiriman bersamaan menghasilkan satu 201 dan empat 409; kuis yang semua soalnya nonaktif 422; hitungan pengumpulan guru hanya menghitung yang sudah dikirim; kuis 50 soal dinilai dalam 0,09 detik (37 dari 50 = 74, Belum tuntas). Di browser (1280 px dan 360 px, bahasa Indonesia dan Inggris): kerjakan kuis 8 benar, 1 salah, 1 kosong, konfirmasi menyebut soal kosong, hasil 80 Tuntas KKM 75; keluar di tengah kuis, daftar menampilkan "Sedang dikerjakan" dan "Lanjutkan kuis", pilihan kembali saat dilanjutkan; waktu habis mengirim otomatis dan menampilkan hasil; pengerjaan yang lewat batas tanpa terkirim dinilai dari jawaban tersimpan (lihat paragraf berikut); rekap siswa, rekap guru, dan dashboard menampilkan nilai dengan Tuntas/Belum tuntas. Tidak ada galat di konsol. Review kode independen menemukan 8 masalah dan semuanya diperbaiki lalu diuji ulang. Status waktu habis di daftar kini dihitung dengan jam server, bukan jam perangkat. Kuis yang dinonaktifkan guru saat dikerjakan (404) dan sesi yang habis (401) menampilkan pesan yang jelas, tidak lagi "periksa koneksi" yang bisa dicoba terus; galat server 500 tetap bisa dicoba lagi tanpa kehilangan pilihan. Fokus papan ketik pindah ke isi layar setiap kali layar berganti, dan ke kelompok Sudah dikerjakan setelah dialog ditutup. Konfirmasi menampilkan nomor soal kosong yang bisa diklik. Teks Inggris "1 minutes" diperbaiki.
+
+Penilaian saat waktu habis tanpa dikirim (atas permintaan pengguna, 9 Des 2026): simpan draf sebelum mulai 409, tanpa login 401, guru 403, body rusak 400; 8 jawaban dikirim dan 6 tersimpan (id soal asing dan opsi soal lain dibuang); mulai ulang mengembalikan 6 jawaban tersimpan. Setelah waktu habis, daftar kuis siswa, daftar kuis guru pemilik, dan rekap nilai guru pemilik masing-masing menilai draf 5 benar, 1 salah, 4 kosong menjadi 50 (10 baris `QuizAnswer`, satu `Grade`, `submittedAt` = batas waktu, draf dikosongkan); guru lain tidak memicu penilaian; delapan permintaan daftar bersamaan menghasilkan satu nilai. Kirim, simpan, atau mulai yang terlambat dijawab 409 `expired` dan yang dinilai draf, bukan isi kiriman (kiriman 10 benar tetap 50). Kiriman 30 detik lewat batas masih diterima. Kuis tanpa batas waktu tidak pernah dinilai otomatis. Di browser: 4 soal dijawab, sambungan ke server diblokir, pesan "Jawaban terakhir belum tersimpan" muncul, lalu hilang dan jawaban ke-5 tersimpan setelah sambungan pulih; penyimpanan perangkat dihapus, waktu dibuat habis, daftar kuis dan halaman nilai menampilkan nilai dengan Belum tuntas, KKM 75. Review kode independen menemukan 7 masalah dan semuanya diperbaiki lalu diuji ulang: draf kini disimpan per soal dengan waktu pilih (pilihan lama dari tab atau perangkat lain ditolak, salinan usang di perangkat tidak lagi menimpa jawaban server; diuji di browser), perangkat hanya mengirim ulang pilihan yang belum dikonfirmasi, antrean simpan berhenti saat dialog ditutup dan pilihan yang belum terkirim dikirim sekali lagi (diuji: soal ke-6 yang dipilih saat sambungan diblokir tetap sampai setelah Keluar), baris pengerjaan dikunci saat menyimpan dan menilai (10 simpanan bersamaan tersimpan semua; simpanan dan penilaian bersamaan menghasilkan satu nilai), dan id kuis yang bukan UUID (mis. berisi NUL) dijawab 404, bukan 500.
 
 #### Langkah 7. `feat/hasil-kuis-guru`
 
@@ -321,13 +329,11 @@ Uji: UJ-34.
 
 #### Langkah 9. `feat/timer-kuis`
 
-Butuh: KT-20.
+Digabung ke langkah 6, karena hitung mundur dan kirim otomatis (KT-20 a) dibutuhkan alur mulai dan kirim kuis.
 
-- [ ] `POST /api/quizzes/[id]/start` mencatat waktu mulai
-- [ ] Hitung mundur, kirim otomatis saat waktu habis, server menerima toleransi 60 detik
-- [ ] Penanda soal yang belum dijawab, dan konfirmasi sebelum menutup dialog kuis
-
-Uji: kuis dengan batas waktu 1 menit.
+- [x] `POST /api/quizzes/[id]/start` mencatat waktu mulai
+- [x] Hitung mundur, kirim otomatis saat waktu habis, server menerima toleransi 60 detik
+- [x] Penanda soal yang belum dijawab. Konfirmasi sebelum menutup dialog diganti keterangan di soal pertama, karena pilihan tetap tersimpan dan kuis bisa dilanjutkan
 
 #### Langkah 10. `fix/validasi-tugas`
 
@@ -484,7 +490,7 @@ Bisa dikerjakan kapan saja.
 | Tanggal | Keputusan |
 |---|---|
 | 9 Des 2026 | KT-01 hanya pilihan ganda. KT-02 nilai maksimum kuis 100 tanpa bobot soal. KT-07 tingkat kelas hanya 7/8/9. KT-08 mapel dibuat per kelas. KT-10 refleksi materi dihapus. KT-16 sesi paling lama 8 jam dan status akun dicek setiap akses. Izin menjalankan `db:seed` (database hanya berisi data demo) |
-| 9 Des 2026 | KT-03 nilai disimpan bulat di `score`, 2 desimal di `Grade.percentage` dan itu yang ditampilkan. KT-04 kuis hanya sekali dikerjakan. KT-14 `Grade` untuk rekap, `Submission` untuk detail. KT-20 hitung mundur dan kirim otomatis, toleransi server 60 detik. KT-21 kuis yang sudah dikerjakan terkunci, hanya bisa dinonaktifkan |
+| 9 Des 2026 | KT-03 nilai disimpan bulat di `score`, 2 desimal di `Grade.percentage` dan itu yang ditampilkan. KT-04 kuis hanya sekali dikerjakan. KT-14 `Grade` untuk rekap, `Submission` untuk detail. KT-20 hitung mundur dan kirim otomatis, toleransi server 60 detik; jawaban tersimpan di server setiap dipilih dan dinilai bila waktu habis tanpa dikirim. KT-21 kuis yang sudah dikerjakan terkunci, hanya bisa dinonaktifkan |
 | 9 Des 2026 | KT-13 KKM dipakai, disimpan per mapel. Belum ada angka nasional (KKM/KKTP ditetapkan tiap sekolah), jadi semua mapel diisi 75 sebagai angka sementara sampai MTs Persis 1 Bogor memberi angka resmi. Nilai huruf A/B/C/D tidak dipakai |
 
 ### 7.2 Masih ditunggu
@@ -502,7 +508,7 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 
 Dari 79 skenario di SRS bagian 8:
 
-- **Lulus (31):**
+- **Lulus (41):**
   - UJ-01 s.d. 04: login admin.
   - UJ-18, 19: login guru.
   - UJ-22, 23, 25: validasi judul materi, mapel yang tidak diampu, materi Draf tidak tampil ke siswa.
@@ -511,11 +517,13 @@ Dari 79 skenario di SRS bagian 8:
   - UJ-37: kunci jawaban tidak bocor ke siswa.
   - UJ-43, 44: login siswa.
   - UJ-46: materi kelas sendiri.
+  - UJ-52 s.d. 57: kerjakan kuis, tidak bisa mengerjakan ulang, kirim lengkap, kirim kosong dengan konfirmasi, klik ganda, nilai langsung tampil (langkah 6).
   - UJ-59: nilai milik sendiri.
   - UJ-60, 61: login orang tua masuk ke dashboardnya, password salah ditolak.
   - UJ-67, 68: dwibahasa.
+  - UJ-69 s.d. 72: nilai sempurna, nilai pecahan 77,78, skor palsu dari klien diabaikan, opsi soal lain dihitung salah (langkah 6).
   - UJ-73 s.d. 76: kontrol akses halaman dan API.
   - UJ-77: orang tua ditolak di API.
   - UJ-78, 79: logout dari dashboard mana pun, tombol Back setelah logout.
-- **Lulus sebagian (3):** UJ-47, UJ-52, dan UJ-32 (kuis tanpa soal ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris, bukan "Minimal satu soal").
-- **Gagal atau belum bisa diuji (45):** semua skenario admin kelola data, kirim kuis dan tugas, penilaian, orang tua, dan validasi tugas di server. Penyebabnya fitur belum ada atau bug di bagian 4.
+- **Lulus sebagian (2):** UJ-47 dan UJ-32 (kuis tanpa soal ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris, bukan "Minimal satu soal").
+- **Gagal atau belum bisa diuji (36):** semua skenario admin kelola data, kirim tugas, hasil kuis untuk guru, penilaian tugas, orang tua, dan validasi tugas di server. Penyebabnya fitur belum ada atau bug di bagian 4.
