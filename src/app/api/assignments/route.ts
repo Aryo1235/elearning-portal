@@ -42,7 +42,8 @@ export async function GET(request: Request) {
           },
           submissions: {
             select: {
-              id: true
+              id: true,
+              score: true
             }
           }
         },

@@ -3,5 +3,5 @@ import StudentGradesClient from './client-page'
 
 export default async function StudentGradesPage() {
   const user = await requireStudent()
-  return <StudentGradesClient user={user} />
+  return <StudentGradesClient user={{ name: user.name, role: user.role }} />
 }

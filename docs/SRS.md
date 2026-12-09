@@ -204,7 +204,7 @@ Keterangan kolom:
 | Prakondisi | Akun Admin aktif (`isActive = true`) tersedia di tabel `User` |
 | Alur utama | 1) Buka `/auth/login`. 2) Pilih role Admin, isi email dan password. 3) Sistem memverifikasi email, status aktif, password (bcrypt), dan kecocokan role. 4) Sistem membuat sesi dan mengarahkan ke `/dashboard/admin` |
 | Kriteria penerimaan | a) Kredensial benar mengarah ke `/dashboard/admin`. b) Password salah, email tidak terdaftar, akun nonaktif, atau role tidak cocok menampilkan pesan galat dan tetap di halaman login. c) Pesan galat tidak membedakan "email tidak ada" dan "password salah" |
-| Status | **Selesai** untuk login. Bukti: `src/lib/auth.ts` (authorize, cek role baris 44), `src/app/auth/login/page.tsx:35-59`. Catatan: halaman tujuan tidak dijaga (B5) |
+| Status | **Selesai** untuk login. Bukti: `src/lib/auth.ts` (authorize, cek role baris 44), `src/app/auth/login/page.tsx`. Halaman tujuan sudah dijaga `requireAdmin()` (B5 diperbaiki di branch `feat/redesign-ui`) |
 
 #### FR-ADM-02 Kelola Data Guru (CRUD)
 
@@ -297,7 +297,7 @@ Keterangan kolom:
 | Prakondisi | Guru login; guru menjadi pengampu minimal satu mapel |
 | Alur utama | 1) Buka `/teacher/materials`. 2) Klik tambah materi. 3) Pilih mapel dan kelas (hanya yang diampu), isi judul, deskripsi, jenis materi; unggah berkas, isi URL video, atau tulis teks. 4) Pilih status. 5) Simpan |
 | Kriteria penerimaan | a) Materi Terbit tampil di halaman siswa kelas tujuan; materi Draf tidak tampil. b) Judul, mapel, kelas wajib. c) Guru tidak dapat membuat materi untuk mapel yang tidak diampunya (403). d) Materi dapat diubah dan dihapus oleh pembuatnya. e) Berkas dokumen dan video dapat dibuka siswa |
-| Status | **Sebagian**. Daftar dan modal lihat berfungsi (`src/app/teacher/materials/page.tsx`, GET `/api/materials`). Pembuatan selalu gagal (B1, B2). Tombol Edit/Delete tanpa handler (`page.tsx:197-210`). Tidak ada unggah berkas dan tidak ada input URL. Halaman tidak dijaga di server (B6) |
+| Status | **Sebagian**. Daftar dan dialog lihat berfungsi (`src/app/teacher/materials/client-page.tsx`, GET `/api/materials`). Form sudah punya pilihan mapel (kelas diturunkan dari mapel), tetapi pembuatan tetap gagal 403 karena B1; pesan galatnya tampil jelas di form. Tombol Edit/Delete tanpa aksi sudah dihapus. Tidak ada unggah berkas dan tidak ada input URL (B2 sebagian). Halaman dijaga `requireTeacher()` di server (B6 diperbaiki) |
 
 #### FR-GRU-03 Buat dan Kelola Tugas
 
@@ -403,7 +403,7 @@ Keterangan kolom:
 | Prakondisi | Siswa login dan terdaftar di kelas |
 | Alur utama | 1) Buka `/student/materials`. 2) Pilih materi. 3) Sistem menampilkan isi teks, tautan dokumen, atau pemutar video |
 | Kriteria penerimaan | a) Hanya materi Terbit dan aktif dari kelas siswa yang tampil. b) Materi Draf dan materi kelas lain tidak tampil. c) Dokumen dapat dibuka/diunduh. d) Video dapat diputar di halaman atau dibuka di tautannya |
-| Status | **Sebagian**. Daftar dan modal teks berfungsi (`src/app/student/materials/page.tsx`, GET `/api/student/materials`); unduh via `window.open(fileUrl)` (baris 156, 219). Tidak ada pemutar video. Halaman tidak dijaga di server (B6). Teks halaman belum dwibahasa |
+| Status | **Sebagian**. Daftar per mapel dan dialog isi materi berfungsi (`src/app/student/materials/client-page.tsx`, GET `/api/student/materials`); unduh lewat link berkas. Tidak ada pemutar video. Halaman dijaga `requireStudent()` di server (B6 diperbaiki). Teks halaman sudah dwibahasa |
 
 #### FR-SIS-03 Lihat Tugas dari Guru
 
@@ -550,7 +550,7 @@ Keterangan kolom:
 | Prakondisi | Tidak ada |
 | Alur utama | Klik tombol bahasa; seluruh label berganti; pilihan tersimpan |
 | Kriteria penerimaan | a) Seluruh label, tombol, pesan galat, dan pesan konfirmasi di semua halaman berganti bahasa. b) Pilihan bertahan setelah reload dan login ulang di browser yang sama. c) Konten buatan pengguna (judul materi, soal) tidak diterjemahkan. d) Bahasa default Indonesia [Asumsi] (KT-11) |
-| Status | **Sebagian**. Switcher dan kamus ada (`src/contexts/LanguageContext.tsx`, `src/components/ui/language-switcher/language-switcher.tsx`, `src/lib/dictionaries/en.ts`, `id.ts`; kunci kedua kamus identik). Default `en` (`LanguageContext.tsx:24`). Halaman `student/materials`, `teacher/materials`, `student/quizzes`, `student/grades`, `teacher/quizzes`, `teacher/grades` masih teks Inggris hardcode. Teks masih bertema SD (`id.ts:35`) |
+| Status | **Selesai** untuk halaman yang sudah ada. Tombol bahasa di halaman login dan header semua halaman (`src/components/language-toggle.tsx`); kamus `src/lib/dictionaries/id.ts` dan `en.ts` (tipe `Dictionary` memaksa kunci identik). Default `id`, pilihan disimpan di `localStorage` (`src/contexts/LanguageContext.tsx`). Semua teks halaman berasal dari kamus. Diuji: ganti EN ke ID di dashboard, tugas, kuis, nilai siswa; pilihan bertahan setelah pindah halaman dan muat ulang. Halaman yang belum dibangun (admin kelola data, orang tua) akan memakai kamus yang sama |
 
 #### FR-UMM-02 Penilaian Otomatis Kuis Pilihan Ganda
 
@@ -576,7 +576,7 @@ Keterangan kolom:
 | Prakondisi | Tidak ada |
 | Alur utama | 1) Permintaan masuk. 2) Server membaca sesi. 3) Tanpa sesi: halaman dialihkan ke login, API mengembalikan 401. 4) Role tidak sesuai: halaman dialihkan ke dashboard role sendiri, API mengembalikan 403. 5) Data dibatasi pada kepemilikan (guru: mapel/kelas yang diampu; siswa: dirinya; orang tua: anak terhubung) |
 | Kriteria penerimaan | a) Semua route `/admin/*`, `/dashboard/admin` hanya untuk ADMIN; `/teacher/*` hanya TEACHER; `/student/*` hanya STUDENT; `/parent/*`, `/dashboard/parent` hanya PARENT. b) API mengembalikan 401/403, bukan 500. c) Guru tidak dapat membuat konten untuk mapel/kelas yang tidak diampu. d) Akun yang dinonaktifkan kehilangan akses paling lambat pada permintaan berikutnya [Asumsi] (NFR-03) |
-| Status | **Sebagian**. `requireX()` dipakai di sebagian besar `page.tsx` (`src/lib/auth-utils.ts`). Celah: B4, B5, B6, B7, B8, B9. Tidak ada `middleware.ts` |
+| Status | **Sebagian**. `requireX()` dipakai di semua `page.tsx` yang ada (`src/lib/auth-utils.ts`); B5 dan B6 diperbaiki (siswa yang membuka `/dashboard/admin` atau `/teacher/materials` dialihkan ke dashboard sendiri, tanpa login dialihkan ke `/auth/login`). Celah tersisa: B4, B7, B8, B9. Tidak ada `middleware.ts` |
 
 #### FR-UMM-04 Logout
 
@@ -589,14 +589,14 @@ Keterangan kolom:
 | Prakondisi | Pengguna login |
 | Alur utama | Klik Logout; sesi dihapus; pengguna diarahkan ke `/auth/login` |
 | Kriteria penerimaan | a) Setelah logout, membuka halaman terproteksi mengarah ke login. b) Tombol Back browser tidak menampilkan data terproteksi yang baru |
-| Status | **Selesai** dengan catatan. `signOut()` di `src/components/navigation.tsx:89` tanpa `callbackUrl`, sehingga browser kembali ke URL saat itu; karena `/dashboard/admin` tidak dijaga (B5), dashboard admin tetap tampil setelah logout |
+| Status | **Selesai**. `signOut({ callbackUrl: '/auth/login' })` di sidebar dan menu akun (`src/components/app-shell.tsx`). Diuji: klik Keluar mengarah ke `/auth/login`, lalu membuka `/student/assignments` dialihkan ke login |
 
 ### 3.6 Ringkasan Status
 
 | Status | Jumlah | ID |
 |---|---|---|
-| Selesai | 4 | FR-ADM-01, FR-GRU-01, FR-SIS-01, FR-UMM-04 |
-| Sebagian | 12 | FR-GRU-02, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-SIS-02, FR-SIS-03, FR-SIS-05, FR-SIS-08, FR-ORT-01, FR-UMM-01, FR-UMM-03 |
+| Selesai | 5 | FR-ADM-01, FR-GRU-01, FR-SIS-01, FR-UMM-01, FR-UMM-04 |
+| Sebagian | 11 | FR-GRU-02, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-SIS-02, FR-SIS-03, FR-SIS-05, FR-SIS-08, FR-ORT-01, FR-UMM-03 |
 | Belum | 14 | FR-ADM-02 s.d. FR-ADM-06, FR-GRU-07, FR-GRU-08, FR-SIS-04, FR-SIS-06, FR-SIS-07, FR-ORT-02 s.d. FR-ORT-04, FR-UMM-02 |
 
 ---
@@ -1080,8 +1080,8 @@ Aplikasi mengakses PostgreSQL hanya melalui Prisma Client (`src/lib/prisma.ts`, 
 | NFR-06 | Keamanan | Validasi masukan di server | Semua POST/PATCH divalidasi skema zod; masukan tidak valid menghasilkan 400 dengan pesan, bukan 500 | Turunan | Belum (zod terpasang, tidak dipakai di API) |
 | NFR-07 | Kinerja | Waktu respons halaman dan API | Pada jaringan 10 Mbps dan 50 pengguna bersamaan: halaman tampil < 3 detik, API baca < 1 detik (p95) [Asumsi] (KT-17) | Turunan | Belum diukur |
 | NFR-08 | Kinerja | Waktu penilaian otomatis | Kirim kuis 50 soal sampai nilai tampil < 2 detik (p95) [Asumsi] (KT-17) | Turunan (Bab 2.1.4 "ditampilkan langsung") | Belum |
-| NFR-09 | Usability | Antarmuka responsif | Tanpa scroll horizontal pada lebar 360 px s.d. 1920 px; target sentuh minimal 44 x 44 px | Turunan | Sebagian (Tailwind responsif, belum diuji) |
-| NFR-10 | Usability | Dwibahasa menyeluruh | 100% teks antarmuka berasal dari kamus `id`/`en`; tidak ada teks hardcode | Bab 1.6 | Sebagian (lihat FR-UMM-01) |
+| NFR-09 | Usability | Antarmuka responsif | Tanpa scroll horizontal pada lebar 360 px s.d. 1920 px; target sentuh minimal 44 x 44 px | Turunan | Selesai untuk halaman yang ada (diuji tanpa scroll horizontal di 320, 360, 390, 768, 1024, 1280, 1440 px; kontrol minimal 44 px). Lebar 1920 px belum diuji langsung |
+| NFR-10 | Usability | Dwibahasa menyeluruh | 100% teks antarmuka berasal dari kamus `id`/`en`; tidak ada teks hardcode | Bab 1.6 | Selesai untuk halaman yang ada (lihat FR-UMM-01) |
 | NFR-11 | Pemeliharaan | Kode terstruktur dan terketik | `tsc --noEmit` dan `npm run lint` tanpa error; perubahan skema melalui `prisma migrate` | Turunan | Sebagian (TypeScript strict; belum ada migrasi; ada `any` di API) |
 | NFR-12 | Keandalan | Integritas data pengumpulan dan nilai | Penulisan `Submission` + `QuizAnswer` + `Grade` dalam satu transaksi; constraint unik mencegah duplikasi; tidak ada nilai yang hilang pada klik ganda | Turunan | Belum |
 | NFR-13 | Kompatibilitas | Browser modern | Berfungsi pada dua versi terbaru Chrome, Firefox, Edge, dan Safari (desktop dan mobile) [Asumsi untuk daftar browser] (KT-17) | Bab 3.2.2 butir 2.b.7 ("browser modern") | Belum diuji |
@@ -1089,7 +1089,7 @@ Aplikasi mengakses PostgreSQL hanya melalui Prisma Client (`src/lib/prisma.ts`, 
 | NFR-15 | Keamanan | HTTPS di produksi | Seluruh akses produksi melalui HTTPS; `NEXTAUTH_URL` memakai `https://` | Turunan | Belum (tergantung hosting) |
 | NFR-16 | Keamanan | Batas unggah berkas | Tipe yang diizinkan: PDF, DOC/DOCX, JPG/PNG, MP4 [Asumsi]; ukuran maksimum 10 MB dokumen, 100 MB video [Asumsi] (KT-09) | Turunan | Belum (fitur unggah belum ada) |
 | NFR-17 | Lingkungan | Perangkat keras pengguna | Dapat dipakai pada komputer, laptop, atau perangkat dengan browser dan koneksi internet | Bab 3.2.2 butir 2.a | Selesai (aplikasi web) |
-| NFR-18 | Usability | Pesan galat dapat dipahami | Setiap penolakan (validasi, akses, deadline) menampilkan pesan dalam bahasa aktif yang menyebut penyebabnya | Turunan | Sebagian |
+| NFR-18 | Usability | Pesan galat dapat dipahami | Setiap penolakan (validasi, akses, deadline) menampilkan pesan dalam bahasa aktif yang menyebut penyebabnya | Turunan | Sebagian (validasi di form dan keadaan error tiap halaman sudah dwibahasa dan menyebut penyebab; validasi server belum ada, B7) |
 
 ---
 
@@ -1184,8 +1184,8 @@ Jenis: P = positif, N = negatif.
 Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk Bab IV):
 
 - **Diperkirakan lulus**: UJ-01 s.d. UJ-04, UJ-18, UJ-19, UJ-25 (filter `status: 'PUBLISHED'` di `src/app/api/student/materials/route.ts`; seed memuat materi Draf), UJ-26, UJ-37, UJ-43, UJ-46 (filter kelas siswa, `src/app/api/student/materials/route.ts:23-30`), UJ-47, UJ-59 (`/api/grades` hanya memakai profil siswa dari sesi), UJ-61, UJ-68 (bahasa disimpan di `localStorage`, `src/contexts/LanguageContext.tsx:29-38`), UJ-75 (POST `/api/quizzes` oleh siswa dibalas 401, `src/app/api/quizzes/route.ts:128-130`), UJ-77 (GET `/api/assignments` oleh PARENT dibalas 403, `src/app/api/assignments/route.ts:105`).
-- **UJ-78 lulus sebagian**: `signOut()` memuat ulang URL saat itu, lalu halaman yang dijaga `requireX()` mengalihkan ke `/auth/login`. Gagal bila logout dilakukan dari `/dashboard/admin` (B5) atau halaman materi (B6), karena halaman itu tetap tampil. UJ-79 bergantung pada cache browser dan perlu diuji langsung.
-- **Gagal karena cacat kode**: UJ-73 untuk `/dashboard/admin` (B5). UJ-74 (B6: `/teacher/materials` adalah client component; `requireTeacher` hanya di-import dan tidak dipanggil, dan tidak ada `middleware.ts`, sehingga halaman tetap tampil dan fetch `/api/materials` berakhir 500). UJ-76 (500, B4). UJ-20, UJ-23 (B1, B2). UJ-27 dan UJ-28 (B7; tugas tanpa judul berakhir 500, bukan 400). UJ-32 (B7; kuis dengan `questions: []` tersimpan tanpa soal dengan status 200). UJ-35, UJ-36 (B10). UJ-60 (404).
+- **UJ-78 lulus** (diuji di branch `feat/redesign-ui`): Keluar mengarah ke `/auth/login` dan halaman terproteksi setelahnya dialihkan ke login. UJ-79 bergantung pada cache browser dan perlu diuji langsung. **UJ-73 dan UJ-74 lulus** setelah B5 dan B6 diperbaiki. **UJ-67 dan UJ-68 lulus** (ganti bahasa di setiap halaman, pilihan tersimpan).
+- **Gagal karena cacat kode**: UJ-76 (500, B4). UJ-20, UJ-23 (B1, B2). UJ-27 dan UJ-28 (B7; tugas tanpa judul berakhir 500, bukan 400). UJ-32 (B7; kuis dengan `questions: []` tersimpan tanpa soal dengan status 200). UJ-35, UJ-36 (B10). UJ-60 (404).
 - **Sisanya** gagal karena fitur belum ada.
 
 ---
@@ -1264,11 +1264,11 @@ Catatan untuk PRD: tabel pertanyaan terbuka di PRD Bagian 11.3 (Q1 s.d. Q5) adal
 | Kode | Uraian | Lokasi |
 |---|---|---|
 | B1 | POST `/api/materials` membandingkan `Subject.teacherId` (TeacherProfile.id) dengan `user.id` (User.id), sehingga guru selalu mendapat 403 | `src/app/api/materials/route.ts:65-70` |
-| B2 | Form materi tidak memiliki pilihan mapel/kelas dan input berkas/URL, sehingga POST selalu 400 | `src/app/teacher/materials/page.tsx` (formData baris 38-39); `route.ts:56-61` |
+| B2 | **Sebagian diperbaiki** (`feat/redesign-ui`): form sudah punya pilihan mapel dan kelas. Input berkas/URL belum ada. Dulu: form materi tidak memiliki pilihan mapel/kelas dan input berkas/URL, sehingga POST selalu 400 | `src/app/teacher/materials/page.tsx` (formData baris 38-39); `route.ts:56-61` |
 | B3 | Rujukan guru tidak konsisten: `Subject.teacherId` ke TeacherProfile, tabel lain ke User | `prisma/schema.prisma` |
 | B4 | `redirect()` di dalam `try/catch` pada API membuat akses tanpa sesi berstatus 500, bukan 401/403 | `src/app/api/materials/route.ts`, `src/app/api/student/materials/route.ts` |
-| B5 | `requireAdmin()` dikomentari, `/dashboard/admin` dapat dibuka siapa pun | `src/app/dashboard/admin/page.tsx:5` |
-| B6 | Halaman materi guru dan siswa adalah client component tanpa pemeriksaan role di server | `src/app/teacher/materials/page.tsx:5`, `src/app/student/materials/page.tsx:5` |
+| B5 | **Diperbaiki** (`feat/redesign-ui`). Dulu: `requireAdmin()` dikomentari, `/dashboard/admin` dapat dibuka siapa pun | `src/app/dashboard/admin/page.tsx` |
+| B6 | **Diperbaiki** (`feat/redesign-ui`): `page.tsx` menjadi server component yang memanggil `requireTeacher()` / `requireStudent()`. Dulu: halaman materi adalah client component tanpa pemeriksaan role di server | `src/app/teacher/materials/page.tsx`, `src/app/student/materials/page.tsx` |
 | B7 | POST tugas dan kuis tanpa validasi input dan tanpa cek kepemilikan mapel/kelas. Pada kuis, `questions: []` diterima sehingga kuis tanpa soal tersimpan dengan status 200 (melanggar FR-GRU-05 kriteria a dan Bagian 4.6), sedangkan `questions` undefined menyebabkan 500. Pada tugas, field wajib yang kosong (mis. `title`) menyebabkan 500, bukan 400 | `src/app/api/assignments/route.ts`, `src/app/api/quizzes/route.ts` |
 | B8 | Role dan status akun disimpan di JWT 30 hari tanpa pengecekan ulang ke basis data | `src/lib/auth.ts:66-67` |
 | B9 | Role PARENT ditolak di semua endpoint data; `requireParent` tidak dipakai; ADMIN hanya punya akses materi | `src/lib/auth-utils.ts`, `src/app/api/*` |

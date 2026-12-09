@@ -1,201 +1,162 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Navigation } from '@/components/navigation'
-import { Search, Filter, Download, ChevronDown } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { useLanguage } from '@/contexts/LanguageContext'
+import { useState } from 'react'
+import { AppShell, PageHeader, ShellUser } from '@/components/app-shell'
+import { Field, controlClass } from '@/components/ui/field'
+import { MonoDate } from '@/components/ui/mono-date'
+import { Row, RowList } from '@/components/ui/rows'
+import { Score } from '@/components/ui/score'
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
+import { fill, useLanguage } from '@/contexts/LanguageContext'
+import { dayAndMonth, formatDate } from '@/lib/format'
+import { useFetch } from '@/lib/use-fetch'
+import type { TeacherGrade } from '@/types/api'
 
-interface Grade {
-  id: string
-  score: number
-  maxScore: number
-  percentage: number
-  gradeLetter: string | null
-  createdAt: string
-  student: {
-    user: {
-      name: string
-      email: string
-    }
-    classes: {
-      name: string
-    }[]
-  }
-  subject: {
-    name: string
-  }
-  assignment: {
-    title: string
-  } | null
-  quiz: {
-    title: string
-  } | null
-}
+/** Kepala kolom bergaya label (DESIGN.md 5.1): 13px 500 `muted`, tanpa latar. */
+const th = 'px-4 pb-3 text-left align-bottom text-[13px] leading-[18px] font-medium whitespace-nowrap text-muted'
+// Baseline: nama, judul, angka nilai, dan tanggal sejajar walau ukuran hurufnya berbeda.
+const td = 'px-4 py-5 align-baseline'
 
-interface TeacherGradesClientProps {
-  user: any
-}
+export default function TeacherGradesClient({ user }: { user: ShellUser }) {
+  const { dict, locale } = useLanguage()
+  const t = dict.grades
+  const { data, loading, error, reload } = useFetch<TeacherGrade[]>('/api/grades')
+  const [query, setQuery] = useState('')
 
-export default function TeacherGradesClient({ user }: TeacherGradesClientProps) {
-  const { dict } = useLanguage()
-  const [grades, setGrades] = useState<Grade[]>([])
-  const [loading, setLoading] = useState(true)
-  const [searchTerm, setSearchTerm] = useState('')
-
-  useEffect(() => {
-    fetchGrades()
-  }, [])
-
-  const fetchGrades = async () => {
-    try {
-      const response = await fetch('/api/grades')
-      if (response.ok) {
-        const data = await response.json()
-        setGrades(data)
-      }
-    } catch (error) {
-      console.error('Error fetching grades:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const filteredGrades = grades.filter(grade => 
-    grade.student.user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    grade.subject.name.toLowerCase().includes(searchTerm.toLowerCase())
+  const all = data ?? []
+  const q = query.trim().toLowerCase()
+  const grades = all.filter(
+    (g) => !q || g.student.user.name.toLowerCase().includes(q) || g.subject.name.toLowerCase().includes(q),
   )
+  const itemType = (g: TeacherGrade) => (g.assignment ? t.assignment : t.quiz)
+  const itemTitle = (g: TeacherGrade) => g.assignment?.title ?? g.quiz?.title
+  const className = (g: TeacherGrade) => g.student.classes[0]?.name ?? '-'
 
-  const getGradeColor = (percentage: number) => {
-    if (percentage >= 90) return 'text-green-600 bg-green-100'
-    if (percentage >= 80) return 'text-blue-600 bg-blue-100'
-    if (percentage >= 70) return 'text-yellow-600 bg-yellow-100'
-    if (percentage >= 60) return 'text-orange-600 bg-orange-100'
-    return 'text-red-600 bg-red-100'
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6">
-        <Navigation userRole="TEACHER" />
-        <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-        </div>
-      </div>
-    )
-  }
+  // Lead berisi fakta dari data: jumlah nilai dan jumlah siswa yang dinilai.
+  const studentCount = new Set(all.map((g) => g.student.user.email)).size
+  const lead =
+    all.length > 0
+      ? fill(t.teacherLead, {
+          grades: all.length === 1 ? t.countOne : fill(t.countMany, { n: all.length }),
+          students: studentCount === 1 ? t.studentCountOne : fill(t.studentCountMany, { n: studentCount }),
+        })
+      : t.teacherSubtitle
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6">
-      <Navigation userRole="TEACHER" />
-      
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-          <div>
-            <h1 className="text-4xl font-bold text-gray-800 mb-2">
-              Gradebook
-            </h1>
-            <p className="text-gray-600 text-lg">
-              Monitor student performance and progress
+    <AppShell user={user}>
+      <PageHeader title={t.teacherTitle} lead={lead} />
+
+      {loading ? (
+        <ListSkeleton rows={5} />
+      ) : error ? (
+        <ErrorState onRetry={reload} message={t.loadError} />
+      ) : all.length === 0 ? (
+        <EmptyState message={t.teacherEmpty} />
+      ) : (
+        <div className="space-y-8">
+          <div className="max-w-md">
+            <Field id="grade-search" label={t.search}>
+              <input
+                id="grade-search"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-describedby={q ? 'grade-search-count' : undefined}
+                className={controlClass}
+              />
+            </Field>
+            <p id="grade-search-count" role="status" className="mt-2 text-sm leading-[22px] text-muted">
+              {q && grades.length > 0 ? fill(t.filteredCount, { shown: grades.length, total: all.length }) : ''}
             </p>
           </div>
-          
-          <div className="flex gap-2">
-            <Button variant="outline" className="flex items-center gap-2">
-              <Download className="w-4 h-4" />
-              Export CSV
-            </Button>
-          </div>
-        </div>
 
-        {/* Filters */}
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6 flex flex-col md:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-            <input
-              type="text"
-              placeholder="Search students or subjects..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          <Button variant="outline" className="flex items-center gap-2">
-            <Filter className="w-4 h-4" />
-            Filter
-            <ChevronDown className="w-4 h-4" />
-          </Button>
-        </div>
-
-        {/* Grades Table */}
-        <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-100">
-                <tr>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Student</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Class</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Item</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Subject</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Score</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Grade</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Date</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {filteredGrades.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-12 text-center text-gray-500">
-                      No grades found matching your criteria
-                    </td>
-                  </tr>
-                ) : (
-                  filteredGrades.map((grade) => (
-                    <tr key={grade.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs mr-3">
-                            {grade.student.user.name.charAt(0)}
-                          </div>
-                          <div>
-                            <div className="text-sm font-medium text-gray-900">{grade.student.user.name}</div>
-                            <div className="text-xs text-gray-500">{grade.student.user.email}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                        {grade.student.classes?.[0]?.name || 'N/A'}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-900 font-medium">
-                          {grade.assignment?.title || grade.quiz?.title || 'Unknown Item'}
-                        </div>
-                        <div className="text-xs text-gray-500">
-                          {grade.assignment ? 'Assignment' : 'Quiz'}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                        {grade.subject.name}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        {grade.score} / {grade.maxScore}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getGradeColor(grade.percentage)}`}>
-                          {grade.gradeLetter || `${Math.round(grade.percentage)}%`}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {new Date(grade.createdAt).toLocaleDateString()}
-                      </td>
+          {grades.length === 0 ? (
+            <EmptyState message={fill(t.noMatch, { q: query.trim() })} />
+          ) : (
+            <>
+              {/* 768px ke atas: tabel terbuka. Bila lebih sempit dari isinya, scroll di wadahnya sendiri dengan kolom nama tetap. */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[640px] border-b border-rule text-left">
+                  <caption className="sr-only">{t.teacherTitle}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" className={`${th} sticky left-0 z-10 bg-paper pl-0`}>
+                        {t.colStudent}
+                      </th>
+                      <th scope="col" className={th}>
+                        {t.colClass}
+                      </th>
+                      <th scope="col" className={th}>
+                        {t.colItem}
+                      </th>
+                      <th scope="col" className={`${th} text-right`}>
+                        {t.colScore}
+                      </th>
+                      <th scope="col" className={`${th} pr-0`}>
+                        {t.colDate}
+                      </th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  </thead>
+                  <tbody>
+                    {grades.map((g) => (
+                      <tr key={g.id} className="border-t border-rule">
+                        <th scope="row" className={`${td} sticky left-0 z-10 bg-paper pl-0 text-left font-normal`}>
+                          <p className="font-medium text-ink">{g.student.user.name}</p>
+                          <p className="text-sm leading-[22px] text-muted">{g.student.user.email}</p>
+                        </th>
+                        <td className={`${td} whitespace-nowrap text-ink`}>{className(g)}</td>
+                        <td className={td}>
+                          <p className="text-ink">{itemTitle(g)}</p>
+                          <p className="text-sm leading-[22px] text-muted">
+                            {itemType(g)}
+                            <span aria-hidden="true"> · </span>
+                            {g.subject.name}
+                          </p>
+                        </td>
+                        <td className={`${td} text-right`}>
+                          <Score value={g.score} max={g.maxScore} size="md" />
+                        </td>
+                        <td className={`${td} pr-0 font-mono text-sm leading-[22px] whitespace-nowrap text-muted tabular-nums`}>
+                          {formatDate(g.createdAt, locale)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Di bawah 768px: baris bertumpuk. */}
+              <RowList className="md:hidden" label={t.teacherTitle}>
+                {grades.map((g) => {
+                  const { day, month } = dayAndMonth(g.createdAt, locale)
+                  return (
+                    <Row
+                      key={g.id}
+                      titleAs="p"
+                      leading={<MonoDate big={day} small={month} />}
+                      title={g.student.user.name}
+                      meta={
+                        <>
+                          <span className="block">
+                            {className(g)}
+                            <span aria-hidden="true"> · </span>
+                            {g.subject.name}
+                          </span>
+                          <span className="block text-ink">
+                            {itemType(g)}: {itemTitle(g)}
+                          </span>
+                          <span className="sr-only">{formatDate(g.createdAt, locale)}</span>
+                        </>
+                      }
+                      status={<Score value={g.score} max={g.maxScore} size="md" />}
+                    />
+                  )
+                })}
+              </RowList>
+            </>
+          )}
         </div>
-      </div>
-    </div>
+      )}
+    </AppShell>
   )
 }

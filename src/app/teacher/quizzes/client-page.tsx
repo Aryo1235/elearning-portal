@@ -1,457 +1,406 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Navigation } from '@/components/navigation'
-import { Plus, Trash2, Eye, Calendar, CheckCircle, Clock, FileQuestion, HelpCircle } from 'lucide-react'
+import { Plus } from 'lucide-react'
+import { useState } from 'react'
+import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
+import { DurationDate } from '@/components/deadline'
+import { SubjectSelect } from '@/components/subject-select'
 import { Button } from '@/components/ui/button'
-import { useLanguage } from '@/contexts/LanguageContext'
+import { Dialog } from '@/components/ui/dialog'
+import { Field, FormMessage, controlClass, textareaClass } from '@/components/ui/field'
+import { Row, RowList } from '@/components/ui/rows'
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
+import { StatusText } from '@/components/ui/status'
+import { fill, useLanguage } from '@/contexts/LanguageContext'
+import { useFetch } from '@/lib/use-fetch'
+import type { TeacherOptions, TeacherQuiz } from '@/types/api'
 
-interface Quiz {
-  id: string
+interface QuestionDraft {
+  questionText: string
+  questionType: 'MULTIPLE_CHOICE'
+  score: number
+  answers: { answerText: string; isCorrect: boolean }[]
+}
+
+// Angka disimpan sebagai '' saat field dikosongkan, supaya guru bisa menghapus lalu mengetik ulang tanpa "0" tertinggal.
+type NumberValue = number | ''
+
+interface FormState {
   title: string
-  description: string | null
-  subject: {
-    name: string
-  }
-  class: {
-    name: string
-    gradeLevel: number
-  }
-  timeLimit: number
-  maxScore: number
-  passingScore: number
-  isActive: boolean
-  _count: {
-    submissions: number
-    questions: number
-  }
+  description: string
+  subjectId: string
+  classId: string
+  timeLimit: NumberValue
+  maxScore: NumberValue
+  passingScore: NumberValue
 }
 
-interface TeacherQuizzesClientProps {
-  user: any
+type NumberKey = 'timeLimit' | 'maxScore' | 'passingScore'
+
+const emptyForm: FormState = {
+  title: '',
+  description: '',
+  subjectId: '',
+  classId: '',
+  timeLimit: 30,
+  maxScore: 100,
+  passingScore: 60,
 }
 
-export default function TeacherQuizzesClient({ user }: TeacherQuizzesClientProps) {
+const emptyQuestion = { text: '', correct: 0, options: ['', '', '', ''] }
+
+const pad = (n: number) => (n < 10 ? `0${n}` : String(n))
+
+export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
   const { dict } = useLanguage()
-  const [quizzes, setQuizzes] = useState<Quiz[]>([])
-  const [loading, setLoading] = useState(true)
-  const [showCreateModal, setShowCreateModal] = useState(false)
-  
-  // Data for dropdowns
-  const [subjects, setSubjects] = useState<any[]>([])
-  const [classes, setClasses] = useState<any[]>([])
+  const list = useFetch<TeacherQuiz[]>('/api/quizzes')
+  const options = useFetch<TeacherOptions>('/api/teacher/data')
 
-  // Create Quiz Form Data
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    subjectId: '',
-    classId: '',
-    timeLimit: 30,
-    maxScore: 100,
-    passingScore: 60,
+  const [open, setOpen] = useState(false)
+  const [form, setForm] = useState<FormState>(emptyForm)
+  const [questions, setQuestions] = useState<QuestionDraft[]>([])
+  const [draft, setDraft] = useState(emptyQuestion)
+  // Gagal menyimpan (ditampilkan di atas tombol simpan) dan error soal (di bawah field pertanyaan) dipisah.
+  const [error, setError] = useState('')
+  const [questionError, setQuestionError] = useState('')
+  const [passingError, setPassingError] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const openForm = () => {
+    const first = options.data?.subjects[0]
+    setForm({ ...emptyForm, subjectId: first?.id ?? '', classId: first?.classId ?? '' })
+    setQuestions([])
+    setDraft(emptyQuestion)
+    setError('')
+    setQuestionError('')
+    setPassingError('')
+    setOpen(true)
+  }
+
+  const draftComplete = draft.text.trim() !== '' && draft.options.every((o) => o.trim() !== '')
+  const draftStarted = draft.text.trim() !== '' || draft.options.some((o) => o.trim() !== '')
+
+  const toQuestion = (): QuestionDraft => ({
+    questionText: draft.text.trim(),
+    questionType: 'MULTIPLE_CHOICE',
+    score: 10,
+    answers: draft.options.map((answerText, i) => ({ answerText: answerText.trim(), isCorrect: i === draft.correct })),
   })
 
-  // Simple Question Builder State (simplified for MVP)
-  // In a full version, this would be more complex
-  const [questions, setQuestions] = useState<any[]>([])
-  const [newQuestion, setNewQuestion] = useState({
-    text: '',
-    correctAnswer: 0,
-    options: ['', '', '', '']
-  })
-
-  useEffect(() => {
-    fetchQuizzes()
-    fetchDropdownData()
-  }, [])
-
-  const fetchQuizzes = async () => {
-    try {
-      const response = await fetch('/api/quizzes')
-      if (response.ok) {
-        const data = await response.json()
-        setQuizzes(data)
-      }
-    } catch (error) {
-      console.error('Error fetching quizzes:', error)
-    } finally {
-      setLoading(false)
-    }
+  const addQuestion = () => {
+    if (!draftComplete) return
+    setQuestions([...questions, toQuestion()])
+    setDraft(emptyQuestion)
+    setQuestionError('')
+    document.getElementById('q-new-text')?.focus()
   }
 
-  const fetchDropdownData = async () => {
-    try {
-      const response = await fetch('/api/teacher/data')
-      if (response.ok) {
-        const data = await response.json()
-        setSubjects(data.subjects)
-        setClasses(data.classes)
-        
-        if (data.subjects.length > 0) {
-          setFormData(prev => ({ ...prev, subjectId: data.subjects[0].id }))
-        }
-        if (data.classes.length > 0) {
-          setFormData(prev => ({ ...prev, classId: data.classes[0].id }))
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching dropdown data:', error)
-    }
+  const focusQuestion = (message: string) => {
+    setQuestionError(message)
+    document.getElementById('q-new-text')?.focus()
   }
 
-  const handleAddQuestion = () => {
-    if (!newQuestion.text) return
-    
-    // Format question for API
-    const formattedQuestion = {
-      questionText: newQuestion.text,
-      questionType: 'MULTIPLE_CHOICE',
-      score: 10, // Default score
-      answers: newQuestion.options.map((opt, idx) => ({
-        answerText: opt,
-        isCorrect: idx === newQuestion.correctAnswer
-      }))
+  // Bila options dimuat ulang setelah dialog terbuka, form belum punya mapel; pakai mapel pertama.
+  const firstSubject = options.data?.subjects[0]
+  const subjectId = form.subjectId || firstSubject?.id || ''
+  const classId = form.subjectId ? form.classId : firstSubject?.classId || ''
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    // Soal yang sudah ditulis lengkap tapi belum ditambahkan ikut disimpan, supaya tidak hilang diam-diam.
+    const allQuestions = draftComplete ? [...questions, toQuestion()] : questions
+    if (draftStarted && !draftComplete) {
+      focusQuestion(fill(dict.quizzes.draftIncomplete, { n: questions.length + 1 }))
+      return
     }
-
-    setQuestions([...questions, formattedQuestion])
-    setNewQuestion({
-      text: '',
-      correctAnswer: 0,
-      options: ['', '', '', '']
-    })
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
+    if (allQuestions.length === 0) {
+      focusQuestion(dict.quizzes.needQuestion)
+      return
+    }
+    if (Number(form.passingScore) > Number(form.maxScore)) {
+      setPassingError(dict.quizzes.passingTooHigh)
+      document.getElementById('q-passingScore')?.focus()
+      return
+    }
+    setSaving(true)
+    setError('')
+    setQuestionError('')
+    setPassingError('')
     try {
-      const payload = {
-        ...formData,
-        questions: questions
-      }
-
       const response = await fetch('/api/quizzes', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, subjectId, classId, questions: allQuestions }),
       })
-
-      if (response.ok) {
-        fetchQuizzes()
-        setShowCreateModal(false)
-        resetForm()
-      } else {
-        alert('Failed to create quiz')
-      }
-    } catch (error) {
-      console.error('Error creating quiz:', error)
+      if (!response.ok) throw new Error(String(response.status))
+      setOpen(false)
+      list.reload()
+    } catch {
+      setError(dict.common.saveError)
+    } finally {
+      setSaving(false)
     }
   }
 
-  const resetForm = () => {
-    setFormData({
-      title: '',
-      description: '',
-      subjectId: subjects.length > 0 ? subjects[0].id : '',
-      classId: classes.length > 0 ? classes[0].id : '',
-      timeLimit: 30,
-      maxScore: 100,
-      passingScore: 60,
-    })
-    setQuestions([])
-  }
+  const quizzes = list.data ?? []
+  // Kelompok menurut keadaan (DESIGN.md 5.1): kuis aktif terlihat siswa, nonaktif tidak.
+  const activeQuizzes = quizzes.filter((quiz) => quiz.isActive)
+  const inactiveQuizzes = quizzes.filter((quiz) => !quiz.isActive)
+  const classCount = new Set(quizzes.map((quiz) => quiz.class.name)).size
+  const submissionCount = quizzes.reduce((sum, quiz) => sum + quiz._count.submissions, 0)
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6">
-        <Navigation userRole="TEACHER" />
-        <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-        </div>
-      </div>
+  const lead =
+    quizzes.length > 0
+      ? fill(dict.quizzes.teacherLead, { n: quizzes.length, c: classCount, s: submissionCount })
+      : dict.quizzes.teacherSubtitle
+
+  const hasSubjects = (options.data?.subjects.length ?? 0) > 0
+
+  const numberField = (key: NumberKey, label: string, fieldError?: string) => (
+    <Field id={`q-${key}`} label={label} required error={fieldError}>
+      <input
+        id={`q-${key}`}
+        type="number"
+        inputMode="numeric"
+        min={key === 'passingScore' ? 0 : 1}
+        required
+        value={form[key]}
+        aria-invalid={fieldError ? true : undefined}
+        aria-describedby={fieldError ? `q-${key}-error` : undefined}
+        onChange={(e) => {
+          setForm({ ...form, [key]: e.target.value === '' ? '' : Number(e.target.value) })
+          if (key !== 'timeLimit') setPassingError('')
+        }}
+        className={controlClass}
+      />
+    </Field>
+  )
+
+  const group = (id: string, heading: string, items: TeacherQuiz[]) =>
+    items.length > 0 && (
+      <section aria-labelledby={id}>
+        <SectionTitle id={id}>{heading}</SectionTitle>
+        <RowList>
+          {items.map((quiz) => (
+            <Row
+              key={quiz.id}
+              leading={<DurationDate minutes={quiz.timeLimit} />}
+              title={quiz.title}
+              meta={
+                <>
+                  {quiz.class.name}
+                  <span aria-hidden="true"> · </span>
+                  {quiz.subject.name}
+                  <span aria-hidden="true"> · </span>
+                  {fill(dict.quizzes.questions, { n: quiz._count.questions })}
+                  <span className="sr-only">
+                    .{' '}
+                    {quiz.timeLimit ? fill(dict.quizzes.timeLimit, { n: quiz.timeLimit }) : dict.quizzes.noTimeLimit}
+                  </span>
+                </>
+              }
+              status={
+                <StatusText tone={quiz._count.submissions > 0 ? 'ink' : 'muted'} className="tabular-nums">
+                  {fill(dict.quizzes.submissionsCount, { n: quiz._count.submissions })}
+                </StatusText>
+              }
+            />
+          ))}
+        </RowList>
+      </section>
     )
-  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6">
-      <Navigation userRole="TEACHER" />
-      
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-4xl font-bold text-gray-800 mb-2">
-              Quizzes
-            </h1>
-            <p className="text-gray-600 text-lg">
-              Manage quizzes and assess student progress
-            </p>
-          </div>
-          <Button
-            onClick={() => setShowCreateModal(true)}
-            className="bg-blue-500 hover:bg-blue-600 text-white flex items-center space-x-2"
-          >
-            <Plus className="w-5 h-5" />
-            <span>Create Quiz</span>
+    <AppShell user={user}>
+      <PageHeader
+        title={dict.quizzes.title}
+        lead={lead}
+        action={
+          <Button onClick={openForm} disabled={options.loading}>
+            <Plus className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            {dict.quizzes.create}
           </Button>
-        </div>
+        }
+      />
 
-        {quizzes.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-lg p-12 text-center border border-gray-100">
-            <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <HelpCircle className="w-12 h-12 text-blue-600" />
-            </div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">
-              No Quizzes Yet
-            </h2>
-            <p className="text-gray-600 mb-6">
-              Create your first quiz to test student knowledge
-            </p>
-            <Button
-              onClick={() => setShowCreateModal(true)}
-              className="bg-blue-500 hover:bg-blue-600 text-white"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Create Quiz
-            </Button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {quizzes.map((quiz) => (
-              <div
-                key={quiz.id}
-                className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-all duration-200"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    quiz.isActive
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-red-100 text-red-800'
-                  }`}>
-                    {quiz.isActive ? 'Active' : 'Draft'}
-                  </span>
-                  <div className="flex space-x-2">
-                    <Button size="sm" variant="ghost" className="text-blue-600">
-                      <Eye className="w-4 h-4" />
-                    </Button>
-                    <Button size="sm" variant="ghost" className="text-red-600">
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-
-                <h3 className="text-xl font-bold text-gray-800 mb-2 truncate">
-                  {quiz.title}
-                </h3>
-                
-                <div className="space-y-2 mb-4">
-                  <div className="flex items-center text-sm text-gray-600">
-                    <CheckCircle className="w-4 h-4 mr-2 text-blue-500" />
-                    <span>{quiz.subject.name} - {quiz.class.name}</span>
-                  </div>
-                  <div className="flex items-center text-sm text-gray-600">
-                    <Clock className="w-4 h-4 mr-2 text-orange-500" />
-                    <span>{quiz.timeLimit} mins</span>
-                  </div>
-                  <div className="flex items-center text-sm text-gray-600">
-                    <FileQuestion className="w-4 h-4 mr-2 text-purple-500" />
-                    <span>{quiz._count.questions} questions</span>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-gray-100 flex justify-between items-center text-sm">
-                  <span className="text-gray-500">Max Score: {quiz.maxScore}</span>
-                  <span className="text-gray-500">{quiz._count.submissions} submissions</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Create Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-gray-800">
-                  Create Quiz
-                </h2>
-                <Button
-                  onClick={() => setShowCreateModal(false)}
-                  variant="ghost"
-                  className="text-gray-500"
-                >
-                  ✕
-                </Button>
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Title</label>
-                    <input
-                      type="text"
-                      value={formData.title}
-                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl"
-                      placeholder="e.g., Chapter 1 Quiz"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                    <textarea
-                      value={formData.description}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      rows={2}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Subject</label>
-                      <select
-                        value={formData.subjectId}
-                        onChange={(e) => setFormData({ ...formData, subjectId: e.target.value })}
-                        required
-                        className="w-full px-4 py-3 border border-gray-300 rounded-xl bg-white"
-                      >
-                        <option value="" disabled>Select Subject</option>
-                        {subjects.map((s) => (
-                          <option key={s.id} value={s.id}>{s.name}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Class</label>
-                      <select
-                        value={formData.classId}
-                        onChange={(e) => setFormData({ ...formData, classId: e.target.value })}
-                        required
-                        className="w-full px-4 py-3 border border-gray-300 rounded-xl bg-white"
-                      >
-                        <option value="" disabled>Select Class</option>
-                        {classes.map((c) => (
-                          <option key={c.id} value={c.id}>{c.name}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Time (mins)</label>
-                      <input
-                        type="number"
-                        value={formData.timeLimit}
-                        onChange={(e) => setFormData({ ...formData, timeLimit: parseInt(e.target.value) })}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-xl"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Max Score</label>
-                      <input
-                        type="number"
-                        value={formData.maxScore}
-                        onChange={(e) => setFormData({ ...formData, maxScore: parseInt(e.target.value) })}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-xl"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Passing Score</label>
-                      <input
-                        type="number"
-                        value={formData.passingScore}
-                        onChange={(e) => setFormData({ ...formData, passingScore: parseInt(e.target.value) })}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-xl"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="border-t border-gray-200 pt-6">
-                  <h3 className="text-lg font-bold text-gray-800 mb-4">Questions ({questions.length})</h3>
-                  
-                  {/* Add Question Form */}
-                  <div className="bg-gray-50 p-4 rounded-xl mb-4">
-                    <input
-                      type="text"
-                      placeholder="Question Text"
-                      value={newQuestion.text}
-                      onChange={(e) => setNewQuestion({ ...newQuestion, text: e.target.value })}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl mb-4"
-                    />
-                    
-                    <div className="space-y-2 mb-4">
-                      {newQuestion.options.map((opt, idx) => (
-                        <div key={idx} className="flex items-center space-x-2">
-                          <input
-                            type="radio"
-                            name="correctAnswer"
-                            checked={newQuestion.correctAnswer === idx}
-                            onChange={() => setNewQuestion({ ...newQuestion, correctAnswer: idx })}
-                          />
-                          <input
-                            type="text"
-                            placeholder={`Option ${idx + 1}`}
-                            value={opt}
-                            onChange={(e) => {
-                              const newOptions = [...newQuestion.options]
-                              newOptions[idx] = e.target.value
-                              setNewQuestion({ ...newQuestion, options: newOptions })
-                            }}
-                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                          />
-                        </div>
-                      ))}
-                    </div>
-
-                    <Button
-                      type="button"
-                      onClick={handleAddQuestion}
-                      disabled={!newQuestion.text || newQuestion.options.some(o => !o)}
-                      className="w-full bg-white border border-blue-500 text-blue-500 hover:bg-blue-50"
-                    >
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add Question
-                    </Button>
-                  </div>
-
-                  {/* Questions List Preview */}
-                  {questions.length > 0 && (
-                    <div className="space-y-2 max-h-40 overflow-y-auto">
-                      {questions.map((q, idx) => (
-                        <div key={idx} className="bg-gray-50 p-3 rounded-lg flex justify-between items-center text-sm">
-                          <span className="truncate flex-1 font-medium">{idx + 1}. {q.questionText}</span>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            className="text-red-500 h-8 w-8 p-0"
-                            onClick={() => setQuestions(questions.filter((_, i) => i !== idx))}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <Button type="submit" className="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 text-lg" disabled={questions.length === 0}>
-                  Create Quiz
-                </Button>
-              </form>
-            </div>
-          </div>
+      {list.loading ? (
+        <ListSkeleton rows={3} />
+      ) : list.error ? (
+        <ErrorState onRetry={list.reload} message={dict.quizzes.loadError} />
+      ) : quizzes.length === 0 ? (
+        <EmptyState message={dict.quizzes.teacherEmpty} />
+      ) : (
+        <div className="space-y-10 sm:space-y-12">
+          {group('quiz-active', dict.quizzes.groupActive, activeQuizzes)}
+          {group('quiz-inactive', dict.quizzes.groupInactive, inactiveQuizzes)}
         </div>
       )}
-    </div>
+
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={dict.quizzes.createTitle}
+        description={hasSubjects ? dict.quizzes.createLead : undefined}
+        size="lg"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setOpen(false)}>
+              {dict.common.cancel}
+            </Button>
+            <Button type="submit" form="quiz-form" disabled={saving || !hasSubjects}>
+              {saving ? dict.common.saving : dict.quizzes.save}
+            </Button>
+          </>
+        }
+      >
+        {options.error ? (
+          <ErrorState onRetry={options.reload} message={dict.quizzes.optionsError} />
+        ) : !hasSubjects ? (
+          <FormMessage tone="info">{dict.quizzes.noSubjects}</FormMessage>
+        ) : (
+          <form id="quiz-form" onSubmit={handleSubmit} className="space-y-6">
+            <Field id="q-title" label={dict.quizzes.fieldTitle} required>
+              <input
+                id="q-title"
+                required
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                className={controlClass}
+              />
+            </Field>
+            <Field id="q-subject" label={dict.quizzes.fieldSubject} required>
+              <SubjectSelect
+                id="q-subject"
+                options={options.data!}
+                value={subjectId}
+                onChange={(subjectId, classId) => setForm({ ...form, subjectId, classId })}
+              />
+            </Field>
+            <Field id="q-description" label={dict.quizzes.fieldDescription}>
+              <textarea
+                id="q-description"
+                rows={2}
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                className={textareaClass}
+              />
+            </Field>
+            <div className="grid gap-6 sm:grid-cols-3 sm:gap-4">
+              {numberField('timeLimit', dict.quizzes.fieldTime)}
+              {numberField('maxScore', dict.quizzes.fieldMaxScore)}
+              {numberField('passingScore', dict.quizzes.fieldPassing, passingError || undefined)}
+            </div>
+
+            <section aria-labelledby="q-questions-heading" className="border-t border-rule pt-6">
+              <h3
+                id="q-questions-heading"
+                className="text-xl leading-7 font-medium tracking-[-0.01em] text-ink"
+              >
+                {fill(dict.quizzes.questionsHeading, { n: questions.length })}
+              </h3>
+
+              {questions.length === 0 ? (
+                <p className="mt-2 text-sm leading-[22px] text-muted">{dict.quizzes.questionsEmpty}</p>
+              ) : (
+                <ol className="mt-3 border-b border-rule">
+                  {questions.map((q, i) => (
+                    <li key={i} className="flex items-start gap-4 border-t border-rule py-4">
+                      <span
+                        aria-hidden="true"
+                        className="w-8 shrink-0 pt-0.5 font-mono text-base font-medium text-muted tabular-nums"
+                      >
+                        {pad(i + 1)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-base leading-[26px] font-medium break-words whitespace-pre-wrap text-ink">
+                          {q.questionText}
+                        </p>
+                        <p className="mt-1 text-sm leading-[22px] break-words text-muted">
+                          {dict.quizzes.correctAnswer}: {q.answers.find((a) => a.isCorrect)?.answerText}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setQuestions(questions.filter((_, idx) => idx !== i))}
+                        aria-label={fill(dict.quizzes.removeQuestion, { n: i + 1 })}
+                        className="link -my-2 inline-flex min-h-11 shrink-0 items-center px-1 text-base font-medium text-danger"
+                      >
+                        {dict.quizzes.remove}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+
+              <div className="mt-6 space-y-6">
+                <Field
+                  id="q-new-text"
+                  label={fill(dict.quizzes.fieldQuestionN, { n: questions.length + 1 })}
+                  error={questionError || undefined}
+                >
+                  <textarea
+                    id="q-new-text"
+                    rows={2}
+                    value={draft.text}
+                    aria-invalid={questionError ? true : undefined}
+                    aria-describedby={questionError ? 'q-new-text-error' : undefined}
+                    onChange={(e) => setDraft({ ...draft, text: e.target.value })}
+                    className={textareaClass}
+                  />
+                </Field>
+                <fieldset>
+                  <legend className="text-[13px] leading-[18px] font-medium text-ink">{dict.quizzes.optionsLegend}</legend>
+                  <p className="mt-1 mb-3 text-sm leading-[22px] text-muted">{dict.quizzes.optionsHint}</p>
+                  <div className="space-y-3">
+                    {draft.options.map((option, i) => (
+                      <div key={i} className="flex items-center gap-2">
+                        <label className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink">
+                          <input
+                            type="radio"
+                            name="q-correct"
+                            checked={draft.correct === i}
+                            onChange={() => setDraft({ ...draft, correct: i })}
+                            aria-label={fill(dict.quizzes.markCorrect, { n: i + 1 })}
+                            className="size-5 accent-ink focus-visible:outline-none"
+                          />
+                        </label>
+                        <input
+                          value={option}
+                          aria-label={fill(dict.quizzes.fieldOption, { n: i + 1 })}
+                          placeholder={fill(dict.quizzes.fieldOption, { n: i + 1 })}
+                          onChange={(e) => {
+                            const next = [...draft.options]
+                            next[i] = e.target.value
+                            setDraft({ ...draft, options: next })
+                          }}
+                          className={controlClass}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </fieldset>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                  <Button
+                    variant="secondary"
+                    onClick={addQuestion}
+                    disabled={!draftComplete}
+                    aria-describedby={draftComplete ? undefined : 'q-draft-hint'}
+                    className="w-full sm:w-auto"
+                  >
+                    {dict.quizzes.addQuestion}
+                  </Button>
+                  {!draftComplete && (
+                    <p id="q-draft-hint" className="text-sm leading-[22px] text-muted">
+                      {dict.quizzes.draftHint}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </section>
+            {error && <FormMessage>{error}</FormMessage>}
+          </form>
+        )}
+      </Dialog>
+    </AppShell>
   )
 }

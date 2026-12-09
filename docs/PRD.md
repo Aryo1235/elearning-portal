@@ -252,7 +252,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-GRU-07 | Lihat hasil dan nilai kuis siswa | M | Belum | Hanya jumlah submission (`_count`) |
 | FR-GRU-08 | Nilai tugas + umpan balik | M | Belum | Kolom `feedback` ada, tidak ada form maupun endpoint |
 | FR-SIS-01 | Login Siswa | M | Selesai | |
-| FR-SIS-02 | Lihat dan akses materi | M | Sebagian | Materi teks dan tombol unduh berjalan. Tidak ada pemutar video. Halaman tidak dijaga di server |
+| FR-SIS-02 | Lihat dan akses materi | M | Sebagian | Materi teks dan tombol unduh berjalan. Tidak ada pemutar video. Halaman sudah dijaga di server |
 | FR-SIS-03 | Lihat tugas dari guru | M | Sebagian | Daftar dan sisa waktu tampil. Status pengumpulan belum bermakna karena FR-SIS-04 belum ada |
 | FR-SIS-04 | Kumpulkan tugas | M | Belum | Tombol kirim hanya memunculkan alert |
 | FR-SIS-05 | Kerjakan kuis pilihan ganda | M | Sebagian | Navigasi soal dan pemilihan jawaban berjalan di browser, tetapi tidak tersambung ke server |
@@ -263,10 +263,10 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-ORT-02 | Lihat perkembangan belajar anak | M | Belum | Tidak ada halaman maupun endpoint untuk orang tua |
 | FR-ORT-03 | Pantau ketuntasan tugas anak | M | Belum | Sama seperti di atas |
 | FR-ORT-04 | Lihat nilai anak | M | Belum | Sama seperti di atas |
-| FR-UMM-01 | Dwibahasa ID/EN | M | Sebagian | Switcher dan kamus ada. Halaman materi, kuis, dan nilai masih teks Inggris tetap |
+| FR-UMM-01 | Dwibahasa ID/EN | M | Selesai | Semua halaman yang ada memakai kamus `id`/`en`, default Indonesia, pilihan tersimpan (diuji di `feat/redesign-ui`) |
 | FR-UMM-02 | Penilaian otomatis kuis PG | M | Belum | Tidak ada kode grading. Tidak ada tabel jawaban per soal |
-| FR-UMM-03 | Kontrol akses berbasis role [Turunan] | M | Sebagian | Sebagian halaman memakai `requireX()`. Celah: dashboard admin tanpa guard, dua halaman materi tanpa guard, API `/api/materials` dan `/api/student/materials` membalas 500 untuk akses tanpa izin (G16), tanpa middleware. Endpoint lain sudah membalas 401/403 |
-| FR-UMM-04 | Logout [Turunan] | M | Selesai (dengan catatan) | `signOut()` di navigasi (`src/components/navigation.tsx:89`) tanpa `callbackUrl`, sehingga browser memuat ulang URL yang sedang dibuka. Karena dashboard admin dan dua halaman materi tidak dijaga (G8), halaman itu tetap tampil setelah logout. Diperbaiki di M4 |
+| FR-UMM-03 | Kontrol akses berbasis role [Turunan] | M | Sebagian | Semua halaman yang ada memakai `requireX()` (dashboard admin dan dua halaman materi diperbaiki di `feat/redesign-ui`). Celah tersisa: API `/api/materials` dan `/api/student/materials` membalas 500 untuk akses tanpa izin (G16), tanpa middleware. Endpoint lain sudah membalas 401/403 |
+| FR-UMM-04 | Logout [Turunan] | M | Selesai | Keluar dari sidebar atau menu akun mengarah ke `/auth/login`; halaman terproteksi setelahnya dialihkan ke login (diuji di `feat/redesign-ui`) |
 
 ### 7.2 Fitur pendukung di luar katalog
 
@@ -306,7 +306,7 @@ Kebutuhan nonfungsional lain di SRS (keamanan, kinerja, usability, keandalan, ba
 | G5 | Guru melihat hasil kuis siswa | Hanya `_count.submissions` di daftar kuis | `src/app/api/quizzes/route.ts` |
 | G6 | Orang tua memantau perkembangan, ketuntasan tugas, dan nilai anak | Tidak ada folder `src/app/parent` maupun `src/app/dashboard/parent`. Login orang tua diarahkan ke route yang tidak ada | `src/app/page.tsx:20`, `src/app/auth/login/page.tsx:57`, `src/lib/auth-utils.ts:28` |
 | G7 | Admin mengelola guru, siswa, orang tua, mapel, kelas VII-IX | Tidak ada folder `src/app/admin`. Link dashboard admin mengarah ke `/admin/users`, `/admin/classes`, `/admin/subjects`, `/admin/analytics` yang tidak ada | `src/app/dashboard/admin/client-page.tsx:81,90,99,108` |
-| G8 | Hak akses sesuai role | `requireAdmin()` dikomentari sehingga dashboard admin terbuka untuk siapa saja. Halaman materi guru dan siswa tidak memanggil guard. Tidak ada `middleware.ts` | `src/app/dashboard/admin/page.tsx:5`, `src/app/teacher/materials/page.tsx:5`, `src/app/student/materials/page.tsx:5` |
+| G8 | Hak akses sesuai role | **Diperbaiki untuk halaman** di `feat/redesign-ui` (`requireAdmin()`, `requireTeacher()`, `requireStudent()` dipanggil). Belum ada `middleware.ts`. Dulu: `requireAdmin()` dikomentari sehingga dashboard admin terbuka untuk siapa saja. Halaman materi guru dan siswa tidak memanggil guard. Tidak ada `middleware.ts` | `src/app/dashboard/admin/page.tsx:5`, `src/app/teacher/materials/page.tsx:5`, `src/app/student/materials/page.tsx:5` |
 | G9 | Guru mengelola materi dokumen/video/teks | Buat materi selalu gagal: form tidak mengirim `subjectId`/`classId` (400), dan cek kepemilikan membandingkan `Subject.teacherId` (TeacherProfile.id) dengan `User.id` (403). Tidak ada unggah file | `src/app/teacher/materials/page.tsx`, `src/app/api/materials/route.ts:56-70`, `prisma/schema.prisma:126-127` |
 | G10 | "Kelola" materi, tugas, kuis (tambah, ubah, hapus) | Tidak ada endpoint PUT/PATCH/DELETE. Tombol edit/hapus tanpa handler | `src/app/teacher/materials/page.tsx:197-210`, `src/app/teacher/assignments/client-page.tsx:205-210`, `src/app/teacher/quizzes/client-page.tsx:236-241` |
 | G11 | Siswa kelas VII, VIII, IX | Seed membuat `gradeLevel` 1-6. Komentar schema "Grade 1-6". Teks UI bertema sekolah dasar | `src/lib/seed.ts:31`, `prisma/schema.prisma:104`, `src/lib/dictionaries/id.ts:35`, `src/app/layout.tsx:10` |
