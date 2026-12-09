@@ -243,7 +243,7 @@ Keterangan kolom:
 | Prakondisi | Admin login; akun siswa sudah ada |
 | Alur utama | 1) Buka tab Orang Tua. 2) Isi nama, email, password awal. 3) Pilih satu atau lebih siswa yang dihubungkan. 4) Simpan |
 | Kriteria penerimaan | a) Orang tua baru dapat login. b) Setelah dihubungkan, orang tua melihat data anak tersebut dan tidak melihat siswa lain. c) Menghubungkan pasangan orang tua-siswa yang sama dua kali ditolak (unik `parentId, studentId`). d) Memutus hubungan langsung menghilangkan akses ke data anak itu |
-| Status | **Belum**. Tabel `ParentStudent` ada (`prisma/schema.prisma:89-99`) dan diisi oleh seed (`src/lib/seed.ts:105-115`), tetapi tidak ada halaman maupun endpoint |
+| Status | **Belum**. Tabel `ParentStudent` ada (`prisma/schema.prisma:89-99`) dan diisi oleh seed (11 tautan: `parentN` ke `studentN`, ditambah `parent1` ke `student8`), tetapi tidak ada halaman maupun endpoint |
 
 #### FR-ADM-05 Kelola Data Mata Pelajaran
 
@@ -269,7 +269,7 @@ Keterangan kolom:
 | Prakondisi | Admin login |
 | Alur utama | 1) Buka halaman kelas. 2) Isi nama kelas (misal "VII-A"), pilih tingkat, isi tahun ajaran. 3) Simpan |
 | Kriteria penerimaan | a) Pilihan tingkat hanya VII, VIII, IX (disimpan sebagai 7, 8, 9). b) Nilai tingkat di luar itu ditolak oleh server. c) Kelas tampil di pilihan penempatan siswa dan penetapan mapel |
-| Status | **Belum**. Tidak ada `/admin/classes` maupun endpoint. **[Sesuaikan]** `Class.gradeLevel` berkomentar "Grade 1-6" (`prisma/schema.prisma:104`) dan seed mengisi 1-6 (`src/lib/seed.ts:31`) |
+| Status | **Belum**. Tidak ada `/admin/classes` maupun endpoint. Seed sudah memakai kelas VII-A, VIII-A, IX-A (`gradeLevel` 7, 8, 9) tahun ajaran 2026/2027 (`chore/seed-mts`); validasi 7/8/9 di aplikasi menyusul bersama halaman kelola kelas |
 
 ### 3.2 Guru
 
@@ -468,7 +468,7 @@ Keterangan kolom:
 | Prakondisi | FR-SIS-06 berhasil |
 | Alur utama | Server mengembalikan hasil; sistem menampilkan halaman/ringkasan hasil |
 | Kriteria penerimaan | a) Nilai tampil tanpa menunggu tindakan guru. b) Contoh: 8 benar dari 10 soal menampilkan nilai 80. c) Nilai yang tampil sama dengan yang tersimpan di basis data dan yang dilihat guru. d) Nilai tetap dapat dilihat kembali di daftar kuis |
-| Status | **Belum**. Daftar kuis dapat menampilkan skor bila `Submission` ada (`src/app/student/quizzes/client-page.tsx:174-181`), tetapi skor kuis saat ini hanya berasal dari seed (acak 30-49) |
+| Status | **Belum**. Daftar kuis dapat menampilkan skor bila `Submission` ada (`src/app/student/quizzes/client-page.tsx:174-181`), tetapi belum ada alur yang menyimpan skor. Seed sengaja tidak membuat pengerjaan kuis sampai penilaian otomatis ada |
 
 #### FR-SIS-08 Lihat Hasil dan Rekapitulasi Nilai
 
@@ -697,8 +697,8 @@ Hanya perataan spasi pada blok Deklarasi yang disesuaikan. Penerjemahan setiap b
 1. Algoritma belum diimplementasikan. Kirim kuis hanya `alert` (`src/app/student/quizzes/client-page.tsx:83`).
 2. Tidak ada tabel jawaban per soal, sehingga `jawaban_siswa[i]` tidak dapat disimpan dan diaudit.
 3. `Question.score` default 10 dan UI guru mengirim `score: 10` (`src/app/teacher/quizzes/client-page.tsx:110`). Bila dipakai sebagai bobot, hasilnya tidak sesuai rumus skripsi.
-4. Seed mengisi `Quiz.maxScore = 50`, `passingScore = 30` (`src/lib/seed.ts:182-183`) dan skor submission kuis acak 30-49 dengan `gradedBy` guru. Data ini tidak sesuai skala 0-100 dan tidak berasal dari algoritma.
-5. Seed membuat 1 soal per kuis dengan 1 opsi yang selalu benar (`src/lib/seed.ts:206-217`). Data ini tidak dapat mewakili pilihan ganda.
+4. ~~Seed mengisi `Quiz.maxScore = 50` dan skor kuis acak.~~ Diperbaiki di `chore/seed-mts`: semua kuis seed bernilai maksimum 100 dan tidak ada skor kuis palsu.
+5. ~~Seed membuat 1 soal per kuis dengan 1 opsi.~~ Diperbaiki di `chore/seed-mts`: 4 kuis, masing-masing 10 soal pilihan ganda dengan 4 opsi dan tepat 1 kunci.
 6. Skema mengizinkan lebih dari satu `isCorrect = true` per soal dan server tidak memvalidasi (B10).
 7. Tidak ada constraint unik (`studentId`, `quizId`) di `Submission`.
 8. `Grade` untuk kuis tidak pernah dibuat; seed hanya membuat `Grade` untuk tugas.
@@ -772,8 +772,8 @@ Keterangan kolom Kunci: PK = primary key, FK = foreign key, UQ = unik, IX = beri
 |---|---|---|---|---|---|
 | id | String | Tidak | uuid() | PK | |
 | name | String | Tidak | | | Nama rombel, mis. "VII-A" |
-| gradeLevel | Int | Tidak | | IX | **[Sesuaikan]** Komentar "Grade 1-6" dan seed 1-6. Harus dibatasi 7, 8, 9 (validasi aplikasi atau enum `GradeLevel { VII VIII IX }`) (KT-07) |
-| academicYear | String | Tidak | | | Mis. "2026/2027". **[Sesuaikan]** Seed "2024-2025" |
+| gradeLevel | Int | Tidak | | IX | Komentar skema dan seed sudah 7, 8, 9 (`chore/seed-mts`). **[Sesuaikan]** Validasi aplikasi ke 7, 8, 9 belum ada (KT-07 a) |
+| academicYear | String | Tidak | | | Mis. "2026/2027". Seed memakai "2026/2027" |
 | isActive | Boolean | Tidak | true | | |
 | createdAt, updatedAt | DateTime | Tidak | | | |
 
@@ -843,7 +843,7 @@ Tabel ini tidak tertulis di `schema.prisma` tetapi ada di basis data dan harus m
 | classId | String | Tidak | | FK Class.id, Cascade, IX | |
 | teacherId | String | Tidak | | FK User.id, Cascade | |
 | timeLimit | Int | Ya | | | Menit |
-| maxScore | Int | Tidak | 100 | | **[Sesuaikan]** Harus tetap 100 sesuai rumus; seed 50 (KT-02) |
+| maxScore | Int | Tidak | 100 | | Tetap 100 sesuai rumus (KT-02 a). Seed sudah 100; form guru masih bisa mengubahnya |
 | passingScore | Int | Tidak | 60 | | **[Sesuaikan]** KKM tidak dibahas skripsi (KT-13) |
 | isActive | Boolean | Tidak | true | | |
 | createdAt, updatedAt | DateTime | Tidak | | | |
@@ -882,7 +882,6 @@ Tabel ini menyimpan opsi jawaban buatan guru, bukan jawaban siswa.
 | studentId | String | Tidak | | FK StudentProfile.id, Cascade, IX | |
 | assignmentId | String | Ya | | FK Assignment.id, Cascade, IX | Diisi untuk pengumpulan tugas |
 | quizId | String | Ya | | FK Quiz.id, Cascade, IX | Diisi untuk pengerjaan kuis |
-| materialId | String | Ya | | FK Material.id, Cascade, IX | **[Sesuaikan]** "Refleksi materi" tidak ada di skripsi (KT-10) |
 | submissionText | String | Ya | | | Jawaban teks tugas |
 | fileUrl | String | Ya | | | Berkas tugas |
 | score | Int | Ya | | | Nilai tugas (manual) atau kuis (otomatis). Lihat KT-03 |
@@ -906,7 +905,7 @@ Tabel ini menyimpan opsi jawaban buatan guru, bukan jawaban siswa.
 | score | Int | Tidak | | | |
 | maxScore | Int | Tidak | | | |
 | percentage | Float | Tidak | | IX | Nilai yang ditampilkan dan dirata-rata (KT-03). Tugas: score / maxScore x 100. Kuis: `nilai_akhir` = jumlah_benar / total_soal x 100, 2 desimal, dihitung sebelum `score` dibulatkan (Bagian 4.5) |
-| gradeLetter | String | Ya | | | **[Sesuaikan]** Nilai huruf tidak dibahas skripsi; ambang A/B/C/D di seed tidak bersumber (KT-13) |
+| gradeLetter | String | Ya | | | **[Sesuaikan]** Nilai huruf tidak dibahas skripsi; seed tidak lagi mengisinya (KT-13) |
 | teacherId | String | Tidak | | FK User.id, Cascade | Guru pemberi nilai / pembuat kuis |
 | createdAt, updatedAt | DateTime | Tidak | | | |
 
@@ -955,7 +954,7 @@ Diperlukan agar `jawaban_siswa[i]` pada pseudocode Bab 3.3 tersimpan dan dapat d
 | Question - Answer | 1 : N | Answer.questionId |
 | StudentProfile - Submission | 1 : N | Submission.studentId |
 | StudentProfile - Grade | 1 : N | Grade.studentId |
-| Assignment / Quiz / Material - Submission | 1 : N (opsional) | assignmentId / quizId / materialId |
+| Assignment / Quiz - Submission | 1 : N (opsional) | assignmentId / quizId |
 | Assignment / Quiz - Grade | 1 : N (opsional) | assignmentId / quizId |
 | [Usulan] Submission - QuizAnswer | 1 : N | QuizAnswer.submissionId |
 | [Usulan] Question - QuizAnswer | 1 : N | QuizAnswer.questionId |
@@ -964,13 +963,13 @@ Diperlukan agar `jawaban_siswa[i]` pada pseudocode Bab 3.3 tersimpan dan dapat d
 
 | No | Penyesuaian | Terkait |
 |---|---|---|
-| 1 | Batasi `Class.gradeLevel` ke 7, 8, 9; perbarui komentar dan seed | FR-ADM-06, KT-07 |
+| 1 | Batasi `Class.gradeLevel` ke 7, 8, 9; perbarui komentar dan seed (komentar dan seed selesai di `chore/seed-mts`; validasi menyusul) | FR-ADM-06, KT-07 |
 | 2 | Tambah tabel `QuizAnswer` | FR-SIS-06, FR-UMM-02 |
 | 3 | Unik (`studentId`, `quizId`) dan (`studentId`, `assignmentId`) di `Submission` | KT-04, KT-06 |
 | 4 | Tetapkan `Quiz.maxScore = 100`; abaikan atau hapus `Question.score` | KT-02 |
 | 5 | Batasi `questionType` ke MULTIPLE_CHOICE atau definisikan penilaian tipe lain | KT-01 |
 | 6 | Seragamkan rujukan guru (User.id vs TeacherProfile.id) | B3 |
-| 7 | Perbarui seed: kelas VII-IX, mapel IPA, kuis multi-soal dengan 4 opsi, materi VIDEO dan PDF dengan `fileUrl`, tahun ajaran 2026 | FR-ADM-06, FR-GRU-02 |
+| 7 | Perbarui seed: kelas VII-IX, mapel IPA, kuis multi-soal dengan 4 opsi, tahun ajaran 2026/2027. **Selesai** (`chore/seed-mts`). Materi seed berupa teks; materi VIDEO dan PDF menunggu fitur unggah dan tautan (KT-09) | FR-ADM-06, FR-GRU-02 |
 | 8 | Buat folder migrasi (`prisma migrate`) agar perubahan skema terlacak | NFR-11 |
 
 ---
@@ -1234,7 +1233,7 @@ Keterlacakan NFR ke uji: NFR-01 (diperiksa langsung di tabel `User`), NFR-02 (UJ
 | ID | Topik | Kondisi | Opsi | Rekomendasi sementara |
 |---|---|---|---|---|
 | KT-01 | Tipe soal TRUE_FALSE dan SHORT_ANSWER | Skripsi hanya membahas pilihan ganda satu kunci. Enum `QuestionType` memuat tiga tipe | a) Hapus TRUE_FALSE dan SHORT_ANSWER. b) Pertahankan TRUE_FALSE sebagai pilihan ganda 2 opsi (dinilai algoritma yang sama) dan tambahkan penjelasan ke skripsi. c) Pertahankan SHORT_ANSWER dengan penilaian manual dan tambahkan penjelasan ke skripsi | a) Paling aman terhadap skripsi **Diputuskan 9 Des 2026: a)** |
-| KT-02 | Skala `maxScore` kuis dan bobot soal | Rumus menghasilkan 0-100 tanpa bobot. Seed `maxScore = 50`; `Question.score = 10` | a) `maxScore` tetap 100, `Question.score` diabaikan/dihapus. b) Pakai bobot dan ubah rumus di skripsi | a) **Diputuskan 9 Des 2026: a)** |
+| KT-02 | Skala `maxScore` kuis dan bobot soal | Rumus menghasilkan 0-100 tanpa bobot. Seed lama `maxScore = 50` (sudah diganti 100); `Question.score = 10` | a) `maxScore` tetap 100, `Question.score` diabaikan/dihapus. b) Pakai bobot dan ubah rumus di skripsi | a) **Diputuskan 9 Des 2026: a)** |
 | KT-03 | Pembulatan nilai dan nilai yang ditampilkan | `Submission.score` bertipe Int; rumus dapat menghasilkan pecahan | a) Bulatkan ke bilangan bulat terdekat. b) Ubah ke Float/Decimal 2 desimal | a) untuk `Submission.score` dan `Grade.score`; `Grade.percentage` menyimpan `nilai_akhir` 2 desimal (dihitung sebelum pembulatan) dan menjadi nilai yang ditampilkan ke siswa, guru, dan orang tua serta dasar rata-rata (Bagian 4.5) |
 | KT-04 | Pengerjaan ulang kuis | Skripsi tidak mengatur | a) Satu kali. b) Boleh ulang, nilai tertinggi. c) Boleh ulang, nilai terakhir. d) Diatur guru per kuis | a) |
 | KT-05 | Pengumpulan tugas setelah deadline | Skripsi tidak mengatur. Skema memiliki `Submission.isLate` | a) Diterima dan ditandai terlambat. b) Ditolak. c) Diatur guru per tugas. d) Diterima dengan pengurangan nilai | a) |
@@ -1242,10 +1241,10 @@ Keterlacakan NFR ke uji: NFR-01 (diperiksa langsung di tabel `User`), NFR-02 (UJ
 | KT-07 | Tingkat kelas dan relasi siswa-kelas | Skripsi: VII/VIII/IX. Kode: 1-6, relasi M:N | a) Validasi `gradeLevel` ∈ {7, 8, 9}. b) Enum `GradeLevel`. Untuk relasi: pertahankan M:N atau ubah ke N:1 | a) dan pertahankan M:N dengan aturan satu kelas aktif per siswa **Diputuskan 9 Des 2026: a)** |
 | KT-08 | Model mata pelajaran | `Subject` terikat ke satu kelas, sehingga IPA di tiga tingkat menjadi tiga record | a) Pertahankan (mapel = mapel per kelas). b) Pisah master `Subject` dan tabel pengampu `ClassSubject` | a) untuk menghemat perubahan; jelaskan di kamus data **Diputuskan 9 Des 2026: a)** |
 | KT-09 | Penyimpanan berkas dan batas unggah | Tidak ada mekanisme unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video |
-| KT-10 | Tipe materi IMAGE dan "refleksi materi" | Tidak disebut skripsi | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi; IMAGE boleh dipertahankan sebagai dokumen **Diputuskan 9 Des 2026: a)** |
+| KT-10 | Tipe materi IMAGE dan "refleksi materi" | Tidak disebut skripsi | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi; IMAGE boleh dipertahankan sebagai dokumen **Diputuskan 9 Des 2026: a)** Diterapkan di `chore/seed-mts`: kolom `Submission.materialId` dihapus |
 | KT-11 | Bahasa default | Kode default `en`; sekolah berbahasa Indonesia | a) Default `id`. b) Default `en` | a) |
 | KT-12 | Atribut profil (NIP, NIS/NISN, telepon) | Profil hanya `userId` | a) Tambah atribut. b) Biarkan | Tergantung isi ERD di skripsi |
-| KT-13 | KKM (`passingScore`) dan nilai huruf (`gradeLetter`) | Tidak dibahas skripsi; ambang di seed tidak bersumber | a) Hapus dari tampilan. b) Pakai ketentuan resmi sekolah (perlu data dari sekolah) | a), kecuali sekolah memberikan ketentuan |
+| KT-13 | KKM (`passingScore`) dan nilai huruf (`gradeLetter`) | Tidak dibahas skripsi; seed lama mengisi ambang A/B/C/D tanpa sumber (seed baru tidak mengisi `gradeLetter`) | a) Hapus dari tampilan. b) Pakai ketentuan resmi sekolah (perlu data dari sekolah) | a), kecuali sekolah memberikan ketentuan |
 | KT-14 | Sumber kebenaran nilai | Nilai tersimpan di `Submission.score` dan `Grade` | a) `Grade` untuk rekap, `Submission` untuk detail. b) Hapus `Grade`, rekap dari `Submission` | a) |
 | KT-15 | Halaman `/admin/analytics` | Ada tautan, tidak ada di skripsi | a) Hapus tautan. b) Ganti dengan angka ringkas di dashboard admin | b) |
 | KT-16 | Masa berlaku sesi (NFR-03) | Skripsi tidak mengatur. Kode: JWT 30 hari tanpa cek ulang status akun | a) Maksimal 8 jam dan cek `isActive` setiap permintaan. b) Pertahankan 30 hari, cek `isActive` saja | a) **Diputuskan 9 Des 2026: a)** |

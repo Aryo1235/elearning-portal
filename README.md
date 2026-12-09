@@ -15,7 +15,7 @@ A comprehensive, secure, and engaging web-based E-Learning Portal designed speci
 - **Assignments**: Create assignments with deadlines and submission tracking
 - **Quizzes**: Build interactive quizzes with automatic grading
 - **Progress Tracking**: Monitor student performance and learning outcomes
-- **Class Management**: Organize students by grade levels (1-6)
+- **Class Management**: Organize students by grade levels (VII, VIII, IX)
 - **Subject Management**: Curriculum organization per class
 
 ## 🛠️ Technology Stack
@@ -150,7 +150,7 @@ elearning-portal/
 
 ### Admin Dashboard
 - **User Management**: Create/edit/delete teachers, students, parents
-- **Class Management**: Create classes (Grade 1-6), assign teachers
+- **Class Management**: Create classes (grades VII-IX), assign teachers
 - **Subject Management**: Add subjects to classes
 - **Platform Monitoring**: View system usage and statistics
 
