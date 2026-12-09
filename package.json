@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "db:push": "prisma db push",
-    "db:seed": "tsx src/lib/seed.ts",
-    "db:studio": "prisma studio"
+    "db:seed": "tsx --env-file=.env src/lib/seed.ts",
+    "db:studio": "prisma studio",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
