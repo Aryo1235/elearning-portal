@@ -48,5 +48,9 @@ declare module "next-auth/jwt" {
     teacherProfile?: TeacherProfile
     studentProfile?: StudentProfile
     parentProfile?: ParentProfile
+    /** Waktu login (ms), untuk batas sesi 8 jam. */
+    loginAt?: number
+    /** false bila sesi kedaluwarsa atau akun nonaktif/role berubah di database. */
+    active?: boolean
   }
 }
