@@ -62,7 +62,7 @@ export const en = {
     done: "Done",
   },
   auth: {
-    heading: "Science learning portal of MTs Persis 1 Bogor",
+    heading: "E-learning for MTs Persis 1 Bogor",
     lead: "Materials, assignments, quizzes, and grades for grades VII, VIII, and IX.",
     roleListLabel: "What each role can do",
     roleStudent: "Read materials, see assignments and their deadlines, open quiz questions, and see grades.",

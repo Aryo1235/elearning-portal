@@ -64,7 +64,7 @@ export const id: Dictionary = {
     done: "Sudah dikerjakan",
   },
   auth: {
-    heading: "Portal belajar IPA MTs Persis 1 Bogor",
+    heading: "E-learning MTs Persis 1 Bogor",
     lead: "Materi, tugas, kuis, dan nilai untuk kelas VII, VIII, dan IX.",
     roleListLabel: "Yang bisa dilakukan setiap peran",
     roleStudent: "Membaca materi, melihat tugas dan tenggatnya, membuka soal kuis, dan melihat nilai.",

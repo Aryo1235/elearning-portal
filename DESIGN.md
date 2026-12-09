@@ -288,7 +288,7 @@ Kartu kecil di tengah layar kosong dihapus. Penggantinya layout terbelah:
 
 - **Kiri, 7 dari 12 kolom, panel teal pekat** (`inverse`):
   - Atas: tanda dan nama "Science EduFun" dalam `inverse-ink`.
-  - Tengah-bawah: H1 44px yang menamai kategori dan tempat: "Portal belajar IPA MTs Persis 1 Bogor".
+  - Tengah-bawah: H1 44px yang menamai kategori dan tempat: "E-learning MTs Persis 1 Bogor". Produk ini e-learning untuk semua mata pelajaran sekolah, bukan khusus IPA; "Science EduFun" hanya nama aplikasi.
   - Lead 18px `inverse-muted`: "Materi, tugas, kuis, dan nilai untuk kelas VII, VIII, dan IX."
   - Di bawahnya daftar terbuka empat baris (garis rambut `inverse-surface`), satu per role, berisi apa yang bisa dilakukan role itu menurut SRS. Contoh: "Siswa: membaca materi, mengumpulkan tugas, mengerjakan kuis, melihat nilai." Fakta, bukan slogan.
   - **Slot foto sekolah**: bila pemilik proyek memberi foto asli (gedung, kelas, atau laboratorium MTs Persis 1 Bogor), foto itu mengisi sepertiga atas panel, rasio 4:3, radius 12. Sampai foto itu ada, slot **tidak ditampilkan**. Tidak ada foto stok, ilustrasi, atau gambar buatan AI.
