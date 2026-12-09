@@ -259,7 +259,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-SIS-06 | Kirim jawaban kuis | M | Belum | Tombol kirim hanya memunculkan alert |
 | FR-SIS-07 | Nilai kuis langsung tampil | M | Belum | Tidak ada kode penilaian |
 | FR-SIS-08 | Hasil dan rekap nilai | M | Sebagian | Halaman rekap membaca tabel `Grade`, tetapi isinya hanya data seed |
-| FR-ORT-01 | Login Orang Tua | M | Sebagian | Login berhasil, lalu diarahkan ke `/dashboard/parent` yang tidak ada (404) |
+| FR-ORT-01 | Login Orang Tua | M | Selesai | Login berhasil dan masuk ke `/dashboard/parent` (halaman sementara dengan menu dan tombol Keluar, `fix/halaman-galat`). Isi dashboard menyusul di FR-ORT-02 s.d. 04 |
 | FR-ORT-02 | Lihat perkembangan belajar anak | M | Belum | Tidak ada halaman maupun endpoint untuk orang tua |
 | FR-ORT-03 | Pantau ketuntasan tugas anak | M | Belum | Sama seperti di atas |
 | FR-ORT-04 | Lihat nilai anak | M | Belum | Sama seperti di atas |

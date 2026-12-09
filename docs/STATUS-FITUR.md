@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 1 (`fix/api-foundation`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 2 (`fix/halaman-galat`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -15,15 +15,15 @@ Arti status:
 
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
-| Kebutuhan fungsional (FR) | 3 | 13 | 0 | 14 | 30 |
-| Kebutuhan nonfungsional (NFR) | 2 | 10 | 0 | 6 | 18 |
+| Kebutuhan fungsional (FR) | 6 | 10 | 0 | 14 | 30 |
+| Kebutuhan nonfungsional (NFR) | 3 | 9 | 0 | 6 | 18 |
 | Bug lama B1 s.d. B10 | 4 diperbaiki | 2 | 4 masih ada | | 10 |
-| Bug baru B11 s.d. B26 | 5 diperbaiki | | 11 terbuka | | 16 |
-| Skenario uji black box (UJ) | 26 lulus | 3 lulus sebagian | | 50 gagal atau belum bisa diuji | 79 |
+| Bug baru B11 s.d. B26 | 8 diperbaiki | | 8 terbuka | | 16 |
+| Skenario uji black box (UJ) | 28 lulus | 2 lulus sebagian | | 49 gagal atau belum bisa diuji | 79 |
 
 Gambaran singkat:
 
-- **Yang sudah jalan:** login keempat role, logout, dwibahasa, tampilan baru (sidebar dan header), daftar materi, tugas, kuis, serta nilai untuk guru dan siswa, dan guru membuat materi. Semua API membalas 401/403/400 dengan benar.
+- **Yang sudah jalan:** login dan logout keempat role, dwibahasa (termasuk halaman 404 dan galat), tampilan baru (sidebar dan header), daftar materi, tugas, kuis, serta nilai untuk guru dan siswa, dan guru membuat materi. Semua API membalas 401/403/400 dengan benar. Orang tua masuk ke dashboard sementara, tidak lagi 404.
 - **Yang belum ada sama sekali:** siswa mengirim kuis dan tugas, penilaian otomatis, guru menilai tugas, halaman orang tua, dan semua halaman kelola data admin.
 - **Yang menghambat semuanya:** tidak adanya validasi field tugas dan kuis di server (B7, B10), dan data seed yang tidak cocok dengan skripsi. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
@@ -70,7 +70,7 @@ Gambaran singkat:
 
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
-| FR-ORT-01 | Login orang tua | **Sebagian** | Autentikasi PARENT berhasil dan sesinya benar | **Setelah login langsung 404 dan tidak bisa logout** (B11). Belum ada menu orang tua |
+| FR-ORT-01 | Login orang tua | **Selesai** | Login PARENT masuk ke `/dashboard/parent` (halaman sementara dengan menu dan tombol Keluar). Role salah dan password salah ditolak | Isi dashboard (perkembangan, tugas, nilai anak) menyusul di FR-ORT-02 s.d. 04 |
 | FR-ORT-02 | Lihat perkembangan anak | **Belum** | Data tautan orang tua-anak ada di seed | Halaman, pemilih anak, API ringkasan, dan pesan "belum ada anak terhubung" belum ada |
 | FR-ORT-03 | Pantau ketuntasan tugas anak | **Belum** | | Halaman dan akses data tugas anak belum ada (B9) |
 | FR-ORT-04 | Lihat nilai anak | **Belum** | | Halaman dan akses data nilai anak belum ada (B9) |
@@ -79,10 +79,10 @@ Gambaran singkat:
 
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
-| FR-UMM-01 | Dwibahasa Indonesia/Inggris | **Sebagian** | Tombol bahasa di login dan header. Kamus `id`/`en` punya kunci yang sama (312 kunci). Default Indonesia, pilihan tersimpan. Tidak ada teks hardcode di halaman | Halaman 404 dan galat bawaan Next selalu berbahasa Inggris. Metadata judul halaman tidak ikut berganti bahasa (B21) |
+| FR-UMM-01 | Dwibahasa Indonesia/Inggris | **Selesai** (halaman yang ada) | Tombol bahasa di login, header, dan halaman galat. Kamus `id`/`en` punya kunci yang sama. Default Indonesia, pilihan tersimpan. Halaman 404, galat, dan galat login dwibahasa. Deskripsi halaman ikut bahasa aktif | Halaman admin kelola data dan halaman detail orang tua belum ada, nanti memakai kamus yang sama |
 | FR-UMM-02 | Penilaian otomatis kuis | **Belum** | Kunci jawaban tidak bocor ke siswa | Fungsi `Skor = benar / total x 100`, endpoint kirim, tabel jawaban per soal, dan penulisan nilai belum ada. **Ini inti skripsi** |
 | FR-UMM-03 | Kontrol akses berbasis role | **Sebagian** | Semua halaman yang ada dijaga di server. Role salah dialihkan ke dashboard sendiri. **Semua API membalas 401 tanpa login dan 403 untuk role salah** (B4, B14 diperbaiki). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu | Orang tua dialihkan ke 404 (B11). Validasi field tugas dan kuis belum ada (B7). Sesi tidak dicek ulang (B8) |
-| FR-UMM-04 | Logout | **Sebagian** | Tombol Keluar di sidebar dan menu akun mengarah ke login. Tombol Back setelah logout tidak membuka halaman lama | Orang tua tidak bisa logout karena tidak pernah melihat menu (B11) |
+| FR-UMM-04 | Logout | **Selesai** | Tombol Keluar di sidebar, menu akun, dan halaman galat, untuk keempat role. Setelah logout diarahkan ke login. Tombol Back setelah logout tidak membuka halaman lama | Token JWT lama tetap berlaku sampai kedaluwarsa (B8) |
 
 ## 3. Status kebutuhan nonfungsional
 
@@ -97,7 +97,7 @@ Gambaran singkat:
 | NFR-07 | Waktu respons halaman dan API | **Belum** | Belum diukur |
 | NFR-08 | Waktu penilaian otomatis | **Belum** | Fiturnya belum ada |
 | NFR-09 | Antarmuka responsif | **Sebagian** | Lulus di 320 s.d. 1440 px untuk halaman yang ada. Lebar 1920 px, halaman orang tua, dan halaman admin belum diuji |
-| NFR-10 | Dwibahasa menyeluruh | **Sebagian** | Lihat FR-UMM-01 |
+| NFR-10 | Dwibahasa menyeluruh | **Selesai** (halaman yang ada) | Lihat FR-UMM-01 |
 | NFR-11 | Kode rapi dan terketik | **Sebagian** | `tsc`: 0 error. `eslint src`: 0 error, 5 warning (semua di `seed.ts`). `npm run lint` gagal karena ikut memeriksa `.kilo` (B26). Belum ada migrasi Prisma |
 | NFR-12 | Integritas data nilai | **Belum** | Belum ada transaksi dan constraint unik di `Submission` |
 | NFR-13 | Kompatibilitas browser | **Belum** | Belum diuji di Firefox, Edge, dan Safari |
@@ -128,7 +128,7 @@ Gambaran singkat:
 
 | Kode | Prioritas | Masalah | Lokasi |
 |---|---|---|---|
-| B11 | **Tinggi** | Orang tua setelah login masuk ke 404 tanpa menu, sehingga tidak bisa logout | `src/lib/auth-utils.ts:27-28`, `src/app/auth/login/page.tsx:20` |
+| B11 | **Tinggi** | **Diperbaiki** (`fix/halaman-galat`). Orang tua setelah login masuk ke 404 tanpa menu, sehingga tidak bisa logout | `src/lib/auth-utils.ts:27-28`, `src/app/auth/login/page.tsx:20` |
 | B12 | **Tinggi** | `elearning-portal.zip` di repo (commit `d7aa73e`, sudah di-push) berisi `.env` dan `.env.local` lengkap dengan `NEXTAUTH_SECRET` dan `DATABASE_URL` | root repo |
 | B13 | **Tinggi** | `onDelete: Cascade`: menghapus guru, kelas, atau mapel ikut menghapus nilai siswa. Harus beres sebelum fitur hapus admin dibuat | `prisma/schema.prisma:125,152,154,178,205,293` dll. |
 | B14 | Rendah | **Diperbaiki** (`fix/api-foundation`). Role salah dijawab 401, seharusnya 403 | `api/teacher/data/route.ts:10`, POST `api/assignments` dan `api/quizzes` |
@@ -137,8 +137,8 @@ Gambaran singkat:
 | B17 | Sedang | Seed kuis hanya 1 soal 1 opsi dengan nilai maksimum 50, skor acak, tanpa baris `Grade` | `src/lib/seed.ts:182-246` |
 | B18 | Sedang | Seed kelas 1-6, tahun 2024-2025, mapel bernama "Subject 1..10" | `src/lib/seed.ts:30-31`, `prisma/schema.prisma:104` |
 | B19 | Sedang | **Diperbaiki** (`fix/api-foundation`). Mapel atau kelas nonaktif tetap muncul di form guru | `api/teacher/data/route.ts:23-26` |
-| B20 | Rendah | Halaman galat NextAuth `/auth/error` tidak ada (404) | `src/lib/auth.ts:107` |
-| B21 | Rendah | Halaman 404 dan galat tidak dwibahasa. Metadata judul hardcode | `src/app` (tidak ada `not-found.tsx`), `src/app/layout.tsx:19-23` |
+| B20 | Rendah | **Diperbaiki** (`fix/halaman-galat`). Halaman galat NextAuth `/auth/error` tidak ada (404) | `src/lib/auth.ts:107` |
+| B21 | Rendah | **Diperbaiki** (`fix/halaman-galat`). Halaman 404 dan galat tidak dwibahasa. Metadata judul hardcode | `src/app` (tidak ada `not-found.tsx`), `src/app/layout.tsx:19-23` |
 | B22 | Rendah | **Diperbaiki** (`fix/api-foundation`). Body JSON rusak jadi 500, seharusnya 400 | tiga route POST |
 | B23 | Rendah | Form kuis memaksa tepat 4 opsi, padahal minimal 2 | `teacher/quizzes/client-page.tsx:50,80` |
 | B24 | Rendah | **Diperbaiki** (`fix/api-foundation`). `fileUrl` materi tidak dibatasi ke http/https | `api/materials/route.ts:51,85` |
@@ -151,7 +151,9 @@ Gambaran singkat:
 |---|---|---|
 | Rombak tampilan teal dan mustard, sidebar dan header, ikon | `feat/redesign-ui` | **Selesai**, di-merge lewat PR #1 |
 | Dokumen status dan rencana kerja ini | `docs/status-fitur` | **Selesai**, di-merge lewat PR #2 |
-| Fondasi API: cek akses, kepemilikan mapel, validasi materi | `fix/api-foundation` | Menunggu review |
+| Fondasi API: cek akses, kepemilikan mapel, validasi materi | `fix/api-foundation` | **Selesai**, di-merge lewat PR #3 |
+| Judul login menyebut e-learning, bukan portal IPA | `fix/teks-login` | **Selesai**, di-merge lewat PR #4 |
+| Halaman galat dan dashboard sementara orang tua | `fix/halaman-galat` | Menunggu dicek pemilik proyek |
 
 ## 6. Rencana kerja
 
@@ -170,8 +172,8 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | # | Tahap | Branch | Sesi | Menutup | Status |
 |---|---|---|---|---|---|
 | 0 | Prasyarat | PR `feat/redesign-ui`, tangani B12 | | B12 | PR selesai, B12 menunggu pemilik repo |
-| 1 | Fondasi | `fix/api-foundation` | 1 | B1, B3, B4, B14, B15, B19, B22, B24 | Menunggu review |
-| 2 | Fondasi | `fix/halaman-galat` | 0,5 | B11, B20, B21 | Belum mulai |
+| 1 | Fondasi | `fix/api-foundation` | 1 | B1, B3, B4, B14, B15, B19, B22, B24 | Selesai (PR #3) |
+| 2 | Fondasi | `fix/halaman-galat` | 0,5 | B11, B20, B21 | Menunggu dicek |
 | 3 | Fondasi | `fix/sesi-isactive` | 0,5 | B8, NFR-03 | Belum mulai |
 | 4 | Fondasi | `chore/seed-mts` | 1 | B16, B17, B18, B25 | Belum mulai |
 | 5 | M1 Kuis | `feat/validasi-kuis-server` | 0,75 | B7 (kuis), B10, B23 | Belum mulai |
@@ -235,12 +237,14 @@ Hasil: 48 uji curl lulus (semua role, kasus negatif, validasi), form materi diuj
 
 Tujuan: tidak ada pengguna yang terjebak di halaman tanpa jalan keluar.
 
-- [ ] `src/app/not-found.tsx` dan `error.tsx` dwibahasa, dengan tombol kembali dan tombol Keluar
-- [ ] Halaman `/auth/error`
-- [ ] Untuk sementara, orang tua yang login diarahkan ke halaman "Dashboard orang tua sedang disiapkan" yang punya tombol Keluar, sampai langkah 16 selesai
-- [ ] Metadata judul halaman ikut bahasa aktif
+- [x] `src/app/not-found.tsx` dan `error.tsx` dwibahasa, dengan tombol kembali dan tombol Keluar
+- [x] Halaman `/auth/error`
+- [x] Untuk sementara, orang tua yang login diarahkan ke halaman "Dashboard orang tua sedang disiapkan" yang punya tombol Keluar, sampai langkah 16 selesai
+- [x] Metadata halaman ikut bahasa aktif (deskripsi berganti; judul memang sama di kedua bahasa)
 
 Uji: login parent1 lalu bisa logout. Ganti bahasa di halaman 404.
+
+Hasil: login orang tua lewat form masuk ke `/dashboard/parent`, logout dari sidebar dan laci mobile kembali ke login. Halaman 404 menampilkan tombol Ke beranda dan Keluar, berganti ke bahasa Inggris. `error.tsx` diuji dengan route yang sengaja melempar galat. `/auth/error` menampilkan pesan sesuai kode. Tanpa login, `/dashboard/parent` dialihkan ke login; siswa dialihkan ke dashboard siswa.
 
 #### Langkah 3. `fix/sesi-isactive`
 
@@ -479,7 +483,7 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 
 Dari 79 skenario di SRS bagian 8:
 
-- **Lulus (26):**
+- **Lulus (28):**
   - UJ-01 s.d. 04: login admin.
   - UJ-18, 19: login guru.
   - UJ-22, 23, 25: validasi judul materi, mapel yang tidak diampu, materi Draf tidak tampil ke siswa.
@@ -488,10 +492,10 @@ Dari 79 skenario di SRS bagian 8:
   - UJ-43, 44: login siswa.
   - UJ-46: materi kelas sendiri.
   - UJ-59: nilai milik sendiri.
-  - UJ-61: login orang tua dengan password salah ditolak.
+  - UJ-60, 61: login orang tua masuk ke dashboardnya, password salah ditolak.
   - UJ-67, 68: dwibahasa.
   - UJ-73 s.d. 76: kontrol akses halaman dan API.
   - UJ-77: orang tua ditolak di API.
-  - UJ-79: tombol Back setelah logout.
-- **Lulus sebagian (3):** UJ-47, 52, dan UJ-78 (logout jalan untuk admin, guru, dan siswa, tetapi tidak untuk orang tua karena B11).
-- **Gagal atau belum bisa diuji (50):** semua skenario admin kelola data, kirim kuis dan tugas, penilaian, orang tua, dan validasi server. Penyebabnya fitur belum ada atau bug di bagian 4.
+  - UJ-78, 79: logout dari dashboard mana pun, tombol Back setelah logout.
+- **Lulus sebagian (2):** UJ-47 dan UJ-52.
+- **Gagal atau belum bisa diuji (49):** semua skenario admin kelola data, kirim kuis dan tugas, penilaian, orang tua, dan validasi server. Penyebabnya fitur belum ada atau bug di bagian 4.

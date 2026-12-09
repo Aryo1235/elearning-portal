@@ -41,6 +41,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = language
+    // Metadata di layout.tsx ditulis di server dalam bahasa Indonesia; di browser ikut bahasa aktif.
+    const meta = dictionaries[language].meta
+    document.title = meta.title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description)
   }, [language])
 
   const setLanguage = useCallback((lang: Language) => {
