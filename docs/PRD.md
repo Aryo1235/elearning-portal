@@ -255,16 +255,16 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-SIS-02 | Lihat dan akses materi | M | Sebagian | Materi teks dan tombol unduh berjalan. Tidak ada pemutar video. Halaman sudah dijaga di server |
 | FR-SIS-03 | Lihat tugas dari guru | M | Sebagian | Daftar dan sisa waktu tampil. Status pengumpulan belum bermakna karena FR-SIS-04 belum ada |
 | FR-SIS-04 | Kumpulkan tugas | M | Belum | Tombol kirim hanya memunculkan alert |
-| FR-SIS-05 | Kerjakan kuis pilihan ganda | M | Sebagian | Navigasi soal dan pemilihan jawaban berjalan di browser, tetapi tidak tersambung ke server |
-| FR-SIS-06 | Kirim jawaban kuis | M | Belum | Tombol kirim hanya memunculkan alert |
-| FR-SIS-07 | Nilai kuis langsung tampil | M | Belum | Tidak ada kode penilaian |
-| FR-SIS-08 | Hasil dan rekap nilai | M | Sebagian | Halaman rekap membaca tabel `Grade`, tetapi isinya hanya data seed |
+| FR-SIS-05 | Kerjakan kuis pilihan ganda | M | Selesai | Mulai di server, navigasi soal, hitung mundur dan kirim otomatis, penanda soal yang belum dijawab (`feat/penilaian-otomatis-kuis`) |
+| FR-SIS-06 | Kirim jawaban kuis | M | Selesai | POST `/api/quizzes/[id]/submit`, satu transaksi, satu kali pengerjaan (`feat/penilaian-otomatis-kuis`) |
+| FR-SIS-07 | Nilai kuis langsung tampil | M | Selesai | Layar hasil "8 dari 10 soal benar", nilai, Tuntas/Belum tuntas, KKM |
+| FR-SIS-08 | Hasil dan rekap nilai | M | Sebagian | Nilai kuis masuk rekap otomatis dengan label ketuntasan. Nilai tugas menunggu penilaian tugas oleh guru |
 | FR-ORT-01 | Login Orang Tua | M | Selesai | Login berhasil dan masuk ke `/dashboard/parent` (halaman sementara dengan menu dan tombol Keluar, `fix/halaman-galat`). Isi dashboard menyusul di FR-ORT-02 s.d. 04 |
 | FR-ORT-02 | Lihat perkembangan belajar anak | M | Belum | Tidak ada halaman maupun endpoint untuk orang tua |
 | FR-ORT-03 | Pantau ketuntasan tugas anak | M | Belum | Sama seperti di atas |
 | FR-ORT-04 | Lihat nilai anak | M | Belum | Sama seperti di atas |
 | FR-UMM-01 | Dwibahasa ID/EN | M | Selesai | Semua halaman yang ada memakai kamus `id`/`en`, default Indonesia, pilihan tersimpan (diuji di `feat/redesign-ui`) |
-| FR-UMM-02 | Penilaian otomatis kuis PG | M | Belum | Tidak ada kode grading. Tabel jawaban per soal `QuizAnswer` sudah dibuat (`feat/validasi-kuis-server`) |
+| FR-UMM-02 | Penilaian otomatis kuis PG | M | Selesai | `src/lib/grading.ts`: `nilai = benar / total x 100`, diuji dengan tabel SRS 4.5 (`feat/penilaian-otomatis-kuis`) |
 | FR-UMM-03 | Kontrol akses berbasis role [Turunan] | M | Sebagian | Semua halaman yang ada memakai `requireX()` (dashboard admin dan dua halaman materi diperbaiki di `feat/redesign-ui`). Semua route API kini membalas 401 tanpa sesi dan 403 untuk role salah (`fix/api-foundation`). Celah tersisa: validasi field tugas (B7 bagian tugas), orang tua belum punya halaman data, tanpa middleware. Sesi dicek ulang sejak `fix/sesi-isactive`; validasi kuis sejak `feat/validasi-kuis-server` |
 | FR-UMM-04 | Logout [Turunan] | M | Selesai | Keluar dari sidebar atau menu akun mengarah ke `/auth/login`; halaman terproteksi setelahnya dialihkan ke login (diuji di `feat/redesign-ui`) |
 
@@ -274,7 +274,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 |---|---|---|---|
 | Unggah berkas sungguhan (materi dokumen dan tugas bertipe FILE/BOTH) ke penyimpanan server | M | Belum | Bagian dari kriteria FR-SIS-04 di SRS (tipe FILE wajib berkas, tipe/ukuran dibatasi NFR-16) dan FR-GRU-02. Seed sementara hanya membuat tugas TEXT dan BOTH sampai unggah berkas ada. Dokumen disimpan di folder lokal server, video cukup lewat tautan (KT-09). Dikerjakan di M3 dan M5 |
 | Statistik nyata di dashboard admin, guru, siswa | S | Belum | Semua angka saat ini `0` hardcode |
-| Timer hitung mundur kuis | M | Belum | Bagian dari kriteria c FR-SIS-05 di SRS: bila kuis punya `timeLimit`, hitung mundur berjalan dan kuis terkirim otomatis saat waktu habis [Asumsi]. Saat ini teks statis "(Demo)". Dikerjakan di M1 |
+| Timer hitung mundur kuis | M | Selesai | Hitung mundur dari jam server, kirim otomatis saat waktu habis, server menerima sampai 60 detik setelah batas (KT-20 a). Jawaban tersimpan di server setiap dipilih; bila waktu habis tanpa dikirim, jawaban tersimpan itu yang dinilai. Dikerjakan bersama penilaian otomatis (`feat/penilaian-otomatis-kuis`) |
 | Ekspor nilai ke CSV untuk guru | C | Belum | Tombol ada, tanpa fungsi |
 | Filter nilai di halaman guru | C | Belum | Tombol ada, tanpa fungsi |
 | Hapus tautan `/admin/analytics` dan ganti dengan angka ringkas di dashboard admin (KT-15) | S | Belum | Tautan ada di `src/components/navigation.tsx:40` dan `src/app/dashboard/admin/client-page.tsx:108`, halamannya tidak ada. Halaman analitik tidak dibangun. Dikerjakan di M4 |

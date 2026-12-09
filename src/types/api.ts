@@ -35,14 +35,47 @@ export interface StudentQuiz {
   timeLimit: number | null
   maxScore: number
   teacher: { name: string }
-  subject: { name: string }
-  questions: {
+  subject: { name: string; kkm: number }
+  /** Jumlah soal aktif. Soalnya sendiri baru dikirim saat mulai (QuizStart). */
+  _count: { questions: number }
+  /** Pengerjaan siswa ini: submittedAt null berarti masih dikerjakan. */
+  submissions: {
     id: string
-    questionText: string
-    score: number
-    answers: { id: string; answerText: string }[]
+    score: number | null
+    startedAt: string | null
+    submittedAt: string | null
+    /** Belum dikirim dan sudah lewat batas waktu + toleransi menurut jam server. */
+    expired: boolean
   }[]
-  submissions: { id: string; score: number | null; submittedAt: string }[]
+  /** Nilai kuis siswa ini; percentage adalah nilai yang ditampilkan (KT-03). */
+  grades: { percentage: number }[]
+}
+
+/** Respons POST /api/quizzes/[id]/start. Tanpa kunci jawaban. */
+export interface QuizStart {
+  submissionId: string
+  startedAt: string
+  deadline: string | null
+  serverNow: string
+  /** Jawaban yang sudah tersimpan di server (id soal ke id opsi). */
+  savedAnswers: Record<string, string>
+  questions: { id: string; questionText: string; answers: { id: string; answerText: string }[] }[]
+}
+
+/** Respons PUT /api/quizzes/[id]/answers: seluruh pilihan yang kini tersimpan di server. */
+export interface QuizSaved {
+  savedAnswers: Record<string, string>
+  savedAt: string
+}
+
+/** Respons POST /api/quizzes/[id]/submit. */
+export interface QuizResult {
+  correct: number
+  total: number
+  score: number
+  kkm: number
+  passed: boolean
+  submittedAt: string
 }
 
 export interface TeacherQuiz {
@@ -64,7 +97,7 @@ export interface StudentGrade {
   maxScore: number
   percentage: number
   createdAt: string
-  subject: { name: string }
+  subject: { name: string; kkm: number }
   assignment: { title: string } | null
   quiz: { title: string } | null
   teacher: { name: string }
@@ -77,7 +110,7 @@ export interface TeacherGrade {
   percentage: number
   createdAt: string
   student: { user: { name: string; email: string }; classes: { name: string }[] }
-  subject: { name: string }
+  subject: { name: string; kkm: number }
   assignment: { title: string } | null
   quiz: { title: string } | null
 }

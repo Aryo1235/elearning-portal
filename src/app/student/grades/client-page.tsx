@@ -3,7 +3,7 @@
 import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
 import { MonoDate } from '@/components/ui/mono-date'
 import { Row, RowList } from '@/components/ui/rows'
-import { Score } from '@/components/ui/score'
+import { GradeScore } from '@/components/grade-score'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { dayAndMonth, formatDate } from '@/lib/format'
@@ -24,7 +24,7 @@ function groupBySubject(grades: StudentGrade[]) {
   }
   return Array.from(map.entries())
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, items], index) => ({ id: `grades-subject-${index}`, name, items }))
+    .map(([name, items], index) => ({ id: `grades-subject-${index}`, name, items, kkm: items[0].subject.kkm }))
 }
 
 export default function StudentGradesClient({ user }: { user: ShellUser }) {
@@ -61,12 +61,16 @@ export default function StudentGradesClient({ user }: { user: ShellUser }) {
               <SectionTitle
                 id={group.id}
                 action={
-                  // Dengan satu mapel, rata-ratanya sama dengan yang sudah disebut di lead.
-                  groups.length > 1 && (
-                    <p className="text-sm leading-[22px] text-muted">
-                      {fill(t.subjectAverage, { avg: averageOf(group.items) })}
-                    </p>
-                  )
+                  <p className="text-sm leading-[22px] text-muted">
+                    {/* Dengan satu mapel, rata-ratanya sama dengan yang sudah disebut di lead. */}
+                    {groups.length > 1 && (
+                      <>
+                        {fill(t.subjectAverage, { avg: averageOf(group.items) })}
+                        <span aria-hidden="true"> · </span>
+                      </>
+                    )}
+                    {fill(t.kkm, { n: group.kkm })}
+                  </p>
                 }
               >
                 {group.name}
@@ -83,14 +87,14 @@ export default function StudentGradesClient({ user }: { user: ShellUser }) {
                         <>
                           {grade.assignment ? t.assignment : t.quiz}
                           <span aria-hidden="true"> · </span>
-                          {fill(t.gradedBy, { name: grade.teacher.name })}
+                          {grade.quiz ? t.autoGraded : fill(t.gradedBy, { name: grade.teacher.name })}
                           <span className="sr-only">
                             {'. '}
                             {fill(t.gradedOn, { date: formatDate(grade.createdAt, locale) })}
                           </span>
                         </>
                       }
-                      status={<Score value={grade.score} max={grade.maxScore} size="md" />}
+                      status={<GradeScore value={grade.percentage} kkm={grade.subject.kkm} align="right" />}
                     />
                   )
                 })}

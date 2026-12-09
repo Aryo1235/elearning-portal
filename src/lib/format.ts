@@ -44,6 +44,21 @@ export function dayAndMonth(value: string | Date, locale: string) {
   }
 }
 
+/** Nilai dengan paling banyak 2 desimal sesuai bahasa (mis. 77,78 atau 77.78); bilangan bulat tanpa desimal. */
+export function formatScore(value: number, locale: string) {
+  return value.toLocaleString(locale, { maximumFractionDigits: 2 })
+}
+
+/** Sisa waktu sebagai mm:ss, atau h:mm:ss bila satu jam atau lebih. */
+export function formatCountdown(ms: number) {
+  const total = Math.max(0, Math.ceil(ms / 1000))
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = total % 60
+  const two = (n: number) => String(n).padStart(2, '0')
+  return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`
+}
+
 /** Dua huruf awal nama untuk avatar inisial. */
 export function initials(name: string | null | undefined) {
   if (!name) return '?'

@@ -5,7 +5,7 @@ import { AppShell, PageHeader, ShellUser } from '@/components/app-shell'
 import { Field, controlClass } from '@/components/ui/field'
 import { MonoDate } from '@/components/ui/mono-date'
 import { Row, RowList } from '@/components/ui/rows'
-import { Score } from '@/components/ui/score'
+import { GradeScore } from '@/components/grade-score'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { dayAndMonth, formatDate } from '@/lib/format'
@@ -114,7 +114,7 @@ export default function TeacherGradesClient({ user }: { user: ShellUser }) {
                           </p>
                         </td>
                         <td className={`${td} text-right`}>
-                          <Score value={g.score} max={g.maxScore} size="md" />
+                          <GradeScore value={g.percentage} kkm={g.subject.kkm} align="right" />
                         </td>
                         <td className={`${td} pr-0 font-mono text-sm leading-[22px] whitespace-nowrap text-muted tabular-nums`}>
                           {formatDate(g.createdAt, locale)}
@@ -148,7 +148,7 @@ export default function TeacherGradesClient({ user }: { user: ShellUser }) {
                           <span className="sr-only">{formatDate(g.createdAt, locale)}</span>
                         </>
                       }
-                      status={<Score value={g.score} max={g.maxScore} size="md" />}
+                      status={<GradeScore value={g.percentage} kkm={g.subject.kkm} align="right" />}
                     />
                   )
                 })}
