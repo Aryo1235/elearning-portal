@@ -1,0 +1,1275 @@
+# Software Requirements Specification (SRS)
+# Science EduFun Portal: Sistem E-Learning Berbasis Web untuk MTs Persis 1 Bogor
+
+| Atribut | Isi |
+|---|---|
+| Versi dokumen | 1.0 |
+| Tanggal | 8 Desember 2026 |
+| Status | Draf untuk ditinjau |
+| Acuan format | Adaptasi IEEE 830-1998 dan ISO/IEC/IEEE 29148:2018 |
+| Dasar penyusunan | Naskah skripsi (Prodi Teknologi Informasi, Universitas Bina Sarana Informatika, 2026) dan kode sumber repositori `elearning-portal` per tanggal dokumen |
+
+Konvensi penandaan dalam dokumen ini:
+
+- **Turunan**: kebutuhan yang tidak tertulis eksplisit di skripsi, tetapi diperlukan agar kebutuhan yang tertulis dapat berjalan.
+- **[Asumsi]**: keputusan sementara penyusun karena skripsi tidak mengaturnya. Setiap asumsi perlu dikonfirmasi. Asumsi yang menentukan perilaku sistem atau kriteria uji tercatat di Lampiran A dengan ID KT dan dirujuk di tempat asumsi itu muncul. Asumsi deskriptif, yaitu batas cakupan (Bagian 1.2), karakteristik pengguna (Bagian 2.3), dan kondisi hosting (Bagian 2.6 butir 1), cukup dikonfirmasi dengan dosen pembimbing dan tidak diberi ID KT.
+- **[Sesuaikan]**: bagian kode atau skema yang saat ini tidak cocok dengan skripsi dan perlu diubah.
+- **[Usulan]**: nama route, endpoint, atau tabel yang belum ada di kode dan diusulkan oleh dokumen ini.
+- Path file ditulis relatif terhadap root repositori. Nomor baris mengacu pada kondisi kode per tanggal dokumen.
+
+---
+
+## 1. Pendahuluan
+
+### 1.1 Tujuan Dokumen
+
+Dokumen ini mendefinisikan kebutuhan perangkat lunak Science EduFun Portal secara lengkap dan dapat diuji. Dokumen dipakai untuk:
+
+1. Acuan implementasi tahap Code Generation pada model Waterfall.
+2. Acuan penyusunan diagram perancangan (Use Case, Activity, Sequence, Deployment, ERD, LRS).
+3. Acuan pengujian Black Box pada Bab IV skripsi (Bagian 8 dokumen ini).
+4. Catatan kesenjangan antara rancangan di skripsi dan kondisi kode saat ini.
+
+Pembaca dokumen: penyusun skripsi, dosen pembimbing, penguji, dan pengembang.
+
+### 1.2 Ruang Lingkup Produk
+
+Science EduFun Portal adalah aplikasi e-learning berbasis web untuk MTs Persis 1 Bogor. Aplikasi menyediakan distribusi materi (dokumen, video, teks), pengumpulan tugas, kuis pilihan ganda dengan penilaian otomatis, pengelolaan nilai dan umpan balik, serta pemantauan oleh orang tua melalui akun yang terhubung dengan akun siswa. Aplikasi melayani empat role: Admin, Guru, Siswa, dan Orang Tua, dengan antarmuka dwibahasa Indonesia dan Inggris.
+
+Tujuan produk (skripsi Bab 1.4):
+
+1. Menyediakan media terpusat untuk distribusi materi, pengumpulan tugas, dan kuis berbasis Next.js dan PostgreSQL.
+2. Menyediakan pengelolaan nilai dan penilaian otomatis (automated grading) untuk mengurangi beban guru.
+3. Memberi akses pemantauan kepada orang tua melalui akun yang terhubung dengan akun siswa.
+
+Masalah yang diselesaikan (skripsi Bab 1.1, 1.2, dan 3.2.1):
+
+1. Guru kesulitan mengelola, mendistribusikan, dan menilai tugas dari ratusan siswa kelas VII, VIII, dan IX melalui grup pesan instan. Tugas menumpuk atau tercecer dan umpan balik terlambat.
+2. Rekap nilai tugas dan kuis atau kuesioner belum terkomputerisasi secara terpusat, sehingga laporan ke sekolah dan orang tua lambat.
+3. Orang tua terbatas dalam memantau perkembangan akademik, ketuntasan pengumpulan tugas, dan nilai anak.
+4. Siswa membutuhkan media pembelajaran terpusat yang mudah diakses untuk memperoleh materi berupa dokumen dan video serta mengerjakan kuis atau kuesioner evaluasi (Bab 1.1).
+
+**Di luar cakupan** (skripsi Bab 1.6):
+
+- Administrasi keuangan, termasuk pembayaran SPP.
+- Absensi harian biometrik.
+
+Selain itu, hal berikut tidak dicakup karena tidak disebut di skripsi: komunikasi waktu nyata (chat, forum), notifikasi email/SMS, aplikasi mobile native, dan integrasi dengan sistem informasi akademik lain. [Asumsi]
+
+### 1.3 Definisi dan Singkatan
+
+| Istilah | Arti |
+|---|---|
+| SRS | Software Requirements Specification |
+| PRD | Product Requirements Document |
+| FR | Functional Requirement (kebutuhan fungsional) |
+| NFR | Non-Functional Requirement (kebutuhan nonfungsional) |
+| UJ | Uji (ID skenario pengujian Black Box) |
+| KT | Keputusan Terbuka (Lampiran A) |
+| MTs | Madrasah Tsanawiyah, setara SMP, tingkat kelas VII, VIII, IX |
+| Role | Peran pengguna: ADMIN, TEACHER (Guru), STUDENT (Siswa), PARENT (Orang Tua) |
+| Materi | Konten pembelajaran berupa dokumen, video, atau teks |
+| Tugas | Pekerjaan dari guru dengan batas waktu yang dikumpulkan siswa melalui sistem |
+| Kuis | Sekumpulan soal pilihan ganda yang dinilai otomatis. Skripsi menyebut fitur ini "kuis atau kuesioner" (Bab 1.1, 1.2, 1.4, 1.6, 3.2.1) dan "fitur kuesioner" (Bab 2.1.4). Di dokumen ini, "kuis" mencakup kedua istilah tersebut |
+| Kunci jawaban | Satu opsi benar pada setiap soal pilihan ganda (`Answer.isCorrect = true`) |
+| Automated grading | Penilaian otomatis kuis dengan rumus Bagian 4 |
+| Submission | Rekaman pengumpulan tugas atau pengerjaan kuis oleh siswa |
+| Akun terhubung | Relasi akun orang tua dengan akun siswa (tabel `ParentStudent`) |
+| App Router | Sistem routing berbasis folder `src/app` pada Next.js |
+| ORM | Object-Relational Mapping (Prisma) |
+| JWT | JSON Web Token, format token sesi NextAuth |
+| RBAC | Role-Based Access Control |
+| CRUD | Create, Read, Update, Delete |
+| ERD / LRS | Entity Relationship Diagram / Logical Record Structure |
+
+### 1.4 Referensi
+
+1. Naskah skripsi Science EduFun Portal, Prodi Teknologi Informasi, Universitas Bina Sarana Informatika, 2026. Bagian yang dirujuk: Bab 1.1, 1.2, 1.4, 1.6, 2.1.4, 2.1.10, 3.2.1, 3.2.2, 3.3.
+2. IEEE Std 830-1998, *Recommended Practice for Software Requirements Specifications*.
+3. ISO/IEC/IEEE 29148:2018, *Systems and software engineering: Life cycle processes, Requirements engineering*.
+4. Dokumentasi Next.js (App Router): https://nextjs.org/docs
+5. Dokumentasi Prisma ORM: https://www.prisma.io/docs
+6. Dokumentasi PostgreSQL: https://www.postgresql.org/docs/
+7. Dokumentasi NextAuth.js v4: https://next-auth.js.org
+8. Dokumentasi Tailwind CSS: https://tailwindcss.com/docs
+9. Kode sumber: `prisma/schema.prisma`, `src/lib/seed.ts`, `src/lib/auth.ts`, `src/lib/auth-utils.ts`, `src/app/**`.
+
+### 1.5 Gambaran Isi Dokumen
+
+- Bagian 2 menjelaskan konteks produk, pengguna, lingkungan, dan batasan.
+- Bagian 3 merinci 30 kebutuhan fungsional beserta status implementasinya.
+- Bagian 4 menetapkan algoritma penilaian otomatis.
+- Bagian 5 memuat kamus data berdasarkan skema Prisma.
+- Bagian 6 memuat antarmuka pengguna, API, dan komunikasi.
+- Bagian 7 memuat kebutuhan nonfungsional.
+- Bagian 8 memuat rencana pengujian Black Box.
+- Bagian 9 memuat matriks keterlacakan.
+- Lampiran A memuat keputusan terbuka. Lampiran B memuat daftar cacat kode yang dirujuk oleh status implementasi.
+
+---
+
+## 2. Deskripsi Umum
+
+### 2.1 Perspektif Produk
+
+Science EduFun Portal adalah aplikasi web mandiri. Aplikasi tidak menggantikan atau terhubung dengan sistem sekolah lain. Arsitekturnya:
+
+```
+Browser (Admin/Guru/Siswa/Orang Tua)
+        |  HTTP/HTTPS
+        v
+Aplikasi Next.js (App Router)
+  - Halaman (server component + client component)
+  - Route Handler API (/api/*)
+  - NextAuth (Credentials, sesi JWT)
+        |  Prisma Client + @prisma/adapter-pg (pg.Pool)
+        v
+PostgreSQL 16
+```
+
+Pada lingkungan pengembangan, PostgreSQL dijalankan melalui `docker-compose.yml` (image `postgres:16-alpine`, port host 5433, database `elearning_portal`). Skema diterapkan dengan `npm run db:push`, data contoh dengan `npm run db:seed`. Folder `prisma/migrations` belum ada.
+
+### 2.2 Fungsi Produk (Ringkas)
+
+| Role | Fungsi utama |
+|---|---|
+| Admin | Login; kelola data guru, siswa (termasuk penempatan kelas), orang tua (termasuk penghubungan ke siswa), mata pelajaran, dan tingkat kelas VII/VIII/IX |
+| Guru | Login; kelola materi; buat tugas dengan deadline; buat kuis pilihan ganda dengan kunci jawaban; lihat hasil kuis; nilai tugas dan beri umpan balik |
+| Siswa | Login; akses materi; lihat dan kumpulkan tugas; kerjakan dan kirim kuis; lihat nilai kuis langsung; lihat rekap nilai |
+| Orang Tua | Login; pantau perkembangan pembelajaran, ketuntasan tugas, dan nilai anak yang terhubung |
+| Umum | Dwibahasa ID/EN; penilaian otomatis kuis; kontrol akses berbasis role; logout |
+
+### 2.3 Karakteristik Pengguna
+
+| Role | Deskripsi | Kemampuan teknis yang diasumsikan | Frekuensi pemakaian |
+|---|---|---|---|
+| Admin | Staf sekolah pengelola data master. Akun awal dibuat lewat seed | Terbiasa memakai aplikasi web dan formulir [Asumsi] | Awal tahun ajaran dan saat ada perubahan data [Asumsi] |
+| Guru | Pengajar mata pelajaran di kelas VII, VIII, IX | Terbiasa memakai browser dan mengunggah berkas [Asumsi] | Mingguan sampai harian [Asumsi] |
+| Siswa | Siswa MTs kelas VII, VIII, IX | Dapat memakai browser di komputer atau ponsel [Asumsi] | Harian [Asumsi] |
+| Orang Tua | Wali siswa dengan akun yang terhubung ke akun anak | Kemampuan bervariasi; antarmuka harus sederhana [Asumsi] | Sesekali [Asumsi] |
+
+### 2.4 Lingkungan Operasi
+
+Sesuai skripsi Bab 3.2.2 butir 2 dan 3:
+
+- **Perangkat keras** (butir 2.a): perangkat komputer atau laptop maupun perangkat lain yang mendukung penggunaan browser dan koneksi internet untuk mengakses sistem.
+- **Perangkat lunak** (butir 2.b): 1) sistem operasi yang mendukung proses pengembangan aplikasi; 2) framework Next.js; 3) TypeScript; 4) Tailwind CSS; 5) PostgreSQL; 6) Prisma ORM; 7) browser modern untuk mengakses aplikasi.
+- **Akses sistem** (butir 3): aplikasi membutuhkan koneksi internet dan browser yang mendukung agar pengguna dapat mengakses layanan sesuai hak akses masing-masing.
+
+Di luar daftar Bab 3.2.2: aplikasi di sisi server dijalankan dengan runtime Node.js. Ini **Turunan**, karena Next.js dan Prisma ORM berjalan di atas Node.js (Bab 2.1.10 menyebut Prisma dirancang untuk aplikasi berbasis Node.js dan TypeScript).
+
+Versi yang dipakai kode saat ini (`package.json`): Next.js 16.1.1, React 19.2.3, TypeScript 5, Tailwind CSS 4, Prisma 7.2, next-auth 4.24, bcryptjs 3, zod 4, react-hook-form 7. PostgreSQL 16 (docker-compose).
+
+### 2.5 Batasan Desain dan Implementasi
+
+1. Framework Next.js dengan App Router; seluruh halaman berada di `src/app`.
+2. Bahasa TypeScript dengan `strict: true` (`tsconfig.json`).
+3. Styling Tailwind CSS.
+4. Basis data PostgreSQL, diakses hanya melalui Prisma ORM. Skema di `prisma/schema.prisma` adalah sumber kebenaran untuk ERD dan LRS.
+5. Autentikasi NextAuth v4 CredentialsProvider (email, password, role) dengan sesi JWT.
+6. Model pengembangan Waterfall: Analisa Kebutuhan, Desain, Code Generation, Testing, Support.
+7. Metode pengujian Black Box Testing.
+8. Diagram perancangan: Use Case, Activity, Sequence, Deployment, ERD, LRS. Class Diagram tidak dipakai.
+9. Penilaian otomatis hanya untuk soal pilihan ganda dengan satu kunci jawaban (skripsi Bab 2.1.4).
+
+### 2.6 Asumsi dan Ketergantungan
+
+1. Sekolah menyediakan server atau layanan hosting yang dapat menjalankan Node.js dan PostgreSQL. [Asumsi]
+2. Akun pengguna dibuat oleh Admin; tidak ada pendaftaran mandiri. [Asumsi] (KT-22)
+3. Satu siswa berada di tepat satu kelas aktif per tahun ajaran, walaupun skema mengizinkan relasi banyak-ke-banyak. [Asumsi] (KT-07)
+4. Satu orang tua dapat terhubung ke lebih dari satu anak, dan satu anak dapat memiliki lebih dari satu akun orang tua. Skema `ParentStudent` mendukung hal ini. [Asumsi] (KT-23)
+5. Materi video disediakan sebagai tautan (misalnya YouTube) atau berkas unggahan. Mekanisme penyimpanan berkas belum ditetapkan. [Asumsi] (KT-09)
+6. Ketersediaan sistem bergantung pada koneksi internet pengguna dan server.
+
+---
+
+## 3. Kebutuhan Fungsional
+
+Keterangan kolom:
+
+- **Prioritas**: Wajib (harus ada agar tujuan skripsi tercapai), Penting (diperlukan agar sistem layak dipakai), Opsional. Padanan dengan skala MoSCoW di PRD: Wajib = M (Must), Penting = S (Should), Opsional = C (Could).
+- **Sumber**: rujukan utama setiap FR adalah daftar kebutuhan fungsional skripsi Bab 3.2.2 butir 1 (a = Admin, b = Guru, c = Siswa, d = Orang Tua; angka = nomor butir). Bab lain dicantumkan sebagai rujukan pendukung.
+- **Status**: Selesai, Sebagian, atau Belum, berdasarkan pemeriksaan kode per tanggal dokumen. Kode cacat B1 sampai B10 dijelaskan di Lampiran B.
+
+### 3.1 Admin
+
+#### FR-ADM-01 Login Admin
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Admin masuk ke sistem dengan email, password, dan pilihan role Admin |
+| Aktor | Admin |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.a.1; Bab 1.6 (role Admin); Bab 3.2.2 butir 3 (akses sesuai hak akses) |
+| Prakondisi | Akun Admin aktif (`isActive = true`) tersedia di tabel `User` |
+| Alur utama | 1) Buka `/auth/login`. 2) Pilih role Admin, isi email dan password. 3) Sistem memverifikasi email, status aktif, password (bcrypt), dan kecocokan role. 4) Sistem membuat sesi dan mengarahkan ke `/dashboard/admin` |
+| Kriteria penerimaan | a) Kredensial benar mengarah ke `/dashboard/admin`. b) Password salah, email tidak terdaftar, akun nonaktif, atau role tidak cocok menampilkan pesan galat dan tetap di halaman login. c) Pesan galat tidak membedakan "email tidak ada" dan "password salah" |
+| Status | **Selesai** untuk login. Bukti: `src/lib/auth.ts` (authorize, cek role baris 44), `src/app/auth/login/page.tsx:35-59`. Catatan: halaman tujuan tidak dijaga (B5) |
+
+#### FR-ADM-02 Kelola Data Guru (CRUD)
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Admin menambah, melihat, mengubah, menonaktifkan/menghapus akun guru. Menambah guru membuat record `User` (role TEACHER) dan `TeacherProfile` |
+| Aktor | Admin |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.a.2; Bab 1.6 |
+| Prakondisi | Admin sudah login |
+| Alur utama | 1) Buka halaman kelola pengguna, tab Guru. 2) Isi nama, email, password awal. 3) Simpan. 4) Data tampil di daftar dan dapat diubah atau dinonaktifkan |
+| Kriteria penerimaan | a) Guru baru dapat login dengan kredensial yang dibuat. b) Email duplikat ditolak dengan pesan jelas. c) Field wajib kosong ditolak. d) Guru yang dinonaktifkan tidak dapat login. e) Password disimpan dalam bentuk hash bcrypt. f) Daftar guru dapat dicari berdasarkan nama atau email |
+| Status | **Belum**. Tidak ada halaman `/admin/users` (tautan di `src/app/dashboard/admin/client-page.tsx:81` dan `src/components/navigation.tsx:37` mengarah ke 404) dan tidak ada endpoint |
+
+#### FR-ADM-03 Kelola Data Siswa (CRUD dan Penempatan Kelas)
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Admin mengelola akun siswa (`User` role STUDENT + `StudentProfile`) dan menempatkan siswa ke kelas |
+| Aktor | Admin |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.a.3; Bab 1.6. Penempatan kelas: **Turunan** (siswa hanya melihat konten kelasnya) |
+| Prakondisi | Admin login; minimal satu kelas tersedia (FR-ADM-06) |
+| Alur utama | 1) Buka tab Siswa. 2) Isi nama, email, password awal, pilih kelas. 3) Simpan. 4) Siswa muncul di daftar dan di kelas yang dipilih |
+| Kriteria penerimaan | a) Siswa baru dapat login dan hanya melihat materi, tugas, kuis kelasnya. b) Email duplikat ditolak. c) Siswa tanpa kelas ditolak [Asumsi] (KT-18). d) Pemindahan kelas langsung mengubah materi/tugas/kuis yang terlihat siswa. e) Daftar siswa dapat difilter per kelas |
+| Status | **Belum**. Tidak ada halaman maupun endpoint. Relasi kelas tersedia di skema (`StudentProfile.classes`, M:N) |
+
+#### FR-ADM-04 Kelola Data Orang Tua dan Penghubungan ke Siswa
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Admin mengelola akun orang tua (`User` role PARENT + `ParentProfile`) dan menghubungkannya dengan satu atau lebih akun siswa melalui `ParentStudent` |
+| Aktor | Admin |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.a.4; Bab 1.6 (kelola data orang tua). Penghubungan akun: **Turunan** dari Bab 3.2.2 butir 1.d.4, Bab 1.4 butir c, dan Bab 1.6 ("akun yang terhubung dengan akun siswa") |
+| Prakondisi | Admin login; akun siswa sudah ada |
+| Alur utama | 1) Buka tab Orang Tua. 2) Isi nama, email, password awal. 3) Pilih satu atau lebih siswa yang dihubungkan. 4) Simpan |
+| Kriteria penerimaan | a) Orang tua baru dapat login. b) Setelah dihubungkan, orang tua melihat data anak tersebut dan tidak melihat siswa lain. c) Menghubungkan pasangan orang tua-siswa yang sama dua kali ditolak (unik `parentId, studentId`). d) Memutus hubungan langsung menghilangkan akses ke data anak itu |
+| Status | **Belum**. Tabel `ParentStudent` ada (`prisma/schema.prisma:89-99`) dan diisi oleh seed (`src/lib/seed.ts:105-115`), tetapi tidak ada halaman maupun endpoint |
+
+#### FR-ADM-05 Kelola Data Mata Pelajaran
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Admin menambah, mengubah, menonaktifkan mata pelajaran dan menetapkan guru pengampu per kelas |
+| Aktor | Admin |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.a.5; Bab 1.6 (mengelola data mata pelajaran). Penetapan guru pengampu: **Turunan**, diperlukan agar guru hanya dapat membuat materi, tugas, dan kuis untuk mapel yang diampunya (FR-GRU-02, FR-GRU-03, FR-GRU-05) |
+| Prakondisi | Admin login; kelas dan guru tersedia |
+| Alur utama | 1) Buka halaman mata pelajaran. 2) Isi nama, deskripsi, kelas, guru pengampu. 3) Simpan |
+| Kriteria penerimaan | a) Mapel baru muncul di pilihan mapel guru pengampu saat membuat materi, tugas, kuis. b) Nama kosong ditolak. c) Mapel yang dinonaktifkan tidak muncul di pilihan guru |
+| Status | **Belum**. Tidak ada `/admin/subjects` (tautan di `client-page.tsx:99`) maupun endpoint. Catatan skema: `Subject` wajib terikat ke satu `classId` (KT-08) |
+
+#### FR-ADM-06 Kelola Data Tingkat Kelas VII, VIII, IX
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Admin mengelola kelas (nama rombel, tingkat, tahun ajaran, status aktif). Tingkat yang diizinkan hanya VII, VIII, IX |
+| Aktor | Admin |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.a.6; Bab 1.6 |
+| Prakondisi | Admin login |
+| Alur utama | 1) Buka halaman kelas. 2) Isi nama kelas (misal "VII-A"), pilih tingkat, isi tahun ajaran. 3) Simpan |
+| Kriteria penerimaan | a) Pilihan tingkat hanya VII, VIII, IX (disimpan sebagai 7, 8, 9). b) Nilai tingkat di luar itu ditolak oleh server. c) Kelas tampil di pilihan penempatan siswa dan penetapan mapel |
+| Status | **Belum**. Tidak ada `/admin/classes` maupun endpoint. **[Sesuaikan]** `Class.gradeLevel` berkomentar "Grade 1-6" (`prisma/schema.prisma:104`) dan seed mengisi 1-6 (`src/lib/seed.ts:31`) |
+
+### 3.2 Guru
+
+#### FR-GRU-01 Login Guru
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Guru masuk dengan email, password, dan role Guru |
+| Aktor | Guru |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.b.1; Bab 1.6 |
+| Prakondisi | Akun guru aktif |
+| Alur utama | Sama dengan FR-ADM-01; tujuan `/dashboard/teacher` |
+| Kriteria penerimaan | Sama dengan FR-ADM-01 butir a-c untuk role Guru |
+| Status | **Selesai**. Bukti: `src/lib/auth.ts`, `src/app/auth/login/page.tsx`, `src/app/dashboard/teacher/page.tsx` (`requireTeacher`) |
+
+#### FR-GRU-02 Kelola Materi Pembelajaran
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Guru membuat, melihat, mengubah, dan menghapus materi berupa dokumen (PDF), video, atau teks untuk mapel dan kelas yang diampunya, dengan status Draf atau Terbit |
+| Aktor | Guru |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.b.2; Bab 1.6; Bab 1.1 (materi berupa dokumen dan video) |
+| Prakondisi | Guru login; guru menjadi pengampu minimal satu mapel |
+| Alur utama | 1) Buka `/teacher/materials`. 2) Klik tambah materi. 3) Pilih mapel dan kelas (hanya yang diampu), isi judul, deskripsi, jenis materi; unggah berkas, isi URL video, atau tulis teks. 4) Pilih status. 5) Simpan |
+| Kriteria penerimaan | a) Materi Terbit tampil di halaman siswa kelas tujuan; materi Draf tidak tampil. b) Judul, mapel, kelas wajib. c) Guru tidak dapat membuat materi untuk mapel yang tidak diampunya (403). d) Materi dapat diubah dan dihapus oleh pembuatnya. e) Berkas dokumen dan video dapat dibuka siswa |
+| Status | **Sebagian**. Daftar dan modal lihat berfungsi (`src/app/teacher/materials/page.tsx`, GET `/api/materials`). Pembuatan selalu gagal (B1, B2). Tombol Edit/Delete tanpa handler (`page.tsx:197-210`). Tidak ada unggah berkas dan tidak ada input URL. Halaman tidak dijaga di server (B6) |
+
+#### FR-GRU-03 Buat dan Kelola Tugas
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Guru membuat, melihat, mengubah, dan menghapus tugas untuk kelas yang diampunya, termasuk judul, deskripsi/instruksi, nilai maksimum, dan jenis pengumpulan (berkas, teks, atau keduanya) |
+| Aktor | Guru |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.b.3; Bab 1.6; Bab 1.2 butir 1 |
+| Prakondisi | Guru login dan mengampu mapel |
+| Alur utama | 1) Buka `/teacher/assignments`. 2) Klik buat tugas. 3) Isi judul, deskripsi, mapel, kelas, deadline (FR-GRU-04), jenis pengumpulan. 4) Simpan |
+| Kriteria penerimaan | a) Tugas tampil di daftar guru dan di halaman tugas siswa kelas tujuan. b) Field wajib kosong ditolak (400). c) Guru tidak dapat membuat tugas untuk kelas/mapel yang tidak diampu (403). d) Tugas dapat diubah dan dihapus. e) Daftar guru menampilkan jumlah pengumpulan per tugas |
+| Status | **Sebagian**. Buat dan daftar berfungsi (`src/app/teacher/assignments/client-page.tsx:97`, POST/GET `/api/assignments`). Tanpa validasi dan cek kepemilikan (B7). Tidak ada edit/hapus (tombol tanpa handler `client-page.tsx:205-210`; tidak ada PUT/DELETE). Tidak ada input `maxScore` dan `instructions` |
+
+#### FR-GRU-04 Tentukan Batas Waktu (Deadline) Tugas
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Guru menetapkan dan mengubah tanggal-jam batas pengumpulan tugas |
+| Aktor | Guru |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.b.4; Bab 1.6 ("membuat/mengatur tugas beserta deadline") |
+| Prakondisi | Guru membuat atau mengubah tugas |
+| Alur utama | Guru mengisi field deadline (tanggal dan jam) saat membuat atau mengubah tugas |
+| Kriteria penerimaan | a) Deadline wajib diisi. b) Deadline pada waktu yang sudah lewat ditolak saat pembuatan. c) Siswa melihat deadline dan sisa waktu. d) Pengumpulan setelah deadline diperlakukan sesuai KT-05 (default [Asumsi]: diterima dan ditandai Terlambat, `isLate = true`). e) Perubahan deadline langsung terlihat oleh siswa |
+| Status | **Sebagian**. Input `datetime-local` ada (`src/app/teacher/assignments/client-page.tsx:333-339`) dan siswa melihat sisa waktu (`src/app/student/assignments/client-page.tsx:66-76`). Tidak ada validasi deadline lampau dan tidak bisa mengubah deadline |
+
+#### FR-GRU-05 Buat dan Kelola Kuis Pilihan Ganda
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Guru membuat, melihat, mengubah, dan menghapus kuis berisi soal pilihan ganda untuk kelas yang diampunya, dengan judul, deskripsi, batas waktu pengerjaan (opsional), dan daftar soal beserta opsi jawaban |
+| Aktor | Guru |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.b.5; Bab 1.6; Bab 2.1.4 |
+| Prakondisi | Guru login dan mengampu mapel |
+| Alur utama | 1) Buka `/teacher/quizzes`. 2) Klik buat kuis. 3) Isi data kuis, pilih mapel dan kelas. 4) Tambah soal: teks soal dan opsi jawaban (minimal 2, default 4). 5) Tandai kunci (FR-GRU-06). 6) Simpan |
+| Kriteria penerimaan | a) Kuis tanpa soal ditolak. b) Soal tanpa teks atau dengan kurang dari 2 opsi ditolak. c) Tipe soal yang diterima hanya pilihan ganda (KT-01). d) Kuis tampil di halaman siswa kelas tujuan. e) Kuis dapat diubah selama belum ada siswa yang mengerjakan [Asumsi] (KT-21) dan dapat dihapus |
+| Status | **Sebagian**. Buat dan daftar berfungsi (`src/app/teacher/quizzes/client-page.tsx:134`, POST/GET `/api/quizzes`). Tanpa validasi server (B7): `questions: []` diterima sehingga kuis tanpa soal tersimpan dengan status 200 (melanggar kriteria a dan Bagian 4.6); `questions` undefined menyebabkan 500. Klien hanya menahan lewat tombol nonaktif (`disabled={questions.length === 0}`, `client-page.tsx:447`). `questionType` dari klien tidak dibatasi di server (B10). Tidak ada edit/hapus (`client-page.tsx:236-241`). `maxScore` diinput bebas dan tidak terkait rumus (KT-02) |
+
+#### FR-GRU-06 Tentukan Kunci Jawaban Tiap Soal
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Guru menandai tepat satu opsi sebagai kunci jawaban pada setiap soal pilihan ganda |
+| Aktor | Guru |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.b.6; Bab 2.1.4; Bab 3.3 (kunci_jawaban diambil dari basis data) |
+| Prakondisi | Guru sedang membuat atau mengubah soal |
+| Alur utama | Guru memilih satu opsi melalui radio button "jawaban benar" |
+| Kriteria penerimaan | a) Setiap soal wajib memiliki tepat satu opsi `isCorrect = true`; server menolak soal dengan 0 atau lebih dari 1 kunci. b) Kunci jawaban tidak pernah dikirim ke browser siswa |
+| Status | **Sebagian**. UI radio satu kunci ada (`src/app/teacher/quizzes/client-page.tsx:391-413`). Server tidak memvalidasi jumlah kunci (B10). Kunci tidak dikirim ke siswa (`src/app/api/quizzes/route.ts:83-88`), sesuai butir b |
+
+#### FR-GRU-07 Lihat Hasil Pengerjaan dan Nilai Kuis Siswa
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Guru melihat daftar siswa yang mengerjakan kuis beserta waktu kirim, jumlah benar, jumlah soal, dan nilai, serta daftar siswa yang belum mengerjakan |
+| Aktor | Guru |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.b.7; Bab 1.6 ("mengelola penilaian"); Bab 1.2 butir 2 (rekap nilai terpusat) |
+| Prakondisi | Kuis milik guru sudah dikerjakan minimal satu siswa |
+| Alur utama | 1) Buka daftar kuis. 2) Klik lihat hasil pada satu kuis. 3) Sistem menampilkan tabel hasil per siswa |
+| Kriteria penerimaan | a) Nilai yang tampil sama dengan nilai yang dilihat siswa. b) Guru hanya dapat melihat hasil kuis miliknya. c) Siswa kelas tujuan yang belum mengerjakan ditandai "Belum mengerjakan" |
+| Status | **Belum**. GET `/api/quizzes` hanya mengirim `_count.submissions`. Tombol lihat tanpa handler (`src/app/teacher/quizzes/client-page.tsx:236-238`). `/teacher/grades` hanya membaca tabel `Grade` yang saat ini hanya diisi seed |
+
+#### FR-GRU-08 Kelola Penilaian Tugas dan Umpan Balik
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Guru melihat pengumpulan tugas per tugas, membuka jawaban/berkas siswa, memberi nilai dan umpan balik tertulis |
+| Aktor | Guru |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.b.8; Bab 1.6; Bab 1.2 butir 1 (umpan balik terlambat); Bab 2.1.4 dan 3.3 (jawaban uraian dinilai manual oleh guru) |
+| Prakondisi | Ada pengumpulan untuk tugas milik guru |
+| Alur utama | 1) Buka detail tugas. 2) Pilih satu pengumpulan. 3) Isi nilai (0 sampai `maxScore`) dan umpan balik. 4) Simpan. 5) Sistem mengisi `Submission.score`, `feedback`, `gradedBy`, `gradedAt` dan membuat/memperbarui `Grade` |
+| Kriteria penerimaan | a) Nilai di luar 0..`maxScore` ditolak. b) Siswa melihat nilai dan umpan balik di halaman tugasnya. c) Nilai muncul di rekap nilai siswa dan orang tua. d) Guru hanya dapat menilai tugas miliknya. e) Pengumpulan terlambat ditandai |
+| Status | **Belum**. Field `feedback`, `gradedBy`, `gradedAt` ada di `Submission` (`prisma/schema.prisma:252-276`), tetapi tidak ada halaman, form, atau endpoint. Tidak ada kode yang menulis ke `Grade` selain seed |
+
+### 3.3 Siswa
+
+#### FR-SIS-01 Login Siswa
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Siswa masuk dengan email, password, dan role Siswa |
+| Aktor | Siswa |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.c.1; Bab 1.6 |
+| Prakondisi | Akun siswa aktif |
+| Alur utama | Sama dengan FR-ADM-01; tujuan `/dashboard/student` |
+| Kriteria penerimaan | Sama dengan FR-ADM-01 butir a-c untuk role Siswa |
+| Status | **Selesai**. Bukti: `src/lib/auth.ts`, `src/app/auth/login/page.tsx`, `src/app/dashboard/student/page.tsx` (`requireStudent`) |
+
+#### FR-SIS-02 Lihat dan Akses Materi
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Siswa melihat daftar materi berstatus Terbit untuk kelasnya, membaca teks, membuka/mengunduh dokumen, dan memutar video |
+| Aktor | Siswa |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.c.2; Bab 1.6; Bab 1.1 (materi berupa dokumen dan video) |
+| Prakondisi | Siswa login dan terdaftar di kelas |
+| Alur utama | 1) Buka `/student/materials`. 2) Pilih materi. 3) Sistem menampilkan isi teks, tautan dokumen, atau pemutar video |
+| Kriteria penerimaan | a) Hanya materi Terbit dan aktif dari kelas siswa yang tampil. b) Materi Draf dan materi kelas lain tidak tampil. c) Dokumen dapat dibuka/diunduh. d) Video dapat diputar di halaman atau dibuka di tautannya |
+| Status | **Sebagian**. Daftar dan modal teks berfungsi (`src/app/student/materials/page.tsx`, GET `/api/student/materials`); unduh via `window.open(fileUrl)` (baris 156, 219). Tidak ada pemutar video. Halaman tidak dijaga di server (B6). Teks halaman belum dwibahasa |
+
+#### FR-SIS-03 Lihat Tugas dari Guru
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Siswa melihat daftar tugas aktif untuk kelasnya beserta deskripsi, deadline, sisa waktu, status pengumpulan, nilai, dan umpan balik |
+| Aktor | Siswa |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.c.3; Bab 1.6 |
+| Prakondisi | Siswa login |
+| Alur utama | Buka `/student/assignments`; sistem menampilkan tugas urut deadline |
+| Kriteria penerimaan | a) Hanya tugas kelas siswa yang tampil. b) Status menunjukkan Belum dikumpulkan / Sudah dikumpulkan / Terlambat / Sudah dinilai. c) Nilai dan umpan balik tampil bila sudah dinilai |
+| Status | **Sebagian**. Daftar, deadline, sisa waktu, dan skor berfungsi (`src/app/student/assignments/client-page.tsx:47, 66-76, 167-172`; GET `/api/assignments`). Umpan balik tidak diambil API dan tidak ditampilkan. Sebagian label belum dwibahasa |
+
+#### FR-SIS-04 Kumpulkan Tugas Melalui Sistem
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Siswa mengirim jawaban tugas berupa teks, berkas, atau keduanya sesuai `submissionType` |
+| Aktor | Siswa |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.c.4; Bab 1.6; Bab 1.4 butir a |
+| Prakondisi | Siswa login; tugas aktif untuk kelasnya |
+| Alur utama | 1) Buka tugas. 2) Tulis jawaban dan/atau pilih berkas. 3) Klik kirim. 4) Sistem menyimpan `Submission` dengan `submittedAt` dan `isLate`. 5) Status tugas berubah menjadi Sudah dikumpulkan |
+| Kriteria penerimaan | a) Pengumpulan kosong ditolak. b) Jenis isian mengikuti `submissionType` (FILE wajib berkas, TEXT wajib teks, BOTH minimal salah satu [Asumsi] (KT-19)). c) Berkas di luar tipe/ukuran yang diizinkan ditolak (NFR-16). d) Pengumpulan setelah deadline mengikuti KT-05. e) Satu siswa satu pengumpulan per tugas; pengiriman ulang sebelum dinilai menimpa pengumpulan lama [Asumsi] (KT-06). f) Siswa tidak dapat mengumpulkan untuk tugas kelas lain |
+| Status | **Belum**. Tombol kirim hanya `alert('Submission feature coming soon! 🚀')` (`src/app/student/assignments/client-page.tsx:62`). Area unggah hanya `<div>` (baris 237-240). Tidak ada endpoint |
+
+#### FR-SIS-05 Kerjakan Kuis Pilihan Ganda
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Siswa membuka kuis, membaca soal satu per satu, memilih satu opsi per soal, dan berpindah antarsoal |
+| Aktor | Siswa |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.c.5; Bab 1.6; Bab 1.1 |
+| Prakondisi | Siswa login; kuis aktif untuk kelasnya; siswa belum mengerjakan (KT-04) |
+| Alur utama | 1) Buka `/student/quizzes`. 2) Klik mulai. 3) Pilih jawaban, navigasi Sebelumnya/Berikutnya. 4) Lanjut ke FR-SIS-06 |
+| Kriteria penerimaan | a) Kunci jawaban tidak terkirim ke browser. b) Satu soal hanya dapat memiliki satu pilihan. c) Bila kuis memiliki `timeLimit`, hitung mundur berjalan dan kuis terkirim otomatis saat waktu habis [Asumsi] (KT-20). d) Indikator menunjukkan soal yang belum dijawab |
+| Status | **Sebagian**. Mulai, navigasi, dan pilih jawaban berfungsi di klien (`src/app/student/quizzes/client-page.tsx:67-78`). Timer statis "(Demo)" tanpa hitung mundur (baris 210). Kunci tidak terkirim (`src/app/api/quizzes/route.ts:83-88`). Teks belum dwibahasa |
+
+#### FR-SIS-06 Kirim Jawaban Kuis
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Siswa mengirim seluruh jawaban kuis ke server untuk dinilai otomatis (FR-UMM-02) |
+| Aktor | Siswa |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.c.6; Bab 2.1.4; Bab 3.3 ("Terima jawaban_siswa") |
+| Prakondisi | Siswa sedang mengerjakan kuis (FR-SIS-05) |
+| Alur utama | 1) Klik kirim. 2) Bila ada soal kosong, sistem meminta konfirmasi. 3) Browser mengirim pasangan (id soal, id opsi) ke server. 4) Server menilai, menyimpan jawaban per soal, `Submission`, dan `Grade` dalam satu transaksi |
+| Kriteria penerimaan | a) Jawaban tersimpan per soal. b) Soal tidak dijawab dihitung salah. c) Nilai dihitung di server; nilai yang dikirim klien diabaikan. d) Pengiriman ganda (misal klik dua kali) tidak membuat dua `Submission` |
+| Status | **Belum**. Tombol kirim hanya `alert('Quiz submitted! (Grading not implemented in demo)')` (`src/app/student/quizzes/client-page.tsx:83`). Tidak ada endpoint dan tidak ada tabel jawaban per soal |
+
+#### FR-SIS-07 Lihat Nilai Kuis Langsung Setelah Mengirim
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Setelah mengirim, siswa langsung melihat jumlah benar, jumlah soal, dan nilai akhir |
+| Aktor | Siswa |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.c.7; Bab 2.1.4; Bab 3.3 ("Tampilkan nilai_akhir kepada siswa") |
+| Prakondisi | FR-SIS-06 berhasil |
+| Alur utama | Server mengembalikan hasil; sistem menampilkan halaman/ringkasan hasil |
+| Kriteria penerimaan | a) Nilai tampil tanpa menunggu tindakan guru. b) Contoh: 8 benar dari 10 soal menampilkan nilai 80. c) Nilai yang tampil sama dengan yang tersimpan di basis data dan yang dilihat guru. d) Nilai tetap dapat dilihat kembali di daftar kuis |
+| Status | **Belum**. Daftar kuis dapat menampilkan skor bila `Submission` ada (`src/app/student/quizzes/client-page.tsx:174-181`), tetapi skor kuis saat ini hanya berasal dari seed (acak 30-49) |
+
+#### FR-SIS-08 Lihat Hasil dan Rekapitulasi Nilai
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Siswa melihat seluruh nilai tugas dan kuisnya per mapel beserta rata-rata |
+| Aktor | Siswa |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.c.8; Bab 1.6; Bab 1.2 butir 2 |
+| Prakondisi | Siswa login |
+| Alur utama | Buka `/student/grades`; sistem menampilkan daftar nilai dan rata-rata |
+| Kriteria penerimaan | a) Nilai tugas (dari FR-GRU-08) dan kuis (dari FR-UMM-02) keduanya muncul. b) Rata-rata dihitung dari nilai yang tampil. c) Siswa hanya melihat nilainya sendiri |
+| Status | **Sebagian**. Halaman dan rata-rata berfungsi (`src/app/student/grades/client-page.tsx:44, 64-66`; GET `/api/grades`). Data hanya dari seed karena belum ada alur yang menulis `Grade`. Teks "Recent Performance: Good" statis (baris 121). Belum dwibahasa |
+
+### 3.4 Orang Tua
+
+#### FR-ORT-01 Login Orang Tua
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Orang tua masuk dengan email, password, dan role Orang Tua |
+| Aktor | Orang Tua |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.d.1; Bab 1.6 |
+| Prakondisi | Akun orang tua aktif |
+| Alur utama | Sama dengan FR-ADM-01; tujuan `/dashboard/parent` |
+| Kriteria penerimaan | Sama dengan FR-ADM-01 butir a-c; halaman tujuan tersedia (bukan 404) |
+| Status | **Sebagian**. Autentikasi berhasil, tetapi redirect ke `/dashboard/parent` yang tidak ada (`src/app/page.tsx:20`, `src/app/auth/login/page.tsx:57`, `src/lib/auth-utils.ts:28`) |
+
+#### FR-ORT-02 Lihat Perkembangan Pembelajaran Anak
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Orang tua melihat daftar anak yang terhubung dan ringkasan perkembangan tiap anak: kelas, jumlah materi tersedia, kuis yang sudah/belum dikerjakan, rata-rata nilai |
+| Aktor | Orang Tua |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.d.2; Bab 1.6; Bab 1.4 butir c; Bab 1.2 butir 3 |
+| Prakondisi | Orang tua login; minimal satu anak terhubung (FR-ADM-04) |
+| Alur utama | 1) Buka dashboard orang tua. 2) Pilih anak. 3) Sistem menampilkan ringkasan |
+| Kriteria penerimaan | a) Hanya anak yang terhubung yang tampil. b) Akses ke data siswa lain melalui URL atau API ditolak (403). c) Orang tua tanpa anak terhubung melihat pesan "Belum ada anak terhubung, hubungi admin". d) Data bersifat baca saja |
+| Status | **Belum**. Tidak ada folder `src/app/parent` maupun `/dashboard/parent`. `requireParent` didefinisikan tetapi tidak dipakai (B9) |
+
+#### FR-ORT-03 Pantau Ketuntasan Pengumpulan Tugas Anak
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Orang tua melihat daftar tugas anak dengan status: belum dikumpulkan, dikumpulkan tepat waktu, terlambat, sudah dinilai, serta persentase ketuntasan |
+| Aktor | Orang Tua |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.d.3; Bab 1.6; Bab 1.2 butir 3 |
+| Prakondisi | Seperti FR-ORT-02 |
+| Alur utama | Pilih anak, buka tab Tugas |
+| Kriteria penerimaan | a) Ketuntasan = jumlah tugas dikumpulkan / jumlah tugas kelas anak x 100%. b) Tugas melewati deadline yang belum dikumpulkan ditandai jelas. c) Status sama dengan yang dilihat siswa |
+| Status | **Belum**. GET `/api/assignments` mengembalikan 403 untuk PARENT |
+
+#### FR-ORT-04 Lihat Perolehan Nilai Anak
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Orang tua melihat nilai tugas dan kuis anak per mapel, umpan balik guru, dan rata-rata |
+| Aktor | Orang Tua |
+| Prioritas | Wajib |
+| Sumber | Bab 3.2.2 butir 1.d.4; Bab 1.6; Bab 1.4 butir c |
+| Prakondisi | Seperti FR-ORT-02 |
+| Alur utama | Pilih anak, buka tab Nilai |
+| Kriteria penerimaan | a) Nilai sama dengan rekap siswa (FR-SIS-08). b) Hanya anak terhubung. c) Baca saja |
+| Status | **Belum**. GET `/api/grades` mengembalikan 403 untuk PARENT |
+
+### 3.5 Umum
+
+#### FR-UMM-01 Dwibahasa Indonesia/Inggris (Language Switcher)
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Pengguna dapat mengganti bahasa antarmuka antara Indonesia dan Inggris dari halaman login dan navigasi |
+| Aktor | Semua pengguna |
+| Prioritas | Wajib |
+| Sumber | Bab 1.6 |
+| Prakondisi | Tidak ada |
+| Alur utama | Klik tombol bahasa; seluruh label berganti; pilihan tersimpan |
+| Kriteria penerimaan | a) Seluruh label, tombol, pesan galat, dan pesan konfirmasi di semua halaman berganti bahasa. b) Pilihan bertahan setelah reload dan login ulang di browser yang sama. c) Konten buatan pengguna (judul materi, soal) tidak diterjemahkan. d) Bahasa default Indonesia [Asumsi] (KT-11) |
+| Status | **Sebagian**. Switcher dan kamus ada (`src/contexts/LanguageContext.tsx`, `src/components/ui/language-switcher/language-switcher.tsx`, `src/lib/dictionaries/en.ts`, `id.ts`; kunci kedua kamus identik). Default `en` (`LanguageContext.tsx:24`). Halaman `student/materials`, `teacher/materials`, `student/quizzes`, `student/grades`, `teacher/quizzes`, `teacher/grades` masih teks Inggris hardcode. Teks masih bertema SD (`id.ts:35`) |
+
+#### FR-UMM-02 Penilaian Otomatis Kuis Pilihan Ganda
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Server menghitung nilai kuis dengan rumus Bagian 4, menyimpan hasil, dan mengembalikannya ke siswa |
+| Aktor | Sistem (dipicu Siswa) |
+| Prioritas | Wajib |
+| Sumber | Bab 1.4 butir b; Bab 1.6; Bab 2.1.4; Bab 3.3 |
+| Prakondisi | FR-SIS-06 |
+| Alur utama | Lihat pseudocode Bagian 4.2 |
+| Kriteria penerimaan | Lihat Bagian 4.5 |
+| Status | **Belum**. Tidak ada kode penilaian di `src/` |
+
+#### FR-UMM-03 Kontrol Akses Berbasis Role
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Setiap role hanya dapat mengakses halaman dan data miliknya. Pemeriksaan dilakukan di server untuk setiap halaman dan endpoint |
+| Aktor | Sistem |
+| Prioritas | Wajib |
+| Sumber | **Turunan** dari Bab 1.6 (pembagian hak akses), Bab 3.2.2 butir 1 ("setiap pengguna memiliki hak akses yang berbeda"), dan Bab 3.2.2 butir 3 ("sesuai dengan hak akses masing-masing") |
+| Prakondisi | Tidak ada |
+| Alur utama | 1) Permintaan masuk. 2) Server membaca sesi. 3) Tanpa sesi: halaman dialihkan ke login, API mengembalikan 401. 4) Role tidak sesuai: halaman dialihkan ke dashboard role sendiri, API mengembalikan 403. 5) Data dibatasi pada kepemilikan (guru: mapel/kelas yang diampu; siswa: dirinya; orang tua: anak terhubung) |
+| Kriteria penerimaan | a) Semua route `/admin/*`, `/dashboard/admin` hanya untuk ADMIN; `/teacher/*` hanya TEACHER; `/student/*` hanya STUDENT; `/parent/*`, `/dashboard/parent` hanya PARENT. b) API mengembalikan 401/403, bukan 500. c) Guru tidak dapat membuat konten untuk mapel/kelas yang tidak diampu. d) Akun yang dinonaktifkan kehilangan akses paling lambat pada permintaan berikutnya [Asumsi] (NFR-03) |
+| Status | **Sebagian**. `requireX()` dipakai di sebagian besar `page.tsx` (`src/lib/auth-utils.ts`). Celah: B4, B5, B6, B7, B8, B9. Tidak ada `middleware.ts` |
+
+#### FR-UMM-04 Logout
+
+| Atribut | Isi |
+|---|---|
+| Deskripsi | Pengguna mengakhiri sesi dari menu navigasi |
+| Aktor | Semua pengguna yang login |
+| Prioritas | Wajib |
+| Sumber | **Turunan** |
+| Prakondisi | Pengguna login |
+| Alur utama | Klik Logout; sesi dihapus; pengguna diarahkan ke `/auth/login` |
+| Kriteria penerimaan | a) Setelah logout, membuka halaman terproteksi mengarah ke login. b) Tombol Back browser tidak menampilkan data terproteksi yang baru |
+| Status | **Selesai** dengan catatan. `signOut()` di `src/components/navigation.tsx:89` tanpa `callbackUrl`, sehingga browser kembali ke URL saat itu; karena `/dashboard/admin` tidak dijaga (B5), dashboard admin tetap tampil setelah logout |
+
+### 3.6 Ringkasan Status
+
+| Status | Jumlah | ID |
+|---|---|---|
+| Selesai | 4 | FR-ADM-01, FR-GRU-01, FR-SIS-01, FR-UMM-04 |
+| Sebagian | 12 | FR-GRU-02, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-SIS-02, FR-SIS-03, FR-SIS-05, FR-SIS-08, FR-ORT-01, FR-UMM-01, FR-UMM-03 |
+| Belum | 14 | FR-ADM-02 s.d. FR-ADM-06, FR-GRU-07, FR-GRU-08, FR-SIS-04, FR-SIS-06, FR-SIS-07, FR-ORT-02 s.d. FR-ORT-04, FR-UMM-02 |
+
+---
+
+## 4. Spesifikasi Algoritma Penilaian Otomatis (FR-UMM-02)
+
+### 4.1 Rumus
+
+Sesuai skripsi Bab 2.1.4 dan 3.3:
+
+```
+Skor = (Jumlah Jawaban Benar / Jumlah Seluruh Soal) x 100
+```
+
+Contoh dari skripsi: 8 jawaban benar dari 10 soal menghasilkan Skor = (8 / 10) x 100 = 80.
+
+### 4.2 Pseudocode (dikutip apa adanya dari Bab 3.3 butir 3)
+
+```
+ALGORITMA PenilaianKuis
+Deklarasi:
+  total_soal    : integer
+  jumlah_benar  : integer
+  nilai_akhir   : real
+  i             : integer
+  jawaban_siswa : array of string
+  kunci_jawaban : array of string
+Deskripsi:
+  Mulai
+  jumlah_benar ← 0
+  Terima jawaban_siswa
+  Ambil kunci_jawaban dari basis data
+  total_soal ← jumlah elemen kunci_jawaban
+  Untuk i ← 1 sampai total_soal lakukan
+      Jika jawaban_siswa[i] = kunci_jawaban[i] maka
+        jumlah_benar ← jumlah_benar + 1
+      Akhir Jika
+  Akhir Untuk
+  nilai_akhir ← (jumlah_benar / total_soal) × 100
+  Simpan nilai_akhir ke basis data
+  Tampilkan nilai_akhir kepada siswa
+  Selesai
+```
+
+Hanya perataan spasi pada blok Deklarasi yang disesuaikan. Penerjemahan setiap baris ke struktur data aplikasi ada di Bagian 4.3.
+
+### 4.3 Pemetaan ke Data
+
+| Elemen pseudocode | Implementasi yang disyaratkan |
+|---|---|
+| `kunci_jawaban` | Untuk setiap `Question` aktif pada kuis (urut `orderIndex`), id `Answer` dengan `isCorrect = true` |
+| `total_soal` | Jumlah `Question` aktif bertipe pilihan ganda pada kuis. Dihitung dari basis data, bukan dari jumlah jawaban yang dikirim klien |
+| `jawaban_siswa[i]` | id `Answer` yang dipilih siswa untuk `Question` ke-i; `null` bila tidak dijawab |
+| Perbandingan | `jawaban_siswa[i] = kunci_jawaban[i]` dibandingkan berdasarkan id opsi, bukan teks opsi |
+| "simpan" | Dalam satu transaksi: (1) jawaban per soal ke tabel baru [Usulan] `QuizAnswer`; (2) `Submission` (`quizId`, `studentId`, `score`, `submittedAt`, `gradedAt = now`, `gradedBy = null`); (3) `Grade` (`quizId`, `subjectId`, `score`, `maxScore = 100`, `percentage` = `nilai_akhir` 2 desimal, `teacherId` = pembuat kuis). `Submission.score` dan `Grade.score` berisi `nilai_akhir` yang dibulatkan ke bilangan bulat (KT-03) |
+| "tampilkan" | Respons API berisi `jumlahBenar`, `totalSoal`, `nilaiAkhir` (= `Grade.percentage`); UI menampilkannya segera (FR-SIS-07) |
+
+### 4.4 Aturan
+
+1. **Lingkup**: hanya soal pilihan ganda dengan tepat satu kunci jawaban (Bab 2.1.4, 3.3). Skripsi menyatakan penilaian jawaban uraian atau esai pada kegiatan pembelajaran dilakukan secara manual oleh guru (Bab 3.3). Apakah soal uraian boleh menjadi bagian dari fitur kuis bergantung pada keputusan KT-01.
+2. **Jawaban kosong** dihitung salah (bernilai 0), sesuai Bab 2.1.4.
+3. **Tanpa bobot**: setiap soal bernilai sama. `Question.score` tidak dipakai dalam rumus (KT-02).
+4. **Penilaian di server**: perhitungan hanya dilakukan di Route Handler. Kunci jawaban tidak pernah dikirim ke klien. Nilai yang dikirim klien diabaikan.
+5. **Validasi masukan**: id soal yang bukan milik kuis tersebut dan id opsi yang bukan milik soal tersebut diabaikan (dianggap tidak dijawab).
+6. **Hasil disimpan lalu ditampilkan langsung** kepada siswa tanpa menunggu guru (Bab 2.1.4).
+7. **Skala**: hasil selalu 0-100. `Quiz.maxScore` ditetapkan 100 untuk semua kuis (KT-02).
+
+### 4.5 Kriteria Penerimaan dan Contoh Uji
+
+| Kasus | Jawaban benar | Total soal | Nilai mentah | Nilai disimpan (`Submission.score`, dibulatkan) | `Grade.percentage` |
+|---|---|---|---|---|---|
+| Contoh skripsi | 8 | 10 | 80 | 80 | 80.0 |
+| Semua benar | 10 | 10 | 100 | 100 | 100.0 |
+| Semua salah | 0 | 10 | 0 | 0 | 0.0 |
+| Tidak menjawab sama sekali | 0 | 10 | 0 | 0 | 0.0 |
+| Sebagian kosong | 6 (4 kosong) | 10 | 60 | 60 | 60.0 |
+| Pecahan | 7 | 9 | 77,777... | 78 | 77.78 |
+| Pecahan | 1 | 3 | 33,333... | 33 | 33.33 |
+| Satu soal | 1 | 1 | 100 | 100 | 100.0 |
+
+`Grade.percentage` untuk kuis adalah `nilai_akhir` dari pseudocode (jumlah_benar / total_soal x 100) yang dibulatkan ke 2 desimal, bukan hasil `score / maxScore x 100` dari skor yang sudah dibulatkan. Nilai yang ditampilkan kepada siswa, guru, dan orang tua, serta yang dipakai menghitung rata-rata, adalah `Grade.percentage` [Asumsi] (KT-03). Dengan aturan ini, kasus 7 dari 9 tampil 77,78 di semua halaman, sehingga FR-SIS-07 kriteria c terpenuhi.
+
+### 4.6 Kasus Tepi
+
+| Kasus | Perilaku yang disyaratkan |
+|---|---|
+| Kuis tanpa soal (`total_soal = 0`) | Dicegah di hulu: kuis tanpa soal tidak dapat disimpan (FR-GRU-05 kriteria a). Bila tetap terjadi, server menolak pengiriman dengan 422 dan tidak menghitung, untuk menghindari pembagian dengan nol. Pseudocode skripsi tidak menangani kasus ini [Asumsi] (KT-21) |
+| Pembulatan | `Submission.score` bertipe `Int`. [Asumsi] Nilai dibulatkan ke bilangan bulat terdekat (0,5 ke atas). `Grade.percentage` (Float) menyimpan `nilai_akhir` sebelum pembulatan bilangan bulat, dengan 2 desimal, dan menjadi nilai yang ditampilkan (Bagian 4.5). Alternatif: ubah `Submission.score` menjadi Float/Decimal (KT-03) |
+| Pengerjaan ulang | [Asumsi] Satu kali pengerjaan per siswa per kuis. Server menolak pengiriman kedua dengan 409. Perlu constraint unik (`studentId`, `quizId`) (KT-04) |
+| Pengiriman ganda bersamaan | Constraint unik dan transaksi mencegah dua `Submission` |
+| Soal dengan 0 atau >1 kunci | Dicegah saat pembuatan (FR-GRU-06). Bila terjadi, soal tersebut tidak dapat dinilai dan kuis tidak dapat dikerjakan [Asumsi] (KT-21) |
+| Soal diubah setelah ada pengerjaan | [Asumsi] Kuis yang sudah dikerjakan tidak dapat diubah soal/kuncinya; hanya dapat dinonaktifkan (KT-21) |
+| Waktu habis (`timeLimit`) | [Asumsi] Jawaban yang sudah dipilih dikirim otomatis; sisanya dianggap kosong. Server menolak pengiriman yang melewati `timeLimit` + toleransi 60 detik [Asumsi] (KT-20) |
+| Tipe TRUE_FALSE / SHORT_ANSWER | Tidak dinilai oleh algoritma ini (KT-01) |
+
+### 4.7 Ketidaksesuaian dengan Kode Saat Ini
+
+1. Algoritma belum diimplementasikan. Kirim kuis hanya `alert` (`src/app/student/quizzes/client-page.tsx:83`).
+2. Tidak ada tabel jawaban per soal, sehingga `jawaban_siswa[i]` tidak dapat disimpan dan diaudit.
+3. `Question.score` default 10 dan UI guru mengirim `score: 10` (`src/app/teacher/quizzes/client-page.tsx:110`). Bila dipakai sebagai bobot, hasilnya tidak sesuai rumus skripsi.
+4. Seed mengisi `Quiz.maxScore = 50`, `passingScore = 30` (`src/lib/seed.ts:182-183`) dan skor submission kuis acak 30-49 dengan `gradedBy` guru. Data ini tidak sesuai skala 0-100 dan tidak berasal dari algoritma.
+5. Seed membuat 1 soal per kuis dengan 1 opsi yang selalu benar (`src/lib/seed.ts:206-217`). Data ini tidak dapat mewakili pilihan ganda.
+6. Skema mengizinkan lebih dari satu `isCorrect = true` per soal dan server tidak memvalidasi (B10).
+7. Tidak ada constraint unik (`studentId`, `quizId`) di `Submission`.
+8. `Grade` untuk kuis tidak pernah dibuat; seed hanya membuat `Grade` untuk tugas.
+
+---
+
+## 5. Kebutuhan Data
+
+Sumber kebenaran: `prisma/schema.prisma`. Basis data PostgreSQL; nama tabel fisik sama dengan nama model. Semua primary key bertipe `String` (UUID, `@default(uuid())`). Kolom `createdAt` default `now()`; `updatedAt` diperbarui otomatis oleh Prisma.
+
+Keterangan kolom Kunci: PK = primary key, FK = foreign key, UQ = unik, IX = berindeks.
+
+### 5.1 Kamus Data
+
+#### 5.1.1 User
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String (UUID) | Tidak | uuid() | PK | |
+| email | String | Tidak | | UQ, IX | Email login |
+| password | String | Tidak | | | Hash bcrypt |
+| name | String | Tidak | | | Nama lengkap |
+| role | UserRole | Tidak | | IX | ADMIN, TEACHER, STUDENT, PARENT |
+| isActive | Boolean | Tidak | true | | Akun nonaktif tidak dapat login |
+| createdAt | DateTime | Tidak | now() | | |
+| updatedAt | DateTime | Tidak | auto | | |
+
+#### 5.1.2 TeacherProfile
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String | Tidak | uuid() | PK | |
+| userId | String | Tidak | | FK User.id, UQ, Cascade | |
+| createdAt, updatedAt | DateTime | Tidak | | | |
+
+**[Sesuaikan]** Tidak ada atribut kepegawaian (misalnya NIP). Tambahkan bila skripsi/ERD memerlukannya [Asumsi] (KT-12).
+
+#### 5.1.3 StudentProfile
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String | Tidak | uuid() | PK | |
+| userId | String | Tidak | | FK User.id, UQ, Cascade | |
+| createdAt, updatedAt | DateTime | Tidak | | | |
+
+**[Sesuaikan]** Tidak ada NIS/NISN. Tambahkan bila diperlukan (KT-12).
+
+#### 5.1.4 ParentProfile
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String | Tidak | uuid() | PK | |
+| userId | String | Tidak | | FK User.id, UQ, Cascade | |
+| createdAt, updatedAt | DateTime | Tidak | | | |
+
+**[Sesuaikan]** Tidak ada nomor telepon. Tambahkan bila diperlukan (KT-12).
+
+#### 5.1.5 ParentStudent
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String | Tidak | uuid() | PK | |
+| parentId | String | Tidak | | FK ParentProfile.id, Cascade | |
+| studentId | String | Tidak | | FK StudentProfile.id, Cascade | |
+| createdAt | DateTime | Tidak | now() | | |
+| | | | | UQ (parentId, studentId) | Mencegah tautan ganda |
+
+#### 5.1.6 Class
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String | Tidak | uuid() | PK | |
+| name | String | Tidak | | | Nama rombel, mis. "VII-A" |
+| gradeLevel | Int | Tidak | | IX | **[Sesuaikan]** Komentar "Grade 1-6" dan seed 1-6. Harus dibatasi 7, 8, 9 (validasi aplikasi atau enum `GradeLevel { VII VIII IX }`) (KT-07) |
+| academicYear | String | Tidak | | | Mis. "2026/2027". **[Sesuaikan]** Seed "2024-2025" |
+| isActive | Boolean | Tidak | true | | |
+| createdAt, updatedAt | DateTime | Tidak | | | |
+
+#### 5.1.7 _ClassToStudentProfile (tabel join implisit Prisma)
+
+| Field | Tipe | Null | Kunci | Keterangan |
+|---|---|---|---|---|
+| A | String | Tidak | FK Class.id | Dibuat otomatis oleh Prisma untuk relasi `Class.students` / `StudentProfile.classes` |
+| B | String | Tidak | FK StudentProfile.id | Pasangan (A, B) unik |
+
+Tabel ini tidak tertulis di `schema.prisma` tetapi ada di basis data dan harus muncul di LRS. **[Sesuaikan]** Bila satu siswa hanya satu kelas (Asumsi 2.6 butir 3), relasi dapat diubah menjadi `StudentProfile.classId` (N:1) (KT-07).
+
+#### 5.1.8 Subject
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String | Tidak | uuid() | PK | |
+| name | String | Tidak | | | Mis. "IPA" |
+| description | String | Ya | | | |
+| classId | String | Tidak | | FK Class.id, Cascade, IX | **[Sesuaikan]** Mapel terikat ke satu kelas (KT-08) |
+| teacherId | String | Ya | | FK TeacherProfile.id, SetNull, IX | Guru pengampu. Mengacu ke `TeacherProfile.id`, berbeda dengan tabel lain (B3) |
+| isActive | Boolean | Tidak | true | | |
+| createdAt, updatedAt | DateTime | Tidak | | | |
+
+#### 5.1.9 Material
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String | Tidak | uuid() | PK | |
+| title | String | Tidak | | | |
+| description | String | Ya | | | |
+| fileUrl | String | Ya | | | URL berkas atau video |
+| fileType | MaterialType | Ya | | | PDF, VIDEO, TEXT, IMAGE. **[Sesuaikan]** IMAGE tidak disebut skripsi (KT-10) |
+| content | String | Ya | | | Isi materi teks |
+| subjectId | String | Tidak | | FK Subject.id, Cascade, IX | |
+| teacherId | String | Tidak | | FK User.id, Cascade, IX | Pembuat materi (User.id) |
+| classId | String | Tidak | | FK Class.id, Cascade, IX | Redundan dengan `Subject.classId` |
+| status | MaterialStatus | Tidak | DRAFT | IX | |
+| isActive | Boolean | Tidak | true | | |
+| createdAt, updatedAt | DateTime | Tidak | | | |
+
+#### 5.1.10 Assignment
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String | Tidak | uuid() | PK | |
+| title | String | Tidak | | | |
+| description | String | Ya | | | |
+| subjectId | String | Tidak | | FK Subject.id, Cascade, IX | |
+| classId | String | Tidak | | FK Class.id, Cascade, IX | |
+| teacherId | String | Tidak | | FK User.id, Cascade | |
+| deadline | DateTime | Tidak | | IX | FR-GRU-04 |
+| maxScore | Int | Tidak | 100 | | Nilai maksimum tugas |
+| submissionType | SubmissionType | Tidak | | | FILE, TEXT, BOTH |
+| instructions | String | Ya | | | |
+| isActive | Boolean | Tidak | true | | |
+| createdAt, updatedAt | DateTime | Tidak | | | |
+
+#### 5.1.11 Quiz
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String | Tidak | uuid() | PK | |
+| title | String | Tidak | | | |
+| description | String | Ya | | | |
+| subjectId | String | Tidak | | FK Subject.id, Cascade, IX | |
+| classId | String | Tidak | | FK Class.id, Cascade, IX | |
+| teacherId | String | Tidak | | FK User.id, Cascade | |
+| timeLimit | Int | Ya | | | Menit |
+| maxScore | Int | Tidak | 100 | | **[Sesuaikan]** Harus tetap 100 sesuai rumus; seed 50 (KT-02) |
+| passingScore | Int | Tidak | 60 | | **[Sesuaikan]** KKM tidak dibahas skripsi (KT-13) |
+| isActive | Boolean | Tidak | true | | |
+| createdAt, updatedAt | DateTime | Tidak | | | |
+
+#### 5.1.12 Question
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String | Tidak | uuid() | PK | |
+| quizId | String | Tidak | | FK Quiz.id, Cascade, IX | |
+| questionText | String | Tidak | | | |
+| questionType | QuestionType | Tidak | MULTIPLE_CHOICE | | **[Sesuaikan]** Hanya MULTIPLE_CHOICE yang sesuai skripsi (KT-01) |
+| score | Int | Tidak | 10 | | **[Sesuaikan]** Bobot tidak dipakai rumus (KT-02) |
+| orderIndex | Int | Tidak | 0 | | Urutan soal |
+| isActive | Boolean | Tidak | true | | |
+| createdAt | DateTime | Tidak | now() | | |
+
+#### 5.1.13 Answer (opsi jawaban dan kunci)
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String | Tidak | uuid() | PK | |
+| questionId | String | Tidak | | FK Question.id, Cascade, IX | |
+| answerText | String | Tidak | | | Teks opsi |
+| isCorrect | Boolean | Tidak | false | IX | Penanda kunci jawaban. **[Sesuaikan]** Tepat satu `true` per soal harus dijamin aplikasi |
+| orderIndex | Int | Tidak | 0 | | Urutan opsi (A, B, C, D) |
+| createdAt | DateTime | Tidak | now() | | |
+
+Tabel ini menyimpan opsi jawaban buatan guru, bukan jawaban siswa.
+
+#### 5.1.14 Submission
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String | Tidak | uuid() | PK | |
+| studentId | String | Tidak | | FK StudentProfile.id, Cascade, IX | |
+| assignmentId | String | Ya | | FK Assignment.id, Cascade, IX | Diisi untuk pengumpulan tugas |
+| quizId | String | Ya | | FK Quiz.id, Cascade, IX | Diisi untuk pengerjaan kuis |
+| materialId | String | Ya | | FK Material.id, Cascade, IX | **[Sesuaikan]** "Refleksi materi" tidak ada di skripsi (KT-10) |
+| submissionText | String | Ya | | | Jawaban teks tugas |
+| fileUrl | String | Ya | | | Berkas tugas |
+| score | Int | Ya | | | Nilai tugas (manual) atau kuis (otomatis). Lihat KT-03 |
+| feedback | String | Ya | | | Umpan balik guru (FR-GRU-08) |
+| gradedBy | String | Ya | | FK User.id, SetNull | Guru penilai; `null` untuk kuis otomatis |
+| submittedAt | DateTime | Tidak | now() | | |
+| gradedAt | DateTime | Ya | | | |
+| isLate | Boolean | Tidak | false | | Dikumpulkan setelah deadline |
+
+**[Sesuaikan]** Tambahkan constraint unik (`studentId`, `assignmentId`) dan (`studentId`, `quizId`) (KT-04, KT-06). Pastikan tepat satu dari `assignmentId`/`quizId` terisi (validasi aplikasi).
+
+#### 5.1.15 Grade
+
+| Field | Tipe | Null | Default | Kunci | Keterangan |
+|---|---|---|---|---|---|
+| id | String | Tidak | uuid() | PK | |
+| studentId | String | Tidak | | FK StudentProfile.id, Cascade, IX | |
+| subjectId | String | Tidak | | FK Subject.id, Cascade, IX | |
+| assignmentId | String | Ya | | FK Assignment.id, Cascade | |
+| quizId | String | Ya | | FK Quiz.id, Cascade | |
+| score | Int | Tidak | | | |
+| maxScore | Int | Tidak | | | |
+| percentage | Float | Tidak | | IX | Nilai yang ditampilkan dan dirata-rata (KT-03). Tugas: score / maxScore x 100. Kuis: `nilai_akhir` = jumlah_benar / total_soal x 100, 2 desimal, dihitung sebelum `score` dibulatkan (Bagian 4.5) |
+| gradeLetter | String | Ya | | | **[Sesuaikan]** Nilai huruf tidak dibahas skripsi; ambang A/B/C/D di seed tidak bersumber (KT-13) |
+| teacherId | String | Tidak | | FK User.id, Cascade | Guru pemberi nilai / pembuat kuis |
+| createdAt, updatedAt | DateTime | Tidak | | | |
+
+**[Sesuaikan]** Nilai tersimpan ganda di `Submission.score` dan `Grade`. Tetapkan `Grade` sebagai sumber rekap nilai (FR-SIS-08, FR-ORT-04) [Asumsi] (KT-14).
+
+#### 5.1.16 [Usulan] QuizAnswer (jawaban siswa per soal)
+
+| Field | Tipe | Null | Kunci | Keterangan |
+|---|---|---|---|---|
+| id | String | Tidak | PK | |
+| submissionId | String | Tidak | FK Submission.id, Cascade | |
+| questionId | String | Tidak | FK Question.id, Cascade | |
+| answerId | String | Ya | FK Answer.id, SetNull | `null` = tidak dijawab |
+| isCorrect | Boolean | Tidak | | Hasil perbandingan saat dinilai (salinan untuk audit) |
+| | | | UQ (submissionId, questionId) | |
+
+Diperlukan agar `jawaban_siswa[i]` pada pseudocode Bab 3.3 tersimpan dan dapat diaudit.
+
+### 5.2 Enum
+
+| Enum | Nilai | Catatan |
+|---|---|---|
+| UserRole | ADMIN, TEACHER, STUDENT, PARENT | Sesuai skripsi |
+| MaterialType | PDF, VIDEO, TEXT, IMAGE | IMAGE di luar skripsi (KT-10) |
+| MaterialStatus | DRAFT, PUBLISHED | Turunan |
+| SubmissionType | FILE, TEXT, BOTH | Turunan |
+| QuestionType | MULTIPLE_CHOICE, TRUE_FALSE, SHORT_ANSWER | Hanya MULTIPLE_CHOICE sesuai skripsi (KT-01) |
+
+### 5.3 Relasi dan Kardinalitas (untuk ERD/LRS)
+
+| Relasi | Kardinalitas | Melalui |
+|---|---|---|
+| User - TeacherProfile | 1 : 0..1 | TeacherProfile.userId (UQ) |
+| User - StudentProfile | 1 : 0..1 | StudentProfile.userId (UQ) |
+| User - ParentProfile | 1 : 0..1 | ParentProfile.userId (UQ) |
+| ParentProfile - StudentProfile | M : N | ParentStudent |
+| Class - StudentProfile | M : N | _ClassToStudentProfile |
+| Class - Subject | 1 : N | Subject.classId |
+| TeacherProfile - Subject | 1 : N (opsional) | Subject.teacherId |
+| Subject - Material / Assignment / Quiz / Grade | 1 : N | subjectId |
+| Class - Material / Assignment / Quiz | 1 : N | classId |
+| User (guru) - Material / Assignment / Quiz | 1 : N | teacherId |
+| User (guru) - Grade | 1 : N | Grade.teacherId |
+| User (guru) - Submission | 1 : N (opsional) | Submission.gradedBy |
+| Quiz - Question | 1 : N | Question.quizId |
+| Question - Answer | 1 : N | Answer.questionId |
+| StudentProfile - Submission | 1 : N | Submission.studentId |
+| StudentProfile - Grade | 1 : N | Grade.studentId |
+| Assignment / Quiz / Material - Submission | 1 : N (opsional) | assignmentId / quizId / materialId |
+| Assignment / Quiz - Grade | 1 : N (opsional) | assignmentId / quizId |
+| [Usulan] Submission - QuizAnswer | 1 : N | QuizAnswer.submissionId |
+| [Usulan] Question - QuizAnswer | 1 : N | QuizAnswer.questionId |
+
+### 5.4 Ringkasan Penyesuaian Skema
+
+| No | Penyesuaian | Terkait |
+|---|---|---|
+| 1 | Batasi `Class.gradeLevel` ke 7, 8, 9; perbarui komentar dan seed | FR-ADM-06, KT-07 |
+| 2 | Tambah tabel `QuizAnswer` | FR-SIS-06, FR-UMM-02 |
+| 3 | Unik (`studentId`, `quizId`) dan (`studentId`, `assignmentId`) di `Submission` | KT-04, KT-06 |
+| 4 | Tetapkan `Quiz.maxScore = 100`; abaikan atau hapus `Question.score` | KT-02 |
+| 5 | Batasi `questionType` ke MULTIPLE_CHOICE atau definisikan penilaian tipe lain | KT-01 |
+| 6 | Seragamkan rujukan guru (User.id vs TeacherProfile.id) | B3 |
+| 7 | Perbarui seed: kelas VII-IX, mapel IPA, kuis multi-soal dengan 4 opsi, materi VIDEO dan PDF dengan `fileUrl`, tahun ajaran 2026 | FR-ADM-06, FR-GRU-02 |
+| 8 | Buat folder migrasi (`prisma migrate`) agar perubahan skema terlacak | NFR-11 |
+
+---
+
+## 6. Kebutuhan Antarmuka Eksternal
+
+### 6.1 Antarmuka Pengguna
+
+Ketentuan umum: setiap halaman terproteksi menampilkan navigasi per role (`src/components/navigation.tsx`), Language Switcher, nama pengguna, dan tombol Logout. Tata letak responsif (NFR-09).
+
+| Role | Route | File | Fungsi | Status | FR |
+|---|---|---|---|---|---|
+| Publik | `/auth/login` | `src/app/auth/login/page.tsx` | Pilih role, email, password, switcher | Ada | FR-*-01, FR-UMM-01 |
+| Semua | `/` | `src/app/page.tsx` | Redirect per role | Ada (PARENT ke 404) | FR-UMM-03 |
+| Admin | `/dashboard/admin` | `src/app/dashboard/admin/*` | Ringkasan jumlah pengguna, kelas, mapel | Ada, tanpa guard, angka statis 0 | FR-UMM-03 |
+| Admin | `/admin/users` | [Usulan] | CRUD guru, siswa, orang tua; tautkan orang tua-siswa | Belum (tautan sudah ada) | FR-ADM-02, 03, 04 |
+| Admin | `/admin/classes` | [Usulan] | CRUD kelas VII-IX | Belum (tautan sudah ada) | FR-ADM-06 |
+| Admin | `/admin/subjects` | [Usulan] | CRUD mapel, tetapkan guru | Belum (tautan sudah ada) | FR-ADM-05 |
+| Admin | `/admin/analytics` | | Statistik | Belum; tidak ada di skripsi (KT-15) | - |
+| Guru | `/dashboard/teacher` | `src/app/dashboard/teacher/*` | Ringkasan, tautan cepat | Ada, angka statis | - |
+| Guru | `/teacher/materials` | `src/app/teacher/materials/page.tsx` | Daftar, tambah, ubah, hapus materi | Sebagian | FR-GRU-02 |
+| Guru | `/teacher/assignments` | `src/app/teacher/assignments/*` | Daftar, buat, ubah, hapus tugas | Sebagian | FR-GRU-03, 04 |
+| Guru | `/teacher/assignments/[id]` | [Usulan] | Daftar pengumpulan, beri nilai dan umpan balik | Belum | FR-GRU-08 |
+| Guru | `/teacher/quizzes` | `src/app/teacher/quizzes/*` | Daftar, buat kuis dan kunci | Sebagian | FR-GRU-05, 06 |
+| Guru | `/teacher/quizzes/[id]` | [Usulan] | Hasil kuis per siswa | Belum | FR-GRU-07 |
+| Guru | `/teacher/grades` | `src/app/teacher/grades/*` | Rekap nilai kelas yang diampu | Ada (data seed) | FR-GRU-07, 08 |
+| Siswa | `/dashboard/student` | `src/app/dashboard/student/*` | Ringkasan, tautan cepat | Ada, angka statis | - |
+| Siswa | `/student/materials` | `src/app/student/materials/page.tsx` | Daftar dan baca materi | Sebagian | FR-SIS-02 |
+| Siswa | `/student/assignments` | `src/app/student/assignments/*` | Daftar dan kumpulkan tugas | Sebagian (kirim belum) | FR-SIS-03, 04 |
+| Siswa | `/student/quizzes` | `src/app/student/quizzes/*` | Kerjakan, kirim, lihat nilai kuis | Sebagian (kirim belum) | FR-SIS-05, 06, 07 |
+| Siswa | `/student/grades` | `src/app/student/grades/*` | Rekap nilai | Ada (data seed) | FR-SIS-08 |
+| Orang Tua | `/dashboard/parent` | [Usulan] | Daftar anak dan ringkasan | Belum | FR-ORT-01, 02 |
+| Orang Tua | `/parent/children` | [Usulan] | Daftar anak terhubung | Belum (tautan di `navigation.tsx:61`) | FR-ORT-02 |
+| Orang Tua | `/parent/progress` | [Usulan] | Ketuntasan tugas dan nilai per anak | Belum (tautan di `navigation.tsx:62`) | FR-ORT-03, 04 |
+| Publik | `/auth/error` | | Halaman galat NextAuth | Belum (dirujuk `src/lib/auth.ts:107`) | - |
+
+### 6.2 Antarmuka Perangkat Lunak (API Route Next.js)
+
+Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 401 belum login, 403 role/kepemilikan tidak sesuai, 404 tidak ditemukan, 409 konflik (duplikat), 422 tidak dapat diproses.
+
+#### 6.2.1 Endpoint yang Sudah Ada
+
+| Method | Path | Role | Fungsi | Catatan |
+|---|---|---|---|---|
+| GET, POST | `/api/auth/[...nextauth]` | Publik | Login, logout, sesi | NextAuth |
+| GET | `/api/materials` | TEACHER, ADMIN | Daftar materi | 500 bila tanpa sesi (B4) |
+| POST | `/api/materials` | TEACHER, ADMIN | Buat materi | Gagal untuk guru (B1, B2) |
+| GET | `/api/student/materials` | STUDENT | Materi Terbit kelas siswa | 500 bila tanpa sesi (B4) |
+| GET | `/api/assignments` | TEACHER, STUDENT | Daftar tugas | |
+| POST | `/api/assignments` | TEACHER | Buat tugas | Tanpa validasi/kepemilikan (B7) |
+| GET | `/api/quizzes` | TEACHER, STUDENT | Daftar kuis; untuk siswa tanpa `isCorrect` | |
+| POST | `/api/quizzes` | TEACHER | Buat kuis + soal + opsi | Tanpa validasi (B7, B10) |
+| GET | `/api/grades` | TEACHER, STUDENT | Daftar nilai | |
+| GET | `/api/teacher/data` | TEACHER | Mapel dan kelas yang diampu | |
+
+#### 6.2.2 Endpoint yang Dibutuhkan [Usulan]
+
+| Method | Path | Role | Fungsi | FR |
+|---|---|---|---|---|
+| GET, POST | `/api/admin/users?role=` | ADMIN | Daftar dan buat guru/siswa/orang tua | FR-ADM-02, 03, 04 |
+| PATCH, DELETE | `/api/admin/users/[id]` | ADMIN | Ubah, nonaktifkan, hapus | FR-ADM-02, 03, 04 |
+| PUT | `/api/admin/students/[id]/class` | ADMIN | Penempatan kelas | FR-ADM-03 |
+| POST, DELETE | `/api/admin/parent-links` | ADMIN | Hubungkan/putus orang tua-siswa | FR-ADM-04 |
+| GET, POST | `/api/admin/subjects` | ADMIN | Daftar dan buat mapel | FR-ADM-05 |
+| PATCH, DELETE | `/api/admin/subjects/[id]` | ADMIN | Ubah, hapus mapel | FR-ADM-05 |
+| GET, POST | `/api/admin/classes` | ADMIN | Daftar dan buat kelas | FR-ADM-06 |
+| PATCH, DELETE | `/api/admin/classes/[id]` | ADMIN | Ubah, hapus kelas | FR-ADM-06 |
+| GET | `/api/admin/stats` | ADMIN | Angka dashboard | - |
+| PATCH, DELETE | `/api/materials/[id]` | TEACHER | Ubah, hapus materi | FR-GRU-02 |
+| POST | `/api/upload` | TEACHER, STUDENT | Unggah berkas, mengembalikan `fileUrl` | FR-GRU-02, FR-SIS-04 |
+| PATCH, DELETE | `/api/assignments/[id]` | TEACHER | Ubah (termasuk deadline), hapus tugas | FR-GRU-03, 04 |
+| GET | `/api/assignments/[id]/submissions` | TEACHER | Daftar pengumpulan | FR-GRU-08 |
+| POST | `/api/assignments/[id]/submit` | STUDENT | Kumpulkan tugas | FR-SIS-04 |
+| PATCH | `/api/submissions/[id]/grade` | TEACHER | Nilai dan umpan balik; tulis `Grade` | FR-GRU-08 |
+| PATCH, DELETE | `/api/quizzes/[id]` | TEACHER | Ubah, hapus kuis | FR-GRU-05 |
+| GET | `/api/quizzes/[id]/results` | TEACHER | Hasil per siswa | FR-GRU-07 |
+| POST | `/api/quizzes/[id]/submit` | STUDENT | Kirim jawaban, nilai otomatis, kembalikan hasil | FR-SIS-06, 07, FR-UMM-02 |
+| GET | `/api/parent/children` | PARENT | Daftar anak terhubung | FR-ORT-02 |
+| GET | `/api/parent/children/[studentId]/progress` | PARENT | Ringkasan perkembangan | FR-ORT-02 |
+| GET | `/api/parent/children/[studentId]/assignments` | PARENT | Ketuntasan tugas | FR-ORT-03 |
+| GET | `/api/parent/children/[studentId]/grades` | PARENT | Nilai anak | FR-ORT-04 |
+
+Endpoint orang tua wajib memverifikasi bahwa `studentId` terhubung ke orang tua yang login melalui `ParentStudent`.
+
+#### 6.2.3 Antarmuka Basis Data
+
+Aplikasi mengakses PostgreSQL hanya melalui Prisma Client (`src/lib/prisma.ts`, `@prisma/adapter-pg` di atas `pg.Pool`) dengan koneksi dari variabel `DATABASE_URL`.
+
+### 6.3 Antarmuka Komunikasi
+
+1. Protokol HTTP pada pengembangan lokal; HTTPS wajib pada lingkungan produksi (NFR-15).
+2. Klien adalah browser modern (NFR-13) dengan JavaScript dan cookie aktif. Sesi NextAuth disimpan sebagai cookie berisi JWT.
+3. Pertukaran data klien-server memakai JSON melalui `fetch`. Unggah berkas memakai `multipart/form-data` [Usulan].
+4. Koneksi aplikasi ke PostgreSQL melalui TCP (port 5432 di dalam jaringan server; 5433 pada host pengembangan).
+
+---
+
+## 7. Kebutuhan Nonfungsional
+
+| ID | Kategori | Kebutuhan | Kriteria terukur | Sumber | Status |
+|---|---|---|---|---|---|
+| NFR-01 | Keamanan | Password disimpan sebagai hash bcrypt | Kolom `User.password` tidak pernah berisi teks asli; cost factor minimal 10 | Turunan | Selesai (`bcryptjs`, seed cost 12, `src/lib/auth.ts`) |
+| NFR-02 | Keamanan | Kontrol akses berbasis role diperiksa di server untuk setiap halaman dan endpoint | 100% route di Bagian 6.1 dan 6.2 memanggil pemeriksaan sesi dan role; uji UJ-37, UJ-39, UJ-46, UJ-59, UJ-63, dan UJ-73 s.d. UJ-77 lulus | Turunan (FR-UMM-03) | Sebagian (B4-B7, B9) |
+| NFR-03 | Keamanan | Sesi berbasis JWT dengan masa berlaku terbatas; perubahan status/role berlaku cepat | Masa sesi maksimal 8 jam [Asumsi] (KT-16); akun yang dinonaktifkan ditolak pada permintaan berikutnya (cek `isActive` ke DB pada callback `jwt` atau di `requireAuth`) | Turunan | Sebagian (JWT 30 hari, tanpa cek ulang, B8) |
+| NFR-04 | Keamanan | Rahasia disimpan di `.env` dan tidak masuk repositori | `.env*` ada di `.gitignore`; `NEXTAUTH_SECRET` minimal 32 karakter acak di produksi; tidak ada kredensial di kode | Turunan | Selesai untuk `.gitignore`. Kredensial DB di `docker-compose.yml` hanya untuk pengembangan |
+| NFR-05 | Keamanan | Kunci jawaban tidak terekspos ke siswa; penilaian di server | Respons API untuk STUDENT tidak memuat `isCorrect`; skor dihitung hanya di server | Turunan (Bab 2.1.4) | Sebagian (GET sudah aman; submit belum ada) |
+| NFR-06 | Keamanan | Validasi masukan di server | Semua POST/PATCH divalidasi skema zod; masukan tidak valid menghasilkan 400 dengan pesan, bukan 500 | Turunan | Belum (zod terpasang, tidak dipakai di API) |
+| NFR-07 | Kinerja | Waktu respons halaman dan API | Pada jaringan 10 Mbps dan 50 pengguna bersamaan: halaman tampil < 3 detik, API baca < 1 detik (p95) [Asumsi] (KT-17) | Turunan | Belum diukur |
+| NFR-08 | Kinerja | Waktu penilaian otomatis | Kirim kuis 50 soal sampai nilai tampil < 2 detik (p95) [Asumsi] (KT-17) | Turunan (Bab 2.1.4 "ditampilkan langsung") | Belum |
+| NFR-09 | Usability | Antarmuka responsif | Tanpa scroll horizontal pada lebar 360 px s.d. 1920 px; target sentuh minimal 44 x 44 px | Turunan | Sebagian (Tailwind responsif, belum diuji) |
+| NFR-10 | Usability | Dwibahasa menyeluruh | 100% teks antarmuka berasal dari kamus `id`/`en`; tidak ada teks hardcode | Bab 1.6 | Sebagian (lihat FR-UMM-01) |
+| NFR-11 | Pemeliharaan | Kode terstruktur dan terketik | `tsc --noEmit` dan `npm run lint` tanpa error; perubahan skema melalui `prisma migrate` | Turunan | Sebagian (TypeScript strict; belum ada migrasi; ada `any` di API) |
+| NFR-12 | Keandalan | Integritas data pengumpulan dan nilai | Penulisan `Submission` + `QuizAnswer` + `Grade` dalam satu transaksi; constraint unik mencegah duplikasi; tidak ada nilai yang hilang pada klik ganda | Turunan | Belum |
+| NFR-13 | Kompatibilitas | Browser modern | Berfungsi pada dua versi terbaru Chrome, Firefox, Edge, dan Safari (desktop dan mobile) [Asumsi untuk daftar browser] (KT-17) | Bab 3.2.2 butir 2.b.7 ("browser modern") | Belum diuji |
+| NFR-14 | Portabilitas | Dapat dijalankan di OS yang mendukung Node.js dan PostgreSQL | Aplikasi berjalan dengan `npm install`, `npm run db:push`, `npm run build`, `npm start` pada Linux, Windows, macOS [Asumsi untuk daftar OS] (KT-17); DB dapat dijalankan via `docker-compose.yml` | Bab 3.2.2 butir 2.b.1 ("sistem operasi yang mendukung proses pengembangan aplikasi"); Node.js: Turunan (Bagian 2.4) | Sebagian (belum diuji lintas OS) |
+| NFR-15 | Keamanan | HTTPS di produksi | Seluruh akses produksi melalui HTTPS; `NEXTAUTH_URL` memakai `https://` | Turunan | Belum (tergantung hosting) |
+| NFR-16 | Keamanan | Batas unggah berkas | Tipe yang diizinkan: PDF, DOC/DOCX, JPG/PNG, MP4 [Asumsi]; ukuran maksimum 10 MB dokumen, 100 MB video [Asumsi] (KT-09) | Turunan | Belum (fitur unggah belum ada) |
+| NFR-17 | Lingkungan | Perangkat keras pengguna | Dapat dipakai pada komputer, laptop, atau perangkat dengan browser dan koneksi internet | Bab 3.2.2 butir 2.a | Selesai (aplikasi web) |
+| NFR-18 | Usability | Pesan galat dapat dipahami | Setiap penolakan (validasi, akses, deadline) menampilkan pesan dalam bahasa aktif yang menyebut penyebabnya | Turunan | Sebagian |
+
+---
+
+## 8. Rencana Pengujian Black Box
+
+Metode: Black Box Testing (equivalence partitioning dan pengujian kasus negatif). Data uji memakai akun seed (`admin@school.com`, `teacher1@school.com`, `student1@school.com`, `parent1@school.com`, password `demo123`) setelah seed disesuaikan ke kelas VII-IX. Untuk Bab IV, tambahkan kolom **Hasil yang Didapat** dan **Kesimpulan (Valid/Tidak Valid)** pada saat eksekusi.
+
+Jenis: P = positif, N = negatif.
+
+| ID Uji | ID Kebutuhan | Jenis | Skenario | Input | Output yang Diharapkan |
+|---|---|---|---|---|---|
+| UJ-01 | FR-ADM-01 | P | Login admin dengan data benar | Role Admin, `admin@school.com`, `demo123` | Masuk ke `/dashboard/admin` |
+| UJ-02 | FR-ADM-01 | N | Login admin dengan password salah | Role Admin, `admin@school.com`, `salah123` | Pesan galat login; tetap di halaman login |
+| UJ-03 | FR-ADM-01 | N | Role yang dipilih tidak sesuai akun | Role Guru, `admin@school.com`, `demo123` | Pesan galat login; tidak masuk |
+| UJ-04 | FR-ADM-01 | N | Field kosong | Email dan password kosong | Form tidak terkirim; pesan field wajib |
+| UJ-05 | FR-ADM-02 | P | Tambah data guru | Nama "Guru IPA", email baru, password | Guru tersimpan, tampil di daftar, dapat login |
+| UJ-06 | FR-ADM-02 | N | Tambah guru dengan email terdaftar | Email `teacher1@school.com` | Pesan "Email sudah terdaftar"; data tidak tersimpan |
+| UJ-07 | FR-ADM-02 | P | Ubah nama dan nonaktifkan guru | Ubah nama, status nonaktif | Perubahan tersimpan; guru tidak dapat login |
+| UJ-08 | FR-ADM-03 | P | Tambah siswa dan tempatkan di kelas | Nama, email baru, kelas VII-A | Siswa tersimpan; tampil di kelas VII-A; saat login hanya melihat konten VII-A |
+| UJ-09 | FR-ADM-03 | N | Tambah siswa tanpa kelas | Kelas tidak dipilih | Pesan "Kelas wajib dipilih" [Asumsi] (KT-18); data tidak tersimpan |
+| UJ-10 | FR-ADM-03 | P | Pindah kelas siswa | Siswa VII-A dipindah ke VII-B | Siswa melihat materi/tugas VII-B, tidak lagi VII-A |
+| UJ-11 | FR-ADM-04 | P | Tambah orang tua dan hubungkan ke siswa | Data orang tua baru, pilih `student1` | Tautan tersimpan; orang tua melihat `student1` setelah login |
+| UJ-12 | FR-ADM-04 | N | Hubungkan pasangan yang sama dua kali | `parent1` - `student1` (sudah terhubung) | Pesan "Sudah terhubung"; tidak ada tautan ganda |
+| UJ-13 | FR-ADM-04 | P | Putus hubungan orang tua-siswa | Hapus tautan `parent1` - `student1` | Orang tua tidak lagi melihat data `student1` |
+| UJ-14 | FR-ADM-05 | P | Tambah mata pelajaran | Nama "IPA", kelas VII-A, guru `teacher1` | Mapel tersimpan; muncul di pilihan mapel `teacher1` |
+| UJ-15 | FR-ADM-05 | N | Tambah mapel tanpa nama | Nama kosong | Pesan field wajib; tidak tersimpan |
+| UJ-16 | FR-ADM-06 | P | Tambah kelas tingkat VIII | Nama "VIII-A", tingkat VIII, tahun 2026/2027 | Kelas tersimpan dengan `gradeLevel = 8` |
+| UJ-17 | FR-ADM-06 | N | Tambah kelas dengan tingkat di luar VII-IX | Kirim `gradeLevel = 6` ke API | Ditolak 400; kelas tidak tersimpan |
+| UJ-18 | FR-GRU-01 | P | Login guru dengan data benar | Role Guru, `teacher1@school.com`, `demo123` | Masuk ke `/dashboard/teacher` |
+| UJ-19 | FR-GRU-01 | N | Login dengan email tidak terdaftar | `tidakada@school.com`, `demo123` | Pesan galat login |
+| UJ-20 | FR-GRU-02 | P | Unggah materi PDF berstatus Terbit | Judul, mapel IPA VII-A, berkas PDF, status Terbit | Materi tersimpan; tampil di halaman materi siswa VII-A |
+| UJ-21 | FR-GRU-02 | P | Tambah materi video | Judul, jenis Video, URL video | Siswa dapat memutar/membuka video |
+| UJ-22 | FR-GRU-02 | N | Tambah materi tanpa judul | Judul kosong | Pesan field wajib; tidak tersimpan |
+| UJ-23 | FR-GRU-02 | N | Materi untuk mapel yang tidak diampu | `subjectId` milik guru lain | Ditolak 403 |
+| UJ-24 | FR-GRU-02 | P | Ubah dan hapus materi | Ubah judul; lalu hapus | Judul berubah; setelah dihapus tidak tampil di guru maupun siswa |
+| UJ-25 | FR-GRU-02 | P | Materi Draf tidak tampil ke siswa | Materi status Draf | Tidak tampil di halaman materi siswa |
+| UJ-26 | FR-GRU-03 | P | Buat tugas | Judul, deskripsi, mapel, kelas VII-A, deadline besok, jenis Teks | Tugas tampil di daftar guru dan siswa VII-A |
+| UJ-27 | FR-GRU-03 | N | Buat tugas untuk kelas yang tidak diampu | `classId` kelas lain | Ditolak 403 |
+| UJ-28 | FR-GRU-03 | N | Buat tugas tanpa judul | Judul kosong | Ditolak 400 dengan pesan |
+| UJ-29 | FR-GRU-04 | N | Deadline di masa lalu | Deadline kemarin | Pesan "Deadline harus setelah waktu sekarang" |
+| UJ-30 | FR-GRU-04 | P | Ubah deadline | Deadline dimundurkan 2 hari | Siswa melihat deadline baru dan sisa waktu baru |
+| UJ-31 | FR-GRU-05 | P | Buat kuis pilihan ganda | 10 soal, masing-masing 4 opsi dan 1 kunci, kelas VII-A | Kuis tersimpan dengan 10 soal; tampil di siswa VII-A |
+| UJ-32 | FR-GRU-05 | N | Simpan kuis tanpa soal | Kirim langsung ke POST `/api/quizzes` dengan `questions: []` (tombol di UI nonaktif bila belum ada soal) | Ditolak 400 dengan pesan "Minimal satu soal"; kuis tidak tersimpan |
+| UJ-33 | FR-GRU-05 | N | Soal dengan kurang dari 2 opsi | 1 opsi saja | Ditolak dengan pesan |
+| UJ-34 | FR-GRU-05 | P | Ubah dan hapus kuis yang belum dikerjakan | Ubah judul; hapus | Perubahan tersimpan; kuis terhapus dari daftar siswa |
+| UJ-35 | FR-GRU-06 | N | Soal tanpa kunci jawaban | Kirim soal dengan semua `isCorrect = false` ke API | Ditolak 400 |
+| UJ-36 | FR-GRU-06 | N | Soal dengan dua kunci | Kirim dua `isCorrect = true` ke API | Ditolak 400 |
+| UJ-37 | FR-GRU-06 | P | Kunci tidak bocor ke siswa | Siswa memanggil GET `/api/quizzes` | Respons tidak mengandung `isCorrect` |
+| UJ-38 | FR-GRU-07 | P | Lihat hasil kuis | Kuis dikerjakan 3 siswa | Tabel 3 siswa dengan jumlah benar, total soal, nilai, waktu; siswa lain berstatus "Belum mengerjakan" |
+| UJ-39 | FR-GRU-07 | N | Lihat hasil kuis milik guru lain | `teacher2` membuka hasil kuis `teacher1` | Ditolak 403 |
+| UJ-40 | FR-GRU-08 | P | Nilai tugas dan beri umpan balik | Nilai 85, umpan balik "Bagus, lengkapi kesimpulan" | Tersimpan; siswa dan orang tua melihat nilai 85 dan umpan balik |
+| UJ-41 | FR-GRU-08 | N | Nilai melebihi nilai maksimum | Nilai 150 (maxScore 100) | Ditolak dengan pesan rentang nilai |
+| UJ-42 | FR-GRU-08 | N | Nilai negatif | Nilai -5 | Ditolak dengan pesan rentang nilai |
+| UJ-43 | FR-SIS-01 | P | Login siswa dengan data benar | Role Siswa, `student1@school.com`, `demo123` | Masuk ke `/dashboard/student` |
+| UJ-44 | FR-SIS-01 | N | Login akun siswa nonaktif | Akun yang dinonaktifkan admin | Pesan galat login |
+| UJ-45 | FR-SIS-02 | P | Lihat dan buka materi | Siswa VII-A membuka halaman materi | Hanya materi Terbit VII-A tampil; teks terbaca; PDF terbuka; video terputar |
+| UJ-46 | FR-SIS-02 | N | Akses materi kelas lain | Siswa VII-A meminta materi VII-B lewat API | Materi VII-B tidak dikembalikan |
+| UJ-47 | FR-SIS-03 | P | Lihat daftar tugas | Siswa VII-A membuka halaman tugas | Tugas VII-A tampil dengan deadline, sisa waktu, status |
+| UJ-48 | FR-SIS-04 | P | Kumpulkan tugas sebelum deadline | Jawaban teks pada tugas jenis Teks | Tersimpan; status "Sudah dikumpulkan"; `isLate = false` |
+| UJ-49 | FR-SIS-04 | N | Kumpulkan tugas kosong | Teks kosong dan tanpa berkas | Pesan "Jawaban wajib diisi"; tidak tersimpan |
+| UJ-50 | FR-SIS-04 | N | Unggah berkas tidak diizinkan | Berkas `.exe` atau melebihi batas ukuran | Ditolak dengan pesan tipe/ukuran |
+| UJ-51 | FR-SIS-04 | N | Kumpulkan setelah deadline | Jawaban pada tugas yang deadline-nya lewat | Sesuai KT-05. Default [Asumsi]: diterima, `isLate = true`, ditandai "Terlambat" di siswa, guru, orang tua |
+| UJ-52 | FR-SIS-05 | P | Kerjakan kuis | Mulai kuis, pilih jawaban, navigasi soal | Soal tampil berurutan; pilihan tersimpan saat berpindah soal; satu pilihan per soal |
+| UJ-53 | FR-SIS-05 | N | Mengerjakan ulang kuis yang sudah dikirim | Klik mulai pada kuis yang sudah dikerjakan | Sesuai KT-04. Default [Asumsi]: tombol mulai tidak tersedia; API mengembalikan 409 |
+| UJ-54 | FR-SIS-06 | P | Kirim jawaban lengkap | Semua 10 soal dijawab | Jawaban per soal, `Submission`, `Grade` tersimpan |
+| UJ-55 | FR-SIS-06 | N | Kirim kuis tanpa menjawab satu soal pun | Klik kirim tanpa pilihan, konfirmasi "Ya" | Muncul konfirmasi soal kosong; setelah dikonfirmasi nilai 0 tersimpan |
+| UJ-56 | FR-SIS-06 | N | Klik kirim dua kali cepat | Dua permintaan submit bersamaan | Hanya satu `Submission` tersimpan |
+| UJ-57 | FR-SIS-07 | P | Nilai tampil langsung | 8 jawaban benar dari 10 soal | Tampil "8 dari 10 benar, nilai 80" tepat setelah kirim |
+| UJ-58 | FR-SIS-08 | P | Lihat rekap nilai | Siswa dengan nilai tugas dan kuis | Tampil semua nilai per mapel dan rata-rata yang benar |
+| UJ-59 | FR-SIS-08 | N | Lihat nilai siswa lain | Siswa memanggil API nilai dengan id siswa lain | Hanya nilai milik sendiri yang dikembalikan / 403 |
+| UJ-60 | FR-ORT-01 | P | Login orang tua | Role Orang Tua, `parent1@school.com`, `demo123` | Masuk ke `/dashboard/parent` (bukan 404) |
+| UJ-61 | FR-ORT-01 | N | Login orang tua dengan password salah | `parent1@school.com`, `salah` | Pesan galat login |
+| UJ-62 | FR-ORT-02 | P | Lihat perkembangan anak | `parent1` memilih `student1` | Tampil kelas, ringkasan kuis, rata-rata nilai `student1` |
+| UJ-63 | FR-ORT-02 | N | Akses data siswa yang bukan anaknya | `parent1` membuka URL/API dengan id `student2` | Ditolak 403 |
+| UJ-64 | FR-ORT-02 | P | Orang tua tanpa anak terhubung | Akun orang tua tanpa tautan | Pesan "Belum ada anak terhubung, hubungi admin" |
+| UJ-65 | FR-ORT-03 | P | Pantau ketuntasan tugas | `student1` mengumpulkan 3 dari 4 tugas | Tampil ketuntasan 75%; 1 tugas berstatus belum dikumpulkan |
+| UJ-66 | FR-ORT-04 | P | Lihat nilai anak | `student1` memiliki nilai tugas dan kuis | Nilai dan umpan balik sama dengan yang dilihat `student1` |
+| UJ-67 | FR-UMM-01 | P | Ganti bahasa | Klik switcher ID ke EN di setiap halaman | Seluruh label berganti bahasa |
+| UJ-68 | FR-UMM-01 | P | Bahasa tersimpan | Pilih EN, reload halaman | Bahasa tetap EN |
+| UJ-69 | FR-UMM-02 | P | Nilai sempurna | 10 benar dari 10 | Nilai 100 |
+| UJ-70 | FR-UMM-02 | P | Nilai pecahan | 7 benar dari 9 | `Submission.score` dan `Grade.score` tersimpan 78 (pembulatan, KT-03); `Grade.percentage` 77.78; nilai yang tampil di siswa, guru, dan orang tua 77,78 |
+| UJ-71 | FR-UMM-02 | N | Manipulasi nilai dari klien | Payload submit ditambah `score: 100` | Nilai dihitung server; field `score` diabaikan |
+| UJ-72 | FR-UMM-02 | N | Opsi jawaban dari soal lain | `answerId` milik soal berbeda | Dianggap tidak dijawab (salah) |
+| UJ-73 | FR-UMM-03 | N | Siswa membuka halaman admin | Login siswa, buka `/dashboard/admin` | Dialihkan ke `/dashboard/student` |
+| UJ-74 | FR-UMM-03 | N | Akses halaman tanpa login | Buka `/teacher/materials` tanpa sesi | Dialihkan ke `/auth/login` |
+| UJ-75 | FR-UMM-03 | N | Siswa memanggil API guru | Siswa POST `/api/quizzes` | 403 (atau 401); kuis tidak tersimpan |
+| UJ-76 | FR-UMM-03 | N | Panggil API tanpa login | GET `/api/materials` tanpa sesi | 401, bukan 500 |
+| UJ-77 | FR-UMM-03 | N | Orang tua memanggil API siswa | Orang tua GET `/api/assignments` | 403 |
+| UJ-78 | FR-UMM-04 | P | Logout | Klik Logout dari dashboard mana pun | Kembali ke `/auth/login`; membuka halaman terproteksi mengarah ke login |
+| UJ-79 | FR-UMM-04 | N | Tombol Back setelah logout | Logout lalu tekan Back | Data terproteksi tidak dapat dimuat ulang; dialihkan ke login |
+
+Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk Bab IV):
+
+- **Diperkirakan lulus**: UJ-01 s.d. UJ-04, UJ-18, UJ-19, UJ-25 (filter `status: 'PUBLISHED'` di `src/app/api/student/materials/route.ts`; seed memuat materi Draf), UJ-26, UJ-37, UJ-43, UJ-46 (filter kelas siswa, `src/app/api/student/materials/route.ts:23-30`), UJ-47, UJ-59 (`/api/grades` hanya memakai profil siswa dari sesi), UJ-61, UJ-68 (bahasa disimpan di `localStorage`, `src/contexts/LanguageContext.tsx:29-38`), UJ-75 (POST `/api/quizzes` oleh siswa dibalas 401, `src/app/api/quizzes/route.ts:128-130`), UJ-77 (GET `/api/assignments` oleh PARENT dibalas 403, `src/app/api/assignments/route.ts:105`).
+- **UJ-78 lulus sebagian**: `signOut()` memuat ulang URL saat itu, lalu halaman yang dijaga `requireX()` mengalihkan ke `/auth/login`. Gagal bila logout dilakukan dari `/dashboard/admin` (B5) atau halaman materi (B6), karena halaman itu tetap tampil. UJ-79 bergantung pada cache browser dan perlu diuji langsung.
+- **Gagal karena cacat kode**: UJ-73 untuk `/dashboard/admin` (B5). UJ-74 (B6: `/teacher/materials` adalah client component; `requireTeacher` hanya di-import dan tidak dipanggil, dan tidak ada `middleware.ts`, sehingga halaman tetap tampil dan fetch `/api/materials` berakhir 500). UJ-76 (500, B4). UJ-20, UJ-23 (B1, B2). UJ-27 dan UJ-28 (B7; tugas tanpa judul berakhir 500, bukan 400). UJ-32 (B7; kuis dengan `questions: []` tersimpan tanpa soal dengan status 200). UJ-35, UJ-36 (B10). UJ-60 (404).
+- **Sisanya** gagal karena fitur belum ada.
+
+---
+
+## 9. Matriks Keterlacakan
+
+| ID Kebutuhan | Bagian Skripsi | File / Route Kode | ID Uji |
+|---|---|---|---|
+| FR-ADM-01 | 3.2.2 (1.a.1), 3.2.2 (3), 1.6 | `src/lib/auth.ts`, `src/app/auth/login/page.tsx`, `/dashboard/admin` | UJ-01, 02, 03, 04 |
+| FR-ADM-02 | 3.2.2 (1.a.2), 1.6 | [Usulan] `/admin/users`, `/api/admin/users` | UJ-05, 06, 07 |
+| FR-ADM-03 | 3.2.2 (1.a.3), 1.6 (Turunan untuk penempatan kelas) | [Usulan] `/admin/users`, `/api/admin/users`, `/api/admin/students/[id]/class` | UJ-08, 09, 10 |
+| FR-ADM-04 | 3.2.2 (1.a.4, 1.d.4), 1.4 (c), 1.6 (Turunan untuk penghubungan) | [Usulan] `/admin/users`, `/api/admin/parent-links`; tabel `ParentStudent` | UJ-11, 12, 13 |
+| FR-ADM-05 | 3.2.2 (1.a.5), 1.6 (Turunan untuk guru pengampu) | [Usulan] `/admin/subjects`, `/api/admin/subjects`; tabel `Subject` | UJ-14, 15 |
+| FR-ADM-06 | 3.2.2 (1.a.6), 1.6 | [Usulan] `/admin/classes`, `/api/admin/classes`; tabel `Class` | UJ-16, 17 |
+| FR-GRU-01 | 3.2.2 (1.b.1), 1.6 | `src/lib/auth.ts`, `/dashboard/teacher` | UJ-18, 19 |
+| FR-GRU-02 | 3.2.2 (1.b.2), 1.1, 1.6 | `/teacher/materials`, `/api/materials`, [Usulan] `/api/materials/[id]`, `/api/upload` | UJ-20, 21, 22, 23, 24, 25 |
+| FR-GRU-03 | 3.2.2 (1.b.3), 1.2, 1.6 | `/teacher/assignments`, `/api/assignments`, [Usulan] `/api/assignments/[id]` | UJ-26, 27, 28 |
+| FR-GRU-04 | 3.2.2 (1.b.4), 1.6 | `/teacher/assignments`, `/api/assignments`; `Assignment.deadline` | UJ-29, 30 |
+| FR-GRU-05 | 3.2.2 (1.b.5), 1.6, 2.1.4 | `/teacher/quizzes`, `/api/quizzes`, [Usulan] `/api/quizzes/[id]` | UJ-31, 32, 33, 34 |
+| FR-GRU-06 | 3.2.2 (1.b.6), 2.1.4, 3.3 | `/teacher/quizzes`, `/api/quizzes`; `Answer.isCorrect` | UJ-35, 36, 37 |
+| FR-GRU-07 | 3.2.2 (1.b.7), 1.2, 1.6 | [Usulan] `/teacher/quizzes/[id]`, `/api/quizzes/[id]/results`; `/teacher/grades` | UJ-38, 39 |
+| FR-GRU-08 | 3.2.2 (1.b.8), 1.2, 1.6, 2.1.4, 3.3 | [Usulan] `/teacher/assignments/[id]`, `/api/assignments/[id]/submissions`, `/api/submissions/[id]/grade` | UJ-40, 41, 42 |
+| FR-SIS-01 | 3.2.2 (1.c.1), 1.6 | `src/lib/auth.ts`, `/dashboard/student` | UJ-43, 44 |
+| FR-SIS-02 | 3.2.2 (1.c.2), 1.1, 1.6 | `/student/materials`, `/api/student/materials` | UJ-45, 46 |
+| FR-SIS-03 | 3.2.2 (1.c.3), 1.6 | `/student/assignments`, `/api/assignments` | UJ-47 |
+| FR-SIS-04 | 3.2.2 (1.c.4), 1.4 (a), 1.6 | `/student/assignments`, [Usulan] `/api/assignments/[id]/submit`, `/api/upload` | UJ-48, 49, 50, 51 |
+| FR-SIS-05 | 3.2.2 (1.c.5), 1.1, 1.6 | `/student/quizzes`, `/api/quizzes` | UJ-52, 53 |
+| FR-SIS-06 | 3.2.2 (1.c.6), 2.1.4, 3.3 | `/student/quizzes`, [Usulan] `/api/quizzes/[id]/submit`, tabel `QuizAnswer` | UJ-54, 55, 56 |
+| FR-SIS-07 | 3.2.2 (1.c.7), 2.1.4, 3.3 | `/student/quizzes`, [Usulan] `/api/quizzes/[id]/submit` | UJ-57 |
+| FR-SIS-08 | 3.2.2 (1.c.8), 1.2, 1.6 | `/student/grades`, `/api/grades` | UJ-58, 59 |
+| FR-ORT-01 | 3.2.2 (1.d.1), 1.6 | `src/lib/auth.ts`, `src/app/page.tsx`, [Usulan] `/dashboard/parent` | UJ-60, 61 |
+| FR-ORT-02 | 3.2.2 (1.d.2), 1.2, 1.4 (c), 1.6 | [Usulan] `/dashboard/parent`, `/parent/children`, `/api/parent/children`, `/api/parent/children/[studentId]/progress` | UJ-62, 63, 64 |
+| FR-ORT-03 | 3.2.2 (1.d.3), 1.2, 1.6 | [Usulan] `/parent/progress`, `/api/parent/children/[studentId]/assignments` | UJ-65 |
+| FR-ORT-04 | 3.2.2 (1.d.4), 1.4 (c), 1.6 | [Usulan] `/parent/progress`, `/api/parent/children/[studentId]/grades` | UJ-66 |
+| FR-UMM-01 | 1.6 | `src/contexts/LanguageContext.tsx`, `src/components/ui/language-switcher/`, `src/lib/dictionaries/` | UJ-67, 68 |
+| FR-UMM-02 | 1.4 (b), 1.6, 2.1.4, 3.3 | [Usulan] `/api/quizzes/[id]/submit`; tabel `Submission`, `Grade`, `QuizAnswer` | UJ-57, 69, 70, 71, 72 |
+| FR-UMM-03 | Turunan (1.6, 3.2.2 butir 1 dan 3) | `src/lib/auth-utils.ts`, semua `page.tsx` dan `route.ts`, [Usulan] `middleware.ts` | UJ-37, 39, 46, 59, 63, 73, 74, 75, 76, 77 |
+| FR-UMM-04 | Turunan | `src/components/navigation.tsx:89` | UJ-78, 79 |
+
+Keterlacakan NFR ke uji: NFR-01 (diperiksa langsung di tabel `User`), NFR-02 (UJ-37, UJ-39, UJ-46, UJ-59, UJ-63, UJ-73 s.d. UJ-77), NFR-05 (UJ-37, UJ-71), NFR-06 (UJ-28, UJ-32, UJ-35), NFR-10 (UJ-67, UJ-68), NFR-12 (UJ-56), NFR-16 (UJ-50).
+
+---
+
+## Lampiran A. Daftar Keputusan Terbuka
+
+| ID | Topik | Kondisi | Opsi | Rekomendasi sementara |
+|---|---|---|---|---|
+| KT-01 | Tipe soal TRUE_FALSE dan SHORT_ANSWER | Skripsi hanya membahas pilihan ganda satu kunci. Enum `QuestionType` memuat tiga tipe | a) Hapus TRUE_FALSE dan SHORT_ANSWER. b) Pertahankan TRUE_FALSE sebagai pilihan ganda 2 opsi (dinilai algoritma yang sama) dan tambahkan penjelasan ke skripsi. c) Pertahankan SHORT_ANSWER dengan penilaian manual dan tambahkan penjelasan ke skripsi | a) Paling aman terhadap skripsi |
+| KT-02 | Skala `maxScore` kuis dan bobot soal | Rumus menghasilkan 0-100 tanpa bobot. Seed `maxScore = 50`; `Question.score = 10` | a) `maxScore` tetap 100, `Question.score` diabaikan/dihapus. b) Pakai bobot dan ubah rumus di skripsi | a) |
+| KT-03 | Pembulatan nilai dan nilai yang ditampilkan | `Submission.score` bertipe Int; rumus dapat menghasilkan pecahan | a) Bulatkan ke bilangan bulat terdekat. b) Ubah ke Float/Decimal 2 desimal | a) untuk `Submission.score` dan `Grade.score`; `Grade.percentage` menyimpan `nilai_akhir` 2 desimal (dihitung sebelum pembulatan) dan menjadi nilai yang ditampilkan ke siswa, guru, dan orang tua serta dasar rata-rata (Bagian 4.5) |
+| KT-04 | Pengerjaan ulang kuis | Skripsi tidak mengatur | a) Satu kali. b) Boleh ulang, nilai tertinggi. c) Boleh ulang, nilai terakhir. d) Diatur guru per kuis | a) |
+| KT-05 | Pengumpulan tugas setelah deadline | Skripsi tidak mengatur. Skema memiliki `Submission.isLate` | a) Diterima dan ditandai terlambat. b) Ditolak. c) Diatur guru per tugas. d) Diterima dengan pengurangan nilai | a) |
+| KT-06 | Pengumpulan ulang tugas | Skripsi tidak mengatur | a) Boleh menimpa sebelum dinilai. b) Hanya satu kali | a) |
+| KT-07 | Tingkat kelas dan relasi siswa-kelas | Skripsi: VII/VIII/IX. Kode: 1-6, relasi M:N | a) Validasi `gradeLevel` ∈ {7, 8, 9}. b) Enum `GradeLevel`. Untuk relasi: pertahankan M:N atau ubah ke N:1 | a) dan pertahankan M:N dengan aturan satu kelas aktif per siswa |
+| KT-08 | Model mata pelajaran | `Subject` terikat ke satu kelas, sehingga IPA di tiga tingkat menjadi tiga record | a) Pertahankan (mapel = mapel per kelas). b) Pisah master `Subject` dan tabel pengampu `ClassSubject` | a) untuk menghemat perubahan; jelaskan di kamus data |
+| KT-09 | Penyimpanan berkas dan batas unggah | Tidak ada mekanisme unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video |
+| KT-10 | Tipe materi IMAGE dan "refleksi materi" | Tidak disebut skripsi | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi; IMAGE boleh dipertahankan sebagai dokumen |
+| KT-11 | Bahasa default | Kode default `en`; sekolah berbahasa Indonesia | a) Default `id`. b) Default `en` | a) |
+| KT-12 | Atribut profil (NIP, NIS/NISN, telepon) | Profil hanya `userId` | a) Tambah atribut. b) Biarkan | Tergantung isi ERD di skripsi |
+| KT-13 | KKM (`passingScore`) dan nilai huruf (`gradeLetter`) | Tidak dibahas skripsi; ambang di seed tidak bersumber | a) Hapus dari tampilan. b) Pakai ketentuan resmi sekolah (perlu data dari sekolah) | a), kecuali sekolah memberikan ketentuan |
+| KT-14 | Sumber kebenaran nilai | Nilai tersimpan di `Submission.score` dan `Grade` | a) `Grade` untuk rekap, `Submission` untuk detail. b) Hapus `Grade`, rekap dari `Submission` | a) |
+| KT-15 | Halaman `/admin/analytics` | Ada tautan, tidak ada di skripsi | a) Hapus tautan. b) Ganti dengan angka ringkas di dashboard admin | b) |
+| KT-16 | Masa berlaku sesi (NFR-03) | Skripsi tidak mengatur. Kode: JWT 30 hari tanpa cek ulang status akun | a) Maksimal 8 jam dan cek `isActive` setiap permintaan. b) Pertahankan 30 hari, cek `isActive` saja | a) |
+| KT-17 | Target kinerja dan kompatibilitas (NFR-07, NFR-08, NFR-13, NFR-14) | Skripsi hanya menyebut "browser modern" dan "sistem operasi yang mendukung proses pengembangan aplikasi" tanpa angka | a) Pakai target di Bagian 7 (halaman < 3 detik, API < 1 detik, penilaian < 2 detik; empat browser; Linux/Windows/macOS). b) Sesuaikan dengan perangkat yang tersedia di sekolah | a), lalu disesuaikan setelah uji di lingkungan sekolah |
+| KT-18 | Penempatan kelas saat membuat akun siswa (FR-ADM-03 c, UJ-09) | Skripsi tidak mengatur | a) Kelas wajib dipilih saat membuat siswa. b) Siswa boleh dibuat tanpa kelas lalu ditempatkan kemudian | a) |
+| KT-19 | Isian tugas jenis BOTH (FR-SIS-04 b) | Skripsi tidak mengatur | a) Minimal salah satu (teks atau berkas). b) Keduanya wajib | a) |
+| KT-20 | Batas waktu pengerjaan kuis (FR-SIS-05 c, Bagian 4.6) | Skripsi tidak mengatur. Skema memiliki `Quiz.timeLimit` | a) Hitung mundur, kirim otomatis saat habis, server menerima toleransi 60 detik. b) Tanpa batas waktu; hapus `timeLimit` dari form | a) |
+| KT-21 | Kuis tidak valid dan perubahan kuis (FR-GRU-05 e, Bagian 4.6) | Skripsi tidak mengatur | a) Kuis yang sudah dikerjakan tidak dapat diubah soal/kuncinya, hanya dinonaktifkan; kuis tanpa soal atau dengan soal tanpa tepat satu kunci tidak dapat dikerjakan dan pengirimannya ditolak 422. b) Kuis boleh diubah dan nilai lama dihitung ulang | a) |
+| KT-22 | Pendaftaran akun (Bagian 2.6 butir 2) | Skripsi tidak menyebut pendaftaran mandiri | a) Semua akun dibuat Admin. b) Pendaftaran mandiri dengan persetujuan Admin | a) |
+| KT-23 | Relasi orang tua-siswa (Bagian 2.6 butir 4) | Skripsi menyebut akun orang tua "terhubung dengan akun siswa" tanpa kardinalitas | a) Banyak ke banyak (skema `ParentStudent` saat ini). b) Satu orang tua satu anak | a) |
+
+Catatan untuk PRD: tabel pertanyaan terbuka di PRD Bagian 11.3 (Q1 s.d. Q5) adalah ringkasan dari daftar ini dengan padanan Q1 = KT-01, Q2 = KT-02, Q3 = KT-07, Q4 = KT-04, Q5 = KT-05. Daftar di lampiran ini yang menjadi acuan.
+
+## Lampiran B. Daftar Cacat Kode yang Dirujuk
+
+| Kode | Uraian | Lokasi |
+|---|---|---|
+| B1 | POST `/api/materials` membandingkan `Subject.teacherId` (TeacherProfile.id) dengan `user.id` (User.id), sehingga guru selalu mendapat 403 | `src/app/api/materials/route.ts:65-70` |
+| B2 | Form materi tidak memiliki pilihan mapel/kelas dan input berkas/URL, sehingga POST selalu 400 | `src/app/teacher/materials/page.tsx` (formData baris 38-39); `route.ts:56-61` |
+| B3 | Rujukan guru tidak konsisten: `Subject.teacherId` ke TeacherProfile, tabel lain ke User | `prisma/schema.prisma` |
+| B4 | `redirect()` di dalam `try/catch` pada API membuat akses tanpa sesi berstatus 500, bukan 401/403 | `src/app/api/materials/route.ts`, `src/app/api/student/materials/route.ts` |
+| B5 | `requireAdmin()` dikomentari, `/dashboard/admin` dapat dibuka siapa pun | `src/app/dashboard/admin/page.tsx:5` |
+| B6 | Halaman materi guru dan siswa adalah client component tanpa pemeriksaan role di server | `src/app/teacher/materials/page.tsx:5`, `src/app/student/materials/page.tsx:5` |
+| B7 | POST tugas dan kuis tanpa validasi input dan tanpa cek kepemilikan mapel/kelas. Pada kuis, `questions: []` diterima sehingga kuis tanpa soal tersimpan dengan status 200 (melanggar FR-GRU-05 kriteria a dan Bagian 4.6), sedangkan `questions` undefined menyebabkan 500. Pada tugas, field wajib yang kosong (mis. `title`) menyebabkan 500, bukan 400 | `src/app/api/assignments/route.ts`, `src/app/api/quizzes/route.ts` |
+| B8 | Role dan status akun disimpan di JWT 30 hari tanpa pengecekan ulang ke basis data | `src/lib/auth.ts:66-67` |
+| B9 | Role PARENT ditolak di semua endpoint data; `requireParent` tidak dipakai; ADMIN hanya punya akses materi | `src/lib/auth-utils.ts`, `src/app/api/*` |
+| B10 | Server tidak membatasi `questionType` dan tidak memastikan tepat satu kunci per soal | `src/app/api/quizzes/route.ts:148-159` |

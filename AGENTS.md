@@ -1,0 +1,103 @@
+# AGENTS.md
+
+Aturan kerja untuk agent AI (Claude Code, Codex, Kilo, dll.) di repo ini. Baca sampai habis sebelum mengubah kode.
+
+## Proyek
+
+Science EduFun Portal: e-learning berbasis web untuk MTs Persis 1 Bogor (siswa kelas VII, VIII, IX). Proyek ini adalah implementasi skripsi, jadi **skripsi adalah sumber kebenaran fitur**.
+
+- Kebutuhan dan status fitur: [docs/SRS.md](docs/SRS.md) (ID `FR-ADM-xx`, `FR-GRU-xx`, `FR-SIS-xx`, `FR-ORT-xx`, `FR-UMM-xx`)
+- Prioritas dan urutan pengerjaan: [docs/PRD.md](docs/PRD.md) bagian 9 (milestone M1 sampai M5)
+- Keputusan yang belum diambil: SRS Lampiran A (`KT-xx`)
+
+Stack: Next.js 16 (App Router), TypeScript, Tailwind CSS v4, PostgreSQL 16, Prisma 7, NextAuth (credentials, JWT).
+
+## Menyiapkan lingkungan
+
+```bash
+docker compose up -d        # PostgreSQL di localhost:5433 (bukan 5432)
+npm install                 # otomatis menjalankan prisma generate
+npx prisma db push          # samakan schema ke database
+npm run db:seed             # PERINGATAN: menghapus semua data lalu mengisi data demo
+npm run dev                 # http://localhost:3000
+```
+
+Akun demo (password semua `demo123`): `admin@school.com`, `teacher1@school.com`, `student1@school.com`, `parent1@school.com` (nomor 1 sampai 10 untuk guru, siswa, orang tua).
+
+Jika port 3000 sudah dipakai, kemungkinan besar itu dev server milik user. Pakai server itu, jangan dimatikan.
+
+## Aturan 1: Satu fitur, satu branch
+
+Jangan pernah bekerja langsung di `master`.
+
+1. Mulai dari `master` yang bersih dan terbaru:
+   ```bash
+   git status                     # harus bersih; kalau tidak, tanya user
+   git checkout master && git pull
+   git checkout -b feat/<nama-fitur>
+   ```
+2. Nama branch:
+   - `feat/<nama-fitur>` untuk fitur baru, mis. `feat/penilaian-otomatis-kuis`, `feat/dashboard-orang-tua`
+   - `fix/<masalah>` untuk perbaikan bug, mis. `fix/logout-redirect`
+   - `docs/<topik>` untuk dokumen saja
+   - `chore/<topik>` untuk konfigurasi, dependensi, tooling
+3. Satu branch berisi satu fitur atau satu item milestone. Kalau di tengah jalan menemukan bug lain yang tidak terkait, catat dan laporkan ke user, jangan dicampur ke branch yang sama.
+4. Pesan commit memakai format Conventional Commits dan menyebut ID kebutuhan di badan commit:
+   ```
+   feat(kuis): hitung nilai otomatis saat siswa mengirim kuis
+
+   Kebutuhan: FR-SIS-06, FR-SIS-07, FR-UMM-02
+   ```
+5. Push branch, membuka PR, dan merge ke `master` hanya dilakukan setelah user setuju. Jangan pernah force-push ke `master`.
+
+## Aturan 2: Uji sendiri sebelum bilang selesai
+
+Fitur belum selesai sebelum agent **menjalankannya sendiri** dan melihat hasilnya. Kode yang hanya "seharusnya jalan" dianggap belum selesai.
+
+Jalankan semua langkah ini, berurutan:
+
+1. **Typecheck**: `npx tsc --noEmit` harus 0 error.
+2. **Lint file yang diubah**: `npx eslint <file-file yang diubah>` tidak boleh menambah error baru. Repo ini masih punya sekitar 44 error lint lama (`npm run lint` gagal di `master`); jangan menambah, dan kalau menyentuh file yang punya error lama, perbaiki sekalian bila aman.
+3. **Build**: `npm run build` harus sukses.
+4. **Uji jalan (wajib)**: jalankan aplikasi lalu coba fiturnya seperti pengguna sungguhan.
+   - **API**: login dengan curl lalu panggil endpoint-nya. Resep login (sudah diuji jalan):
+     ```bash
+     J=/tmp/cookies.txt; B=http://localhost:3000; rm -f $J
+     CSRF=$(curl -s -c $J $B/api/auth/csrf | python3 -c 'import sys,json;print(json.load(sys.stdin)["csrfToken"])')
+     curl -s -b $J -c $J -X POST $B/api/auth/callback/credentials \
+       --data-urlencode "csrfToken=$CSRF" --data-urlencode "email=student1@school.com" \
+       --data-urlencode "password=demo123" --data-urlencode "role=STUDENT" --data-urlencode "json=true"
+     curl -s -b $J $B/api/auth/session      # pastikan user dan role benar
+     curl -s -b $J $B/api/<endpoint>         # uji endpoint fitur
+     ```
+     Field `role` wajib diisi (`ADMIN`, `TEACHER`, `STUDENT`, `PARENT`) dan harus cocok dengan akun.
+   - **Kasus negatif**: tanpa login harus 401; role yang tidak berhak harus 403; input tidak valid harus 400/422 dengan pesan jelas, bukan 500.
+   - **Database**: cek data yang benar-benar tersimpan:
+     ```bash
+     docker exec elearning-postgres psql -U postgres -d elearning_portal -c 'SELECT ... ;'
+     ```
+   - **Halaman**: buka halaman terkait di browser (atau `curl` HTML-nya), jalankan alur dari awal sampai akhir, dan cek terminal dev server tidak menampilkan error.
+   - **Logika murni** (mis. algoritma penilaian `Skor = benar / total x 100`): uji dengan contoh skripsi (8 dari 10 benar = 80) plus kasus tepi (0 benar, semua benar, soal tidak dijawab). Repo belum punya test runner; kalau butuh unit test, usulkan menambah Vitest di branch `chore/` terpisah dan tanya user dulu.
+5. **Laporkan bukti** ke user: perintah yang dijalankan dan hasil ringkasnya, mis. `POST /api/quizzes/<id>/submit sebagai student1 -> 200, score 80, baris Submission tersimpan`. Kalau ada langkah yang tidak bisa dijalankan, katakan terus terang dan jelaskan alasannya. Jangan mengklaim lolos tanpa menjalankan.
+
+## Aturan 3: Selaras dengan skripsi
+
+- Setiap fitur merujuk ID kebutuhan di `docs/SRS.md`. Sebutkan ID itu di commit dan laporan.
+- Setelah fitur selesai dan lolos uji, perbarui status kebutuhan tersebut (Selesai/Sebagian/Belum) di `docs/SRS.md` bagian 3 dan `docs/PRD.md` bagian 7 dalam branch yang sama.
+- Jangan menambah fitur yang tidak ada di skripsi tanpa persetujuan user. Hal yang tidak diatur skripsi masuk daftar keputusan terbuka (`KT-xx`); jangan memutuskannya diam-diam, tanyakan ke user.
+- Skenario Black Box Testing di `docs/SRS.md` bagian 8 (`UJ-xx`) adalah acuan uji. Pakai skenario yang relevan saat menguji fitur.
+
+## Aturan 4: Database
+
+- Belum ada folder migrasi. Perubahan schema diterapkan dengan `npx prisma db push`, lalu `npx prisma generate` jika perlu.
+- Jika schema berubah, perbarui juga `src/lib/seed.ts` supaya seed tetap jalan, lalu uji `npm run db:seed`.
+- `npm run db:seed` menghapus semua data. Jangan jalankan jika user sedang memakai data yang tidak boleh hilang; tanya dulu.
+- Jangan commit `.env` atau rahasia apa pun.
+
+## Aturan 5: Tampilan (UI)
+
+- Arahan desain akan ditulis di `DESIGN.md`. Jika file itu sudah ada, semua pekerjaan UI wajib mengikutinya.
+- Hindari pola UI generik buatan AI: gradient tanpa alasan, emoji di teks UI, warna terlalu banyak, bayangan dan elemen bulat di semua tempat.
+- Setiap tombol dan link harus punya aksi nyata. Jangan menaruh link ke halaman yang belum ada.
+- Setiap tampilan data wajib punya keadaan kosong, memuat, dan error.
+- Semua teks UI masuk ke kamus `src/lib/dictionaries/id.ts` dan `en.ts`, jangan ditulis langsung di komponen.
