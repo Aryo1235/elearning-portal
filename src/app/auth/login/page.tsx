@@ -3,187 +3,225 @@
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { Eye, EyeOff, GraduationCap, LockKeyhole, Mail, Presentation, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { UserRole } from '@prisma/client'
-import { BookOpen, User, GraduationCap, UserCheck } from 'lucide-react'
+import { Field, FormMessage, controlClass } from '@/components/ui/field'
+import { LanguageToggle } from '@/components/language-toggle'
+import { Brand, type Role } from '@/components/app-shell'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { LanguageSwitcher } from '@/components/ui/language-switcher/language-switcher'
+import { cn } from '@/lib/utils'
+
+const ROLES: Role[] = ['STUDENT', 'TEACHER', 'PARENT', 'ADMIN']
+
+const DASHBOARD: Record<Role, string> = {
+  ADMIN: '/dashboard/admin',
+  TEACHER: '/dashboard/teacher',
+  STUDENT: '/dashboard/student',
+  PARENT: '/dashboard/parent',
+}
 
 export default function LoginPage() {
+  const { dict } = useLanguage()
+  const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [selectedRole, setSelectedRole] = useState<UserRole>('STUDENT')
-  const [isLoading, setIsLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [role, setRole] = useState<Role>('STUDENT')
+  const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
-  
-  const router = useRouter()
-  const { dict } = useLanguage()
 
-  const ROLES = [
-    { value: 'ADMIN', label: dict.roles.admin, icon: UserCheck, color: 'bg-purple-500' },
-    { value: 'TEACHER', label: dict.roles.teacher, icon: GraduationCap, color: 'bg-blue-500' },
-    { value: 'STUDENT', label: dict.roles.student, icon: BookOpen, color: 'bg-green-500' },
-    { value: 'PARENT', label: dict.roles.parent, icon: User, color: 'bg-orange-500' },
-  ]
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setSubmitting(true)
     setError('')
-
     try {
-      const result = await signIn('credentials', {
-        email,
-        password,
-        role: selectedRole,
-        redirect: false,
-      })
-
+      const result = await signIn('credentials', { email, password, role, redirect: false })
       if (result?.error) {
-        setError(dict.common.error)
-      } else {
-        // Redirect based on role
-        switch (selectedRole) {
-          case 'ADMIN':
-            router.push('/dashboard/admin')
-            break
-          case 'TEACHER':
-            router.push('/dashboard/teacher')
-            break
-          case 'STUDENT':
-            router.push('/dashboard/student')
-            break
-          case 'PARENT':
-            router.push('/dashboard/parent')
-            break
-        }
+        setError(dict.auth.invalid)
+        setSubmitting(false)
+        return
       }
-    } catch (error) {
-      setError(dict.common.error)
-    } finally {
-      setIsLoading(false)
+      router.push(DASHBOARD[role])
+    } catch {
+      setError(dict.auth.failed)
+      setSubmitting(false)
     }
   }
 
+  // Hanya role yang halamannya sudah ada. Admin dan orang tua belum punya fitur, jadi tidak dijanjikan di sini.
+  const roleFacts: { role: Role; text: string }[] = [
+    { role: 'STUDENT', text: dict.auth.roleStudent },
+    { role: 'TEACHER', text: dict.auth.roleTeacher },
+  ]
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-purple-50 to-pink-100 flex items-center justify-center p-4 relative">
-      <div className="absolute top-4 right-4">
-        <LanguageSwitcher />
-      </div>
-
-      <div className="w-full max-w-md">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full mb-4">
-            <BookOpen className="w-10 h-10 text-white" />
+    <main className="min-h-screen bg-paper lg:grid lg:grid-cols-12">
+      {/* Panel teal (DESIGN.md 6). Di bawah 1024px menjadi pita atas tanpa daftar role. */}
+      <section
+        aria-labelledby="login-heading"
+        className="on-inverse flex flex-col bg-inverse px-5 pt-3 pb-8 text-inverse-ink sm:px-8 sm:pb-10 lg:col-span-7 lg:min-h-screen lg:px-14 lg:pt-6 lg:pb-14"
+      >
+        <div className="flex min-h-11 items-center justify-between gap-4 lg:min-h-16">
+          <Brand inverse />
+          {/* Di bawah 640px label pendek (ID / EN), supaya "Bahasa Indonesia" tidak mematahkan nama di 320px. */}
+          <div className="shrink-0 sm:hidden">
+            <LanguageToggle compact inverse />
           </div>
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">EduFun Portal</h1>
-          <p className="text-gray-600 text-lg">{dict.auth.loginSubtitle} 🌟</p>
-        </div>
-
-        {/* Login Card */}
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Role Selection */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                {dict.auth.iAmA}
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                {ROLES.map((role) => {
-                  const Icon = role.icon
-                  return (
-                    <button
-                      key={role.value}
-                      type="button"
-                      onClick={() => setSelectedRole(role.value as UserRole)}
-                      className={`p-3 rounded-xl border-2 transition-all duration-200 flex flex-col items-center space-y-2 ${
-                        selectedRole === role.value
-                          ? `${role.color} text-white border-transparent`
-                          : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
-                      }`}
-                    >
-                      <Icon className="w-6 h-6" />
-                      <span className="text-sm font-medium">{role.label}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Email Input */}
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                {dict.auth.email} 📧
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200 text-lg"
-                placeholder={dict.auth.emailPlaceholder}
-              />
-            </div>
-
-            {/* Password Input */}
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                {dict.auth.password} 🔒
-              </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200 text-lg"
-                placeholder={dict.auth.passwordPlaceholder}
-              />
-            </div>
-
-            {/* Error Message */}
-            {error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                <p className="text-red-600 text-sm">{error}</p>
-              </div>
-            )}
-
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="w-full py-4 text-lg font-semibold rounded-xl transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:transform-none"
-            >
-              {isLoading ? (
-                <span className="flex items-center justify-center space-x-2">
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>{dict.auth.loggingIn}</span>
-                </span>
-              ) : (
-                <span className="flex items-center justify-center space-x-2">
-                  <span>{dict.auth.signIn} 🚀</span>
-                </span>
-              )}
-            </Button>
-          </form>
-
-          {/* Demo Credentials */}
-          <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-            <p className="text-sm text-gray-600 text-center">
-              <strong>Demo:</strong> Use any email with password "demo123" for testing
-            </p>
+          <div className="hidden shrink-0 sm:block lg:hidden">
+            <LanguageToggle inverse />
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="text-center mt-8">
-          <p className="text-gray-500 text-sm">
-            Made with ❤️ for elementary school students
+        {/*
+          Slot foto sekolah (DESIGN.md 6): foto asli MTs Persis 1 Bogor (gedung, kelas, atau lab),
+          sepertiga atas panel, rasio 4:3, radius 12, hanya di desktop. Tidak ditampilkan sampai
+          pemilik proyek memberi fotonya. Jangan diisi foto stok atau ilustrasi.
+        */}
+
+        <div className="mt-6 sm:mt-10 lg:mt-auto lg:pt-16">
+          <h1
+            id="login-heading"
+            className="max-w-[14em] text-[32px] leading-9 tracking-[-0.03em] text-balance lg:text-[44px] lg:leading-[48px]"
+          >
+            {dict.auth.heading}
+          </h1>
+          <p className="mt-3 max-w-xl text-base leading-[26px] text-inverse-muted lg:mt-4 lg:text-lg lg:leading-7">
+            {dict.auth.lead}
           </p>
+
+          <ul aria-label={dict.auth.roleListLabel} className="mt-12 hidden max-w-2xl border-b border-inverse-surface lg:block">
+            {roleFacts.map((fact) => (
+              <li
+                key={fact.role}
+                className="grid grid-cols-[136px_1fr] gap-6 border-t border-inverse-surface py-5 text-base leading-[26px]"
+              >
+                <span className="flex items-center gap-2.5 font-medium">
+                  <RoleIcon role={fact.role} />
+                  {dict.roles[fact.role]}
+                </span>
+                <span>{fact.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <div className="flex flex-col lg:col-span-5">
+        {/* mt-6 (bukan pt-6) supaya tombol bahasa sejajar dengan tanda di panel kiri, yang memakai pt-6 + min-h-16 terpisah. */}
+        <div className="mt-6 hidden min-h-16 items-center justify-end px-10 lg:flex">
+          <LanguageToggle />
+        </div>
+
+        <div className="px-5 pt-8 pb-16 sm:px-8 sm:pt-12 lg:px-10 lg:pt-[12vh] lg:pb-24">
+          <div className="w-full max-w-[420px] lg:mx-auto">
+            <h2 className="text-2xl leading-[30px] tracking-[-0.03em] text-ink sm:text-[28px] sm:leading-[34px]">
+              {dict.auth.title}
+            </h2>
+            <p className="mt-2 text-base leading-[26px] text-ink">{dict.auth.subtitle}</p>
+
+            <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+              <fieldset>
+                <legend className="mb-2 text-[13px] leading-[18px] font-medium text-ink">{dict.auth.role}</legend>
+                {/* Radio asli supaya panah kiri dan kanan berpindah pilihan; tampilannya kontrol segmen. */}
+                <div className="flex gap-1 rounded-full bg-surface p-1">
+                  {ROLES.map((value) => {
+                    const selected = role === value
+                    return (
+                      <label
+                        key={value}
+                        className={cn(
+                          'flex min-h-11 min-w-fit flex-1 cursor-pointer items-center justify-center rounded-full px-2 text-[15px] leading-[18px] font-medium whitespace-nowrap transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink',
+                          selected ? 'bg-ink text-paper' : 'text-ink hover:bg-surface-strong',
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="role"
+                          value={value}
+                          checked={selected}
+                          onChange={() => setRole(value)}
+                          className="sr-only"
+                        />
+                        {dict.roles[value]}
+                      </label>
+                    )
+                  })}
+                </div>
+              </fieldset>
+
+              <Field id="email" label={dict.auth.email}>
+                <div className="relative">
+                  <Mail className={fieldIcon} strokeWidth={1.75} aria-hidden="true" />
+                  <input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className={cn(controlClass, 'pl-12')}
+                  />
+                </div>
+              </Field>
+
+              <Field id="password" label={dict.auth.password}>
+                <div className="relative">
+                  <LockKeyhole className={fieldIcon} strokeWidth={1.75} aria-hidden="true" />
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className={cn(
+                      controlClass,
+                      'pr-14 pl-12',
+                      // Titik kata sandi bawaan Urbanist terlalu kecil; Verdana 20px memberi titik yang jelas.
+                      !showPassword && password && 'font-[Verdana,sans-serif] text-xl tracking-[0.12em]',
+                    )}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((value) => !value)}
+                    aria-controls="password"
+                    aria-pressed={showPassword}
+                    aria-label={showPassword ? dict.auth.hidePasswordLabel : dict.auth.showPasswordLabel}
+                    title={showPassword ? dict.auth.hidePasswordLabel : dict.auth.showPasswordLabel}
+                    className="absolute top-1/2 right-1 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-[8px] text-ink transition-colors duration-150 hover:bg-surface focus-visible:outline-offset-0"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                    ) : (
+                      <Eye className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </Field>
+
+              {error && <FormMessage>{error}</FormMessage>}
+
+              <Button type="submit" disabled={submitting} className="w-full">
+                {submitting ? dict.auth.submitting : dict.auth.submit}
+              </Button>
+            </form>
+          </div>
         </div>
       </div>
-    </div>
+    </main>
   )
+}
+
+/** Ikon di kiri field login: menunjukkan isi field (email, kata sandi). */
+const fieldIcon = 'pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted'
+
+const ROLE_ICONS: Partial<Record<Role, LucideIcon>> = {
+  STUDENT: GraduationCap,
+  TEACHER: Presentation,
+}
+
+function RoleIcon({ role }: { role: Role }) {
+  const Icon = ROLE_ICONS[role]
+  if (!Icon) return null
+  return <Icon className="size-5 shrink-0 text-secondary" strokeWidth={1.75} aria-hidden="true" />
 }

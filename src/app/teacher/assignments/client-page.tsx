@@ -1,367 +1,414 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Navigation } from '@/components/navigation'
-import { Plus, Edit, Trash2, Eye, Calendar, CheckCircle, Clock, FileText } from 'lucide-react'
+import { Plus } from 'lucide-react'
+import { useState } from 'react'
+import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
+import { DeadlineDate } from '@/components/deadline'
+import { SubjectSelect } from '@/components/subject-select'
 import { Button } from '@/components/ui/button'
-import { useLanguage } from '@/contexts/LanguageContext'
+import { Dialog } from '@/components/ui/dialog'
+import { Field, FormMessage, controlClass, textareaClass } from '@/components/ui/field'
+import { Row, RowList } from '@/components/ui/rows'
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
+import { StatusText } from '@/components/ui/status'
+import { fill, useLanguage } from '@/contexts/LanguageContext'
+import { formatDateTime } from '@/lib/format'
+import { useFetch, useNow } from '@/lib/use-fetch'
+import type { SubmissionType, TeacherAssignment, TeacherOptions } from '@/types/api'
 
-interface Assignment {
-  id: string
+/** API guru mengembalikan semua kolom tugas, termasuk instruksi yang tidak ada di tipe bersama. */
+type AssignmentDetail = TeacherAssignment & { instructions?: string | null }
+
+interface FormState {
   title: string
-  description: string | null
-  subject: {
-    name: string
-  }
-  class: {
-    name: string
-    gradeLevel: number
-  }
+  description: string
+  instructions: string
+  subjectId: string
+  classId: string
   deadline: string
   maxScore: number
-  submissionType: string
-  instructions: string | null
-  isActive: boolean
-  submissions: { id: string }[]
+  submissionType: SubmissionType
 }
 
-interface TeacherAssignmentsClientProps {
-  user: any
+type FormErrors = Partial<Record<'title' | 'deadline' | 'maxScore' | 'form', string>>
+
+const emptyForm: FormState = {
+  title: '',
+  description: '',
+  instructions: '',
+  subjectId: '',
+  classId: '',
+  deadline: '',
+  maxScore: 100,
+  submissionType: 'TEXT',
 }
 
-export default function TeacherAssignmentsClient({ user }: TeacherAssignmentsClientProps) {
-  const { dict } = useLanguage()
-  const [assignments, setAssignments] = useState<Assignment[]>([])
-  const [loading, setLoading] = useState(true)
-  const [showCreateModal, setShowCreateModal] = useState(false)
-  
-  // Data for dropdowns
-  const [subjects, setSubjects] = useState<any[]>([])
-  const [classes, setClasses] = useState<any[]>([])
+/** Atribut aksesibilitas untuk field yang bisa salah (DESIGN.md 5.5). */
+function invalidProps(id: string, error?: string) {
+  return {
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': error ? `${id}-error` : undefined,
+  }
+}
 
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    subjectId: '',
-    classId: '',
-    deadline: '',
-    maxScore: 100,
-    submissionType: 'TEXT',
-    instructions: ''
-  })
+export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) {
+  const { dict, locale } = useLanguage()
+  const now = useNow()
+  const list = useFetch<AssignmentDetail[]>('/api/assignments')
+  const options = useFetch<TeacherOptions>('/api/teacher/data')
 
-  useEffect(() => {
-    fetchAssignments()
-    fetchDropdownData()
-  }, [])
+  const [open, setOpen] = useState(false)
+  const [form, setForm] = useState<FormState>(emptyForm)
+  const [errors, setErrors] = useState<FormErrors>({})
+  const [saving, setSaving] = useState(false)
+  const [selected, setSelected] = useState<AssignmentDetail | null>(null)
 
-  const fetchAssignments = async () => {
-    try {
-      const response = await fetch('/api/assignments')
-      if (response.ok) {
-        const data = await response.json()
-        setAssignments(data)
-      }
-    } catch (error) {
-      console.error('Error fetching assignments:', error)
-    } finally {
-      setLoading(false)
-    }
+  const hasSubjects = (options.data?.subjects.length ?? 0) > 0
+  // Bila daftar mapel baru selesai dimuat setelah dialog dibuka (mis. lewat "Muat ulang"), pakai mapel pertama.
+  const firstSubject = options.data?.subjects[0]
+  const subjectChoice = form.subjectId
+    ? { subjectId: form.subjectId, classId: form.classId }
+    : { subjectId: firstSubject?.id ?? '', classId: firstSubject?.classId ?? '' }
+  const canCreate = !options.error && hasSubjects
+
+  const openForm = () => {
+    const first = options.data?.subjects[0]
+    setForm({ ...emptyForm, subjectId: first?.id ?? '', classId: first?.classId ?? '' })
+    setErrors({})
+    setOpen(true)
   }
 
-  const fetchDropdownData = async () => {
-    try {
-      const response = await fetch('/api/teacher/data')
-      if (response.ok) {
-        const data = await response.json()
-        setSubjects(data.subjects)
-        setClasses(data.classes)
-        
-        // Set default values if available
-        if (data.subjects.length > 0) {
-          setFormData(prev => ({ ...prev, subjectId: data.subjects[0].id }))
-        }
-        if (data.classes.length > 0) {
-          setFormData(prev => ({ ...prev, classId: data.classes[0].id }))
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching dropdown data:', error)
-    }
+  /** Ubah satu field dan hapus pesan error field itu, supaya pesan lama tidak tertinggal. */
+  const update = <K extends keyof FormState>(key: K, value: FormState[K], errorKey?: keyof FormErrors) => {
+    setForm((prev) => ({ ...prev, [key]: value }))
+    if (errorKey) setErrors((prev) => ({ ...prev, [errorKey]: undefined }))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
+  const validate = (): FormErrors => {
+    const next: FormErrors = {}
+    if (!form.title.trim()) next.title = dict.assignments.titleRequired
+    if (!form.deadline) next.deadline = dict.assignments.deadlineRequired
+    else if (new Date(form.deadline).getTime() <= Date.now()) next.deadline = dict.assignments.deadlinePast
+    if (!Number.isInteger(form.maxScore) || form.maxScore < 1 || form.maxScore > 1000) {
+      next.maxScore = dict.assignments.maxScoreRange
+    }
+    return next
+  }
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    const found = validate()
+    if (Object.keys(found).length > 0) {
+      setErrors(found)
+      // Arahkan fokus ke field pertama yang salah.
+      const firstId = found.title ? 'a-title' : found.deadline ? 'a-deadline' : 'a-max'
+      document.getElementById(firstId)?.focus()
+      return
+    }
+    setSaving(true)
+    setErrors({})
     try {
       const response = await fetch('/api/assignments', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
+        headers: { 'Content-Type': 'application/json' },
+        // Tenggat dikirim sebagai ISO (UTC) supaya jam yang dipilih guru tidak bergeser bila zona waktu server berbeda.
+        body: JSON.stringify({ ...form, ...subjectChoice, deadline: new Date(form.deadline).toISOString() }),
       })
-
-      if (response.ok) {
-        const newAssignment = await response.json()
-        // Refresh list to get included relations
-        fetchAssignments()
-        setShowCreateModal(false)
-        resetForm()
-      } else {
-        alert('Failed to create assignment')
-      }
-    } catch (error) {
-      console.error('Error creating assignment:', error)
+      if (!response.ok) throw new Error(String(response.status))
+      setOpen(false)
+      list.reload()
+    } catch {
+      setErrors({ form: dict.common.saveError })
+    } finally {
+      setSaving(false)
     }
   }
 
-  const resetForm = () => {
-    setFormData({
-      title: '',
-      description: '',
-      subjectId: subjects.length > 0 ? subjects[0].id : '',
-      classId: classes.length > 0 ? classes[0].id : '',
-      deadline: '',
-      maxScore: 100,
-      submissionType: 'TEXT',
-      instructions: ''
-    })
-  }
+  const typeLabel = (type: SubmissionType) =>
+    ({ TEXT: dict.assignments.typeTEXT, FILE: dict.assignments.typeFILE, BOTH: dict.assignments.typeBOTH })[type]
 
-  if (loading) {
+  const time = (value: string) => new Date(value).getTime()
+  const ungraded = (a: AssignmentDetail) => a.submissions.filter((s) => s.score === null).length
+
+  const assignments = list.data ?? []
+  // Kelompok menurut keadaan (DESIGN.md 5.1): tenggat terdekat di atas, yang sudah lewat terbaru di atas.
+  const running = assignments
+    .filter((a) => time(a.deadline) >= now)
+    .sort((a, b) => time(a.deadline) - time(b.deadline))
+  const past = assignments
+    .filter((a) => time(a.deadline) < now)
+    .sort((a, b) => time(b.deadline) - time(a.deadline))
+  const totalUngraded = assignments.reduce((sum, a) => sum + ungraded(a), 0)
+
+  const groups = [
+    { id: 'group-open', title: dict.assignments.groupOpen, items: running },
+    { id: 'group-past', title: dict.assignments.groupPast, items: past },
+  ].filter((group) => group.items.length > 0)
+
+  const lead =
+    assignments.length > 0
+      ? [
+          fill(dict.assignments.teacherLead, { total: assignments.length, open: running.length }),
+          totalUngraded > 0 && fill(dict.assignments.teacherLeadUngraded, { n: totalUngraded }),
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : undefined
+
+  const submissionStatus = (a: AssignmentDetail) => {
+    const pending = ungraded(a)
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6">
-        <Navigation userRole="TEACHER" />
-        <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-        </div>
-      </div>
+      <span className="inline-flex flex-col gap-0.5 sm:items-end">
+        {a.submissions.length === 0 ? (
+          <StatusText tone="muted">{dict.assignments.noSubmissions}</StatusText>
+        ) : (
+          <>
+            <StatusText tone="ink" className="tabular-nums">
+              {fill(dict.assignments.submissionsCount, { n: a.submissions.length })}
+            </StatusText>
+            <StatusText tone={pending > 0 ? 'due' : 'muted'} className="tabular-nums">
+              {pending > 0 ? fill(dict.assignments.ungradedCount, { n: pending }) : dict.assignments.allGraded}
+            </StatusText>
+          </>
+        )}
+        {!a.isActive && <StatusText tone="muted">{dict.assignments.inactive}</StatusText>}
+      </span>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6">
-      <Navigation userRole="TEACHER" />
-      
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-4xl font-bold text-gray-800 mb-2">
-              {dict.assignmentsPage.title}
-            </h1>
-            <p className="text-gray-600 text-lg">
-              {dict.assignmentsPage.subtitle}
-            </p>
-          </div>
-          <Button
-            onClick={() => setShowCreateModal(true)}
-            className="bg-blue-500 hover:bg-blue-600 text-white flex items-center space-x-2"
-          >
-            <Plus className="w-5 h-5" />
-            <span>{dict.assignmentsPage.create}</span>
+    <AppShell user={user}>
+      <PageHeader
+        title={dict.assignments.title}
+        lead={lead}
+        action={
+          <Button onClick={openForm} disabled={options.loading}>
+            <Plus className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            {dict.assignments.create}
           </Button>
-        </div>
+        }
+      />
 
-        {assignments.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-lg p-12 text-center border border-gray-100">
-            <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <FileText className="w-12 h-12 text-blue-600" />
-            </div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">
-              {dict.assignmentsPage.noAssignments}
-            </h2>
-            <p className="text-gray-600 mb-6">
-              {dict.assignmentsPage.startCreating}
-            </p>
-            <Button
-              onClick={() => setShowCreateModal(true)}
-              className="bg-blue-500 hover:bg-blue-600 text-white"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              {dict.assignmentsPage.create}
-            </Button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {assignments.map((assignment) => {
-              const deadlineDate = new Date(assignment.deadline)
-              const isExpired = deadlineDate < new Date()
-              
-              return (
-                <div
-                  key={assignment.id}
-                  className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-all duration-200"
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      isExpired
-                        ? 'bg-red-100 text-red-800'
-                        : 'bg-green-100 text-green-800'
-                    }`}>
-                      {isExpired ? dict.assignmentsPage.closed : dict.assignmentsPage.active}
-                    </span>
-                    <div className="flex space-x-2">
-                      <Button size="sm" variant="ghost" className="text-blue-600">
-                        <Eye className="w-4 h-4" />
-                      </Button>
-                      <Button size="sm" variant="ghost" className="text-red-600">
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-
-                  <h3 className="text-xl font-bold text-gray-800 mb-2 truncate">
-                    {assignment.title}
-                  </h3>
-                  
-                  <div className="space-y-2 mb-4">
-                    <div className="flex items-center text-sm text-gray-600">
-                      <CheckCircle className="w-4 h-4 mr-2 text-blue-500" />
-                      <span>{assignment.subject.name} - {assignment.class.name}</span>
-                    </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <Calendar className="w-4 h-4 mr-2 text-orange-500" />
-                      <span>{deadlineDate.toLocaleDateString()}</span>
-                    </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <Clock className="w-4 h-4 mr-2 text-purple-500" />
-                      <span>{assignment.submissions.length} submissions</span>
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t border-gray-100 flex justify-between items-center text-sm">
-                    <span className="text-gray-500">{dict.assignmentsPage.maxScore}: {assignment.maxScore}</span>
-                    <span className="text-gray-500 capitalize">{assignment.submissionType.toLowerCase()}</span>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Create Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-gray-800">
-                  {dict.assignmentsPage.create}
-                </h2>
-                <Button
-                  onClick={() => setShowCreateModal(false)}
-                  variant="ghost"
-                  className="text-gray-500"
-                >
-                  ✕
-                </Button>
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Title
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.title}
-                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    required
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl"
+      {list.loading ? (
+        <ListSkeleton rows={4} />
+      ) : list.error ? (
+        <ErrorState onRetry={list.reload} message={dict.assignments.loadError} />
+      ) : assignments.length === 0 ? (
+        <EmptyState message={dict.assignments.teacherEmpty} />
+      ) : (
+        <div className="space-y-10 sm:space-y-12">
+          {groups.map((group) => (
+            <section key={group.id} aria-labelledby={group.id}>
+              <SectionTitle id={group.id}>{group.title}</SectionTitle>
+              <RowList>
+                {group.items.map((a) => (
+                  <Row
+                    key={a.id}
+                    leading={<DeadlineDate deadline={a.deadline} />}
+                    title={a.title}
+                    meta={
+                      <>
+                        {a.subject.name}
+                        <span aria-hidden="true"> · </span>
+                        {a.class.name}
+                        {/* Tanggal mono di kiri disembunyikan dari pembaca layar, jadi tenggat ditulis di sini. */}
+                        <span className="sr-only">
+                          {', '}
+                          {fill(dict.time.due, { date: formatDateTime(a.deadline, locale) })}
+                        </span>
+                      </>
+                    }
+                    status={submissionStatus(a)}
+                    onClick={() => setSelected(a)}
+                    actionLabel={dict.assignments.open}
                   />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Description
-                  </label>
-                  <textarea
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    rows={3}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl"
-                  />
-                </div>
-
-                {/* Dropdowns for Subject and Class */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Subject
-                    </label>
-                    <select
-                      value={formData.subjectId}
-                      onChange={(e) => setFormData({ ...formData, subjectId: e.target.value })}
-                      required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl bg-white"
-                    >
-                      <option value="" disabled>Select Subject</option>
-                      {subjects.map((subject) => (
-                        <option key={subject.id} value={subject.id}>
-                          {subject.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Class
-                    </label>
-                    <select
-                      value={formData.classId}
-                      onChange={(e) => setFormData({ ...formData, classId: e.target.value })}
-                      required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl bg-white"
-                    >
-                      <option value="" disabled>Select Class</option>
-                      {classes.map((cls) => (
-                        <option key={cls.id} value={cls.id}>
-                          {cls.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      {dict.assignmentsPage.deadline}
-                    </label>
-                    <input
-                      type="datetime-local"
-                      value={formData.deadline}
-                      onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
-                      required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      {dict.assignmentsPage.submissionType}
-                    </label>
-                    <select
-                      value={formData.submissionType}
-                      onChange={(e) => setFormData({ ...formData, submissionType: e.target.value })}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl"
-                    >
-                      <option value="TEXT">{dict.assignmentsPage.text}</option>
-                      <option value="FILE">{dict.assignmentsPage.file}</option>
-                      <option value="BOTH">{dict.assignmentsPage.both}</option>
-                    </select>
-                  </div>
-                </div>
-
-                <Button type="submit" className="w-full bg-blue-500 hover:bg-blue-600 text-white">
-                  {dict.assignmentsPage.create}
-                </Button>
-              </form>
-            </div>
-          </div>
+                ))}
+              </RowList>
+            </section>
+          ))}
         </div>
       )}
-    </div>
+
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={dict.assignments.createTitle}
+        footer={
+          canCreate ? (
+            <>
+              <Button variant="secondary" onClick={() => setOpen(false)}>
+                {dict.common.cancel}
+              </Button>
+              <Button type="submit" form="assignment-form" disabled={saving}>
+                {saving ? dict.common.saving : dict.assignments.save}
+              </Button>
+            </>
+          ) : (
+            <Button variant="secondary" onClick={() => setOpen(false)}>
+              {dict.common.close}
+            </Button>
+          )
+        }
+      >
+        {options.error ? (
+          <ErrorState onRetry={options.reload} message={dict.assignments.optionsLoadError} />
+        ) : !hasSubjects ? (
+          <FormMessage tone="info">{dict.assignments.noSubjects}</FormMessage>
+        ) : (
+          <form id="assignment-form" onSubmit={handleSubmit} noValidate className="space-y-6">
+            {errors.form && <FormMessage>{errors.form}</FormMessage>}
+            <Field id="a-title" label={dict.assignments.fieldTitle} required error={errors.title}>
+              <input
+                id="a-title"
+                required
+                value={form.title}
+                {...invalidProps('a-title', errors.title)}
+                onChange={(e) => update('title', e.target.value, 'title')}
+                className={controlClass}
+              />
+            </Field>
+            <Field id="a-subject" label={dict.assignments.fieldSubject} required>
+              <SubjectSelect
+                id="a-subject"
+                options={options.data!}
+                value={subjectChoice.subjectId}
+                onChange={(subjectId, classId) => setForm({ ...form, subjectId, classId })}
+              />
+            </Field>
+            <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_11rem]">
+              <Field id="a-deadline" label={dict.assignments.fieldDeadline} required error={errors.deadline}>
+                <input
+                  id="a-deadline"
+                  type="datetime-local"
+                  required
+                  value={form.deadline}
+                  {...invalidProps('a-deadline', errors.deadline)}
+                  onChange={(e) => update('deadline', e.target.value, 'deadline')}
+                  className={controlClass}
+                />
+              </Field>
+              <Field id="a-max" label={dict.assignments.fieldMaxScore} required error={errors.maxScore}>
+                <input
+                  id="a-max"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={1000}
+                  required
+                  value={form.maxScore}
+                  {...invalidProps('a-max', errors.maxScore)}
+                  onChange={(e) => update('maxScore', Number(e.target.value), 'maxScore')}
+                  className={controlClass}
+                />
+              </Field>
+            </div>
+            <Field id="a-type" label={dict.assignments.fieldType} required>
+              <select
+                id="a-type"
+                value={form.submissionType}
+                onChange={(e) => setForm({ ...form, submissionType: e.target.value as SubmissionType })}
+                className={controlClass}
+              >
+                <option value="TEXT">{dict.assignments.typeTEXT}</option>
+                <option value="FILE">{dict.assignments.typeFILE}</option>
+                <option value="BOTH">{dict.assignments.typeBOTH}</option>
+              </select>
+            </Field>
+            <Field id="a-description" label={dict.assignments.fieldDescription}>
+              <textarea
+                id="a-description"
+                rows={2}
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                className={textareaClass}
+              />
+            </Field>
+            <Field id="a-instructions" label={dict.assignments.fieldInstructions}>
+              <textarea
+                id="a-instructions"
+                rows={5}
+                value={form.instructions}
+                onChange={(e) => setForm({ ...form, instructions: e.target.value })}
+                className={textareaClass}
+              />
+            </Field>
+          </form>
+        )}
+      </Dialog>
+
+      <Dialog
+        open={selected !== null}
+        onClose={() => setSelected(null)}
+        title={selected?.title ?? ''}
+        description={selected ? `${selected.subject.name} · ${selected.class.name}` : undefined}
+        footer={
+          <Button variant="secondary" onClick={() => setSelected(null)}>
+            {dict.common.close}
+          </Button>
+        }
+      >
+        {selected && (
+          <div className="space-y-6">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,4fr)]">
+              <div>
+                <dt className="text-[13px] leading-[18px] font-medium text-muted">{dict.assignments.fieldDeadline}</dt>
+                <dd className="mt-1 font-mono text-base text-ink tabular-nums">{formatDateTime(selected.deadline, locale)}</dd>
+                <dd className="mt-0.5">
+                  <StatusText tone="muted">
+                    {time(selected.deadline) >= now ? dict.assignments.groupOpen : dict.assignments.groupPast}
+                  </StatusText>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[13px] leading-[18px] font-medium text-muted">{dict.assignments.fieldMaxScore}</dt>
+                <dd className="mt-1 font-mono text-base text-ink tabular-nums">{selected.maxScore}</dd>
+              </div>
+              <div>
+                <dt className="text-[13px] leading-[18px] font-medium text-muted">{dict.assignments.type}</dt>
+                <dd className="mt-1 text-base text-ink">{typeLabel(selected.submissionType)}</dd>
+              </div>
+            </dl>
+
+            {selected.description && (
+              <div>
+                <h3 className="text-lg leading-[26px] font-medium tracking-[-0.01em] text-ink">
+                  {dict.assignments.description}
+                </h3>
+                <p className="mt-2 text-base leading-[26px] whitespace-pre-wrap text-ink">{selected.description}</p>
+              </div>
+            )}
+
+            {selected.instructions && (
+              <div>
+                <h3 className="text-lg leading-[26px] font-medium tracking-[-0.01em] text-ink">
+                  {dict.assignments.instructions}
+                </h3>
+                <p className="mt-2 text-base leading-[26px] whitespace-pre-wrap text-ink">{selected.instructions}</p>
+              </div>
+            )}
+
+            <div className="border-t border-rule pt-5">
+              <h3 className="text-lg leading-[26px] font-medium tracking-[-0.01em] text-ink">
+                {dict.assignments.fieldSubmissions}
+              </h3>
+              <p className="mt-2 text-base leading-[26px] text-ink">
+                {selected.submissions.length === 0
+                  ? dict.assignments.noSubmissions
+                  : ungraded(selected) > 0
+                    ? fill(dict.assignments.submissionsSummary, {
+                        n: selected.submissions.length,
+                        ungraded: ungraded(selected),
+                      })
+                    : fill(dict.assignments.submissionsAllGraded, { n: selected.submissions.length })}
+              </p>
+              {ungraded(selected) > 0 && (
+                // TODO(FR-GRU): ganti pesan ini dengan form penilaian setelah API penilaian tugas dibuat.
+                <p className="mt-2 text-sm leading-[22px] text-muted">{dict.assignments.gradingNotice}</p>
+              )}
+            </div>
+          </div>
+        )}
+      </Dialog>
+    </AppShell>
   )
 }

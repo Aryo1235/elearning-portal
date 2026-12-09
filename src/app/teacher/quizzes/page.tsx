@@ -3,5 +3,5 @@ import TeacherQuizzesClient from './client-page'
 
 export default async function TeacherQuizzesPage() {
   const user = await requireTeacher()
-  return <TeacherQuizzesClient user={user} />
+  return <TeacherQuizzesClient user={{ name: user.name, role: user.role }} />
 }

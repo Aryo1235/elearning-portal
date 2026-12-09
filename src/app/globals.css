@@ -1,26 +1,138 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Token dari DESIGN.md bagian 11: teal-on-paper dengan sekunder mustard, Urbanist, radius soft. Hanya tema terang. */
+@theme {
+  --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+
+  --color-paper: #f7f9f8;
+  --color-surface: #ebf0ee;
+  --color-surface-strong: #e5ece9;
+  --color-ink: #06525c;
+  --color-muted: #2f737d;
+  --color-action: #06525c;
+  --color-action-hover: #04434b;
+  --color-inverse: #06525c;
+  --color-inverse-surface: #205d66;
+  --color-inverse-ink: #f7f9f8;
+  --color-inverse-muted: #c1d0d2;
+  --color-rule: #d3dedb;
+  --color-control: #7a9396;
+  --color-secondary: #e8b030;
+  --color-secondary-hover: #f0be4a;
+  --color-secondary-ink: #7a5600;
+  --color-secondary-tint: #fbf1d6;
+  --color-due: #7a5600;
+  --color-danger: #b42318;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 26px;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* Di blok teal dan panel login, cincin fokus memakai warna kertas (8,38:1). */
+.on-inverse :focus-visible {
+  outline-color: var(--color-paper);
+}
+
+/*
+ * Gerak tombol (DESIGN.md 9.1, angka dari motion.md taste-skill): hover naik 1px,
+ * tekan turun 1px dan skala 0,985. Hanya untuk pointer halus.
+ */
+.btn {
+  transition:
+    background-color 150ms var(--ease-ui),
+    border-color 150ms var(--ease-ui),
+    color 150ms var(--ease-ui),
+    transform 150ms var(--ease-ui);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+}
+.btn:not(:disabled):active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 90ms;
+}
+
+/* Link teks: garis tipis yang menebal saat hover atau fokus. */
+.link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--color-rule);
+  transition: text-decoration-color 150ms var(--ease-ui);
+}
+.link:hover,
+.link:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+/* Kartu yang berisi link naik 2px saat hover. */
+@media (hover: hover) and (pointer: fine) {
+  .card-link {
+    transition:
+      transform 180ms var(--ease-ui),
+      background-color 180ms var(--ease-ui);
+  }
+  .card-link:hover {
+    transform: translateY(-2px);
+    background-color: var(--color-surface-strong);
+  }
+}
+
+/* Dialog dan menu ponsel: pudar dan turun 6px. */
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.drop-in {
+  animation: drop-in 200ms var(--ease-ui);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+  .btn:not(:disabled):hover,
+  .btn:not(:disabled):active,
+  .card-link:hover {
+    transform: none;
+  }
 }

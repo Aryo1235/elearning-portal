@@ -1,167 +1,269 @@
 'use client'
 
-import { Navigation } from '@/components/navigation'
-import { BookOpen, FileText, HelpCircle, Trophy, Star, Clock } from 'lucide-react'
-import { useLanguage } from '@/contexts/LanguageContext'
+import { CircleCheck, ClipboardList, ListChecks } from 'lucide-react'
+import Link from 'next/link'
+import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
+import { DeadlineDate, DurationDate, useDeadlineStatus } from '@/components/deadline'
+import { FocusBlock, FocusMeta, FocusTitle } from '@/components/focus-block'
+import { buttonClasses } from '@/components/ui/button'
+import { MonoDate } from '@/components/ui/mono-date'
+import { Row, RowList } from '@/components/ui/rows'
+import { Score } from '@/components/ui/score'
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
+import { StatusText } from '@/components/ui/status'
+import { fill, useLanguage } from '@/contexts/LanguageContext'
+import { dayAndMonth, formatDateTime } from '@/lib/format'
+import { useFetch, useNow } from '@/lib/use-fetch'
+import type { StudentAssignment, StudentGrade, StudentQuiz } from '@/types/api'
 
-interface StudentDashboardClientProps {
-  user: any
+const sectionGap = 'mt-10 sm:mt-12'
+
+function FocusSkeleton({ label }: { label: string }) {
+  const { dict } = useLanguage()
+  return (
+    <FocusBlock label={label}>
+      <div role="status" aria-live="polite">
+        <span className="sr-only">{dict.common.loading}</span>
+        <div aria-hidden="true" className="h-8 w-64 max-w-full animate-pulse rounded-[8px] bg-inverse-surface" />
+        <div aria-hidden="true" className="mt-3 h-5 w-40 animate-pulse rounded-[8px] bg-inverse-surface" />
+      </div>
+    </FocusBlock>
+  )
 }
 
-export default function StudentDashboardClient({ user }: StudentDashboardClientProps) {
-  const { dict } = useLanguage()
+export default function StudentDashboardClient({ user }: { user: ShellUser }) {
+  const { dict, locale } = useLanguage()
+  const t = dict.studentDashboard
+  const now = useNow()
+  const deadlineStatus = useDeadlineStatus()
+  const assignments = useFetch<StudentAssignment[]>('/api/assignments')
+  const quizzes = useFetch<StudentQuiz[]>('/api/quizzes')
+  const grades = useFetch<StudentGrade[]>('/api/grades')
+
+  const todoLoading = assignments.loading || quizzes.loading
+  const todoError = assignments.error || quizzes.error
+  const reloadTodo = () => {
+    assignments.reload()
+    quizzes.reload()
+  }
+
+  const byDeadline = (a: StudentAssignment, b: StudentAssignment) =>
+    new Date(a.deadline).getTime() - new Date(b.deadline).getTime()
+  const pending = (assignments.data ?? []).filter((a) => a.submissions.length === 0).sort(byDeadline)
+  const upcoming = pending.filter((a) => new Date(a.deadline).getTime() >= now)
+  // Lewat tenggat: yang paling baru lewat di atas.
+  const overdue = pending.filter((a) => new Date(a.deadline).getTime() < now).reverse()
+  const pendingQuizzes = (quizzes.data ?? []).filter((q) => q.submissions.length === 0)
+
+  // Isi blok fokus: tugas dengan tenggat terdekat, lalu kuis yang belum dikerjakan,
+  // lalu tugas yang sudah lewat tenggat tapi belum dikumpulkan.
+  const focus =
+    upcoming[0] !== undefined
+      ? ({ kind: 'assignment', item: upcoming[0] } as const)
+      : pendingQuizzes[0] !== undefined
+        ? ({ kind: 'quiz', item: pendingQuizzes[0] } as const)
+        : overdue[0] !== undefined
+          ? ({ kind: 'overdue', item: overdue[0] } as const)
+          : null
+
+  const todoAssignments = focus?.kind === 'assignment' ? upcoming.slice(1) : upcoming
+  const todoQuizzes = focus?.kind === 'quiz' ? pendingQuizzes.slice(1) : pendingQuizzes
+  const overdueRows = focus?.kind === 'overdue' ? overdue.slice(1) : overdue
+
+  // Lead hanya menyebut jumlah yang tidak nol, supaya tidak muncul kalimat seperti "0 tugas belum dikumpulkan".
+  const leadParts = [
+    pending.length > 0 &&
+      (overdue.length > 0
+        ? fill(t.leadAssignmentsOverdue, { n: pending.length, o: overdue.length })
+        : fill(t.leadAssignments, { n: pending.length })),
+    pendingQuizzes.length > 0 && fill(t.leadQuizzes, { n: pendingQuizzes.length }),
+  ].filter(Boolean)
+  const lead = todoLoading || todoError ? undefined : leadParts.length === 0 ? t.leadClear : leadParts.join(' ')
+
+  const focusLabel =
+    focus?.kind === 'quiz' ? t.focusNextQuiz : focus?.kind === 'overdue' ? t.focusOverdue : t.focusNextAssignment
+
+  const renderFocus = () => {
+    if (!focus) {
+      return (
+        <FocusBlock label={focusLabel} icon={CircleCheck}>
+          <FocusTitle>{t.focusEmpty}</FocusTitle>
+        </FocusBlock>
+      )
+    }
+    if (focus.kind === 'quiz') {
+      const quiz = focus.item
+      return (
+        <FocusBlock
+          label={focusLabel}
+          icon={ListChecks}
+          aside={
+            quiz.timeLimit !== null ? (
+              <MonoDate big={quiz.timeLimit} small={dict.time.minutes} size="focus" inverse />
+            ) : undefined
+          }
+          action={
+            <Link href="/student/quizzes" className={buttonClasses('inverse')}>
+              {t.doQuiz}
+            </Link>
+          }
+        >
+          <FocusTitle>{quiz.title}</FocusTitle>
+          <FocusMeta>
+            {quiz.subject.name}
+            <span aria-hidden="true"> · </span>
+            {fill(t.quizQuestions, { n: quiz.questions.length })}
+            {quiz.timeLimit !== null && (
+              // Batas waktu sudah tampil besar di kolom kiri (aria-hidden); di sini untuk pembaca layar.
+              <span className="sr-only">, {fill(dict.time.minutesLong, { n: quiz.timeLimit })}</span>
+            )}
+          </FocusMeta>
+        </FocusBlock>
+      )
+    }
+    const assignment = focus.item
+    const status = deadlineStatus(assignment.deadline, now)
+    return (
+      <FocusBlock
+        label={focusLabel}
+        icon={ClipboardList}
+        aside={<DeadlineDate deadline={assignment.deadline} size="focus" inverse />}
+        action={
+          <Link href="/student/assignments" className={buttonClasses('inverse')}>
+            {t.doAssignment}
+          </Link>
+        }
+      >
+        <FocusTitle>{assignment.title}</FocusTitle>
+        <FocusMeta>
+          {assignment.subject.name}
+          <span aria-hidden="true"> · </span>
+          <span className="font-medium text-inverse-ink">{status.label}</span>
+          <span aria-hidden="true"> · </span>
+          {fill(dict.time.due, { date: formatDateTime(assignment.deadline, locale) })}
+        </FocusMeta>
+      </FocusBlock>
+    )
+  }
+
+  const assignmentRow = (assignment: StudentAssignment) => {
+    const status = deadlineStatus(assignment.deadline, now)
+    return (
+      <Row
+        key={assignment.id}
+        leading={<DeadlineDate deadline={assignment.deadline} tone={status.tone} />}
+        title={assignment.title}
+        meta={
+          <>
+            {assignment.subject.name}
+            <span aria-hidden="true"> · </span>
+            {assignment.teacher.name}
+          </>
+        }
+        status={<StatusText tone={status.tone}>{status.label}</StatusText>}
+        href="/student/assignments"
+        actionLabel={t.doAssignment}
+      />
+    )
+  }
+
+  const gradeList = grades.data ?? []
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-6">
-      <Navigation userRole="STUDENT" />
-      
-      <div className="max-w-7xl mx-auto">
-        {/* Welcome Section */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">
-            {dict.studentDashboard.welcome.replace('{name}', user.name)}
-          </h1>
-          <p className="text-gray-600 text-lg">
-            {dict.studentDashboard.subtitle}
-          </p>
-        </div>
+    <AppShell user={user}>
+      <PageHeader title={fill(t.greeting, { name: user.name ?? '' })} lead={lead} />
 
-        {/* Student Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 transform hover:scale-105 transition-transform duration-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">{dict.studentDashboard.completed}</p>
-                <p className="text-3xl font-bold text-green-600">0</p>
-                <p className="text-xs text-gray-500">{dict.studentDashboard.assignments}</p>
-              </div>
-              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                <FileText className="w-6 h-6 text-green-600" />
-              </div>
-            </div>
+      {todoLoading ? (
+        <>
+          <FocusSkeleton label={t.focusNextAssignment} />
+          <div className={sectionGap}>
+            <ListSkeleton rows={3} />
           </div>
+        </>
+      ) : todoError ? (
+        <ErrorState message={t.todoLoadError} onRetry={reloadTodo} />
+      ) : (
+        <>
+          {renderFocus()}
 
-          <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 transform hover:scale-105 transition-transform duration-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">{dict.studentDashboard.quizScore}</p>
-                <p className="text-3xl font-bold text-blue-600">0%</p>
-                <p className="text-xs text-gray-500">{dict.studentDashboard.average}</p>
-              </div>
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                <HelpCircle className="w-6 h-6 text-blue-600" />
-              </div>
-            </div>
-          </div>
+          {todoAssignments.length + todoQuizzes.length > 0 && (
+            <section aria-labelledby="todo-heading" className={sectionGap}>
+              <SectionTitle id="todo-heading">{t.todo}</SectionTitle>
+              <RowList>
+                {todoAssignments.map(assignmentRow)}
+                {todoQuizzes.map((quiz) => (
+                  <Row
+                    key={quiz.id}
+                    leading={<DurationDate minutes={quiz.timeLimit} />}
+                    title={quiz.title}
+                    meta={
+                      <>
+                        {quiz.subject.name}
+                        <span aria-hidden="true"> · </span>
+                        {fill(t.quizRow, { n: quiz.questions.length })}
+                      </>
+                    }
+                    status={<StatusText tone="muted">{t.quizNotTaken}</StatusText>}
+                    href="/student/quizzes"
+                    actionLabel={t.doQuiz}
+                  />
+                ))}
+              </RowList>
+            </section>
+          )}
 
-          <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 transform hover:scale-105 transition-transform duration-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">{dict.studentDashboard.materials}</p>
-                <p className="text-3xl font-bold text-purple-600">0</p>
-                <p className="text-xs text-gray-500">{dict.studentDashboard.available}</p>
-              </div>
-              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                <BookOpen className="w-6 h-6 text-purple-600" />
-              </div>
-            </div>
-          </div>
+          {overdueRows.length > 0 && (
+            <section aria-labelledby="overdue-heading" className={sectionGap}>
+              <SectionTitle id="overdue-heading">{t.overdue}</SectionTitle>
+              <RowList>{overdueRows.map(assignmentRow)}</RowList>
+            </section>
+          )}
+        </>
+      )}
 
-          <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100 transform hover:scale-105 transition-transform duration-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">{dict.studentDashboard.level}</p>
-                <p className="text-3xl font-bold text-orange-600">Grade {user.studentProfile?.classes?.[0]?.gradeLevel || '-'}</p>
-                <p className="text-xs text-gray-500">{user.studentProfile?.classes?.[0]?.name || 'No Class'}</p>
-              </div>
-              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-                <Trophy className="w-6 h-6 text-orange-600" />
-              </div>
-            </div>
-          </div>
-        </div>
+      <section aria-labelledby="grades-heading" className={sectionGap}>
+        <SectionTitle
+          id="grades-heading"
+          action={
+            gradeList.length > 0 ? (
+              <Link href="/student/grades" className={buttonClasses('link')}>
+                {t.allGrades}
+              </Link>
+            ) : undefined
+          }
+        >
+          {t.recentGrades}
+        </SectionTitle>
 
-        {/* Learning Activities */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Today's Tasks */}
-          <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
-            <div className="flex items-center mb-4">
-              <Clock className="w-6 h-6 text-blue-500 mr-2" />
-              <h2 className="text-2xl font-bold text-gray-800">{dict.studentDashboard.todayTasks}</h2>
-            </div>
-            <div className="space-y-3">
-              <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold text-blue-800">{dict.studentDashboard.noAssignments}</h3>
-                    <p className="text-sm text-blue-600">{dict.studentDashboard.greatJob}</p>
-                  </div>
-                  <Star className="w-5 h-5 text-yellow-400" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Quick Learning */}
-          <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
-            <div className="flex items-center mb-4">
-              <BookOpen className="w-6 h-6 text-green-500 mr-2" />
-              <h2 className="text-2xl font-bold text-gray-800">{dict.studentDashboard.startLearning}</h2>
-            </div>
-            <div className="space-y-3">
-              <a
-                href="/student/materials"
-                className="block bg-green-50 hover:bg-green-100 rounded-lg p-4 transition-colors duration-200 border border-green-200"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold text-green-800">{dict.studentDashboard.browseMaterials}</h3>
-                    <p className="text-sm text-green-600">{dict.studentDashboard.browseMaterialsDesc}</p>
-                  </div>
-                  <BookOpen className="w-5 h-5 text-green-600" />
-                </div>
-              </a>
-
-              <a
-                href="/student/quizzes"
-                className="block bg-blue-50 hover:bg-blue-100 rounded-lg p-4 transition-colors duration-200 border border-blue-200"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold text-blue-800">{dict.studentDashboard.takeQuiz}</h3>
-                    <p className="text-sm text-blue-600">{dict.studentDashboard.takeQuizDesc}</p>
-                  </div>
-                  <HelpCircle className="w-5 h-5 text-blue-600" />
-                </div>
-              </a>
-
-              <a
-                href="/student/assignments"
-                className="block bg-purple-50 hover:bg-purple-100 rounded-lg p-4 transition-colors duration-200 border border-purple-200"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold text-purple-800">{dict.studentDashboard.viewAssignments}</h3>
-                    <p className="text-sm text-purple-600">{dict.studentDashboard.viewAssignmentsDesc}</p>
-                  </div>
-                  <FileText className="w-5 h-5 text-purple-600" />
-                </div>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Fun Learning Tips */}
-        <div className="mt-8 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-xl p-6 border border-yellow-200">
-          <div className="flex items-center mb-3">
-            <Star className="w-6 h-6 text-yellow-500 mr-2" />
-            <h3 className="text-xl font-bold text-yellow-800">{dict.studentDashboard.tipTitle}</h3>
-          </div>
-          <p className="text-yellow-700">
-            {dict.studentDashboard.tipContent}
-          </p>
-        </div>
-      </div>
-    </div>
+        {grades.loading ? (
+          <ListSkeleton rows={2} />
+        ) : grades.error ? (
+          <ErrorState message={t.gradesLoadError} onRetry={grades.reload} />
+        ) : gradeList.length === 0 ? (
+          <EmptyState message={t.recentGradesEmpty} />
+        ) : (
+          <RowList>
+            {gradeList.slice(0, 3).map((grade) => {
+              const { day, month } = dayAndMonth(grade.createdAt, locale)
+              return (
+                <Row
+                  key={grade.id}
+                  leading={<MonoDate big={day} small={month} />}
+                  title={grade.assignment?.title ?? grade.quiz?.title}
+                  meta={
+                    <>
+                      {grade.subject.name}
+                      <span aria-hidden="true"> · </span>
+                      {grade.assignment ? t.kindAssignment : t.kindQuiz}
+                    </>
+                  }
+                  status={<Score value={grade.score} max={grade.maxScore} size="md" />}
+                />
+              )
+            })}
+          </RowList>
+        )}
+      </section>
+    </AppShell>
   )
 }
