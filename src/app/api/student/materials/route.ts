@@ -1,57 +1,35 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { requireStudent } from '@/lib/auth-utils'
+import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { jsonError, requireApiRole } from '@/lib/api-guard'
 
-export async function GET(request: NextRequest) {
+export async function GET() {
+  const { user, response } = await requireApiRole(['STUDENT'])
+  if (response) return response
+
   try {
-    const user = await requireStudent()
-    
-    // Get student's class ID
     const studentProfile = await prisma.studentProfile.findUnique({
       where: { userId: user.id },
-      include: { classes: true }
+      include: { classes: true },
     })
+    if (!studentProfile) return jsonError(404, 'Student profile not found')
 
-    if (!studentProfile) {
-      return NextResponse.json(
-        { error: 'Student profile not found' },
-        { status: 404 }
-      )
-    }
-
-    // Get materials for student's class with published status
+    // Hanya materi berstatus Terbit dan aktif dari kelas siswa sendiri.
     const materials = await prisma.material.findMany({
       where: {
-        classId: {
-          in: studentProfile.classes.map(c => c.id)
-        },
+        classId: { in: studentProfile.classes.map((c) => c.id) },
         status: 'PUBLISHED',
-        isActive: true
+        isActive: true,
       },
       include: {
-        subject: {
-          include: {
-            class: true
-          }
-        },
-        teacher: {
-          select: {
-            name: true,
-            email: true
-          }
-        }
+        subject: { include: { class: true } },
+        teacher: { select: { name: true, email: true } },
       },
-      orderBy: {
-        createdAt: 'desc'
-      }
+      orderBy: { createdAt: 'desc' },
     })
 
     return NextResponse.json(materials)
   } catch (error) {
     console.error('Error fetching student materials:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch materials' },
-      { status: 500 }
-    )
+    return jsonError(500, 'Failed to fetch materials')
   }
 }

@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan di branch `feat/redesign-ui` (commit `d5e180b`), bukan disalin dari SRS. Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 1 (`fix/api-foundation`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -15,17 +15,17 @@ Arti status:
 
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
-| Kebutuhan fungsional (FR) | 3 | 12 | 1 | 14 | 30 |
-| Kebutuhan nonfungsional (NFR) | 2 | 9 | 0 | 7 | 18 |
-| Bug lama B1 s.d. B10 | 2 diperbaiki | 1 | 7 masih ada | | 10 |
-| Bug baru B11 s.d. B26 | | | 16 terbuka | | 16 |
-| Skenario uji black box (UJ) | 22 lulus | 4 lulus sebagian | | 53 gagal atau belum bisa diuji | 79 |
+| Kebutuhan fungsional (FR) | 3 | 13 | 0 | 14 | 30 |
+| Kebutuhan nonfungsional (NFR) | 2 | 10 | 0 | 6 | 18 |
+| Bug lama B1 s.d. B10 | 4 diperbaiki | 2 | 4 masih ada | | 10 |
+| Bug baru B11 s.d. B26 | 5 diperbaiki | | 11 terbuka | | 16 |
+| Skenario uji black box (UJ) | 26 lulus | 3 lulus sebagian | | 50 gagal atau belum bisa diuji | 79 |
 
 Gambaran singkat:
 
-- **Yang sudah jalan:** login keempat role, logout, dwibahasa, tampilan baru (sidebar dan header), dan daftar materi, tugas, kuis, serta nilai untuk guru dan siswa.
+- **Yang sudah jalan:** login keempat role, logout, dwibahasa, tampilan baru (sidebar dan header), daftar materi, tugas, kuis, serta nilai untuk guru dan siswa, dan guru membuat materi. Semua API membalas 401/403/400 dengan benar.
 - **Yang belum ada sama sekali:** siswa mengirim kuis dan tugas, penilaian otomatis, guru menilai tugas, halaman orang tua, dan semua halaman kelola data admin.
-- **Yang menghambat semuanya:** cek akses API yang salah (B4), guru yang tidak bisa membuat materi (B1), tidak adanya validasi di server (B7, B10), dan data seed yang tidak cocok dengan skripsi.
+- **Yang menghambat semuanya:** tidak adanya validasi field tugas dan kuis di server (B7, B10), dan data seed yang tidak cocok dengan skripsi. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
 
@@ -45,7 +45,7 @@ Gambaran singkat:
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
 | FR-GRU-01 | Login guru | **Selesai** | Login TEACHER masuk ke `/dashboard/teacher`, role salah ditolak, halaman dijaga | B8 berlaku umum |
-| FR-GRU-02 | Kelola materi | **Rusak** | Daftar materi (Draf/Terbit) dan dialog isi. Form punya judul, mapel, status, jenis, isi teks. Judul kosong ditolak 400 | **Simpan selalu 403** (B1). Belum ada unggah berkas atau URL video (B2). Belum ada ubah dan hapus. Kelas tidak dicek sepasang dengan mapel (B15) |
+| FR-GRU-02 | Kelola materi | **Sebagian** | Daftar materi (Draf/Terbit) dan dialog isi. **Buat materi berfungsi** (B1 diperbaiki): hanya untuk mapel yang diampu, kelas diambil dari mapel, judul/status/jenis/URL divalidasi | Belum ada unggah berkas PDF dan input URL video di form (B2). Belum ada ubah dan hapus |
 | FR-GRU-03 | Buat dan kelola tugas | **Sebagian** | Daftar tugas (berjalan/lewat tenggat), form lengkap dengan validasi di browser, tugas tersimpan dan tampil di siswa, jumlah pengumpulan per tugas | Server tidak memvalidasi: judul kosong diterima, field hilang jadi 500, nilai maksimum negatif diterima (B7). Guru bisa membuat tugas di mapel guru lain. Belum ada ubah dan hapus |
 | FR-GRU-04 | Tentukan tenggat tugas | **Sebagian** | Input tenggat wajib, browser menolak tanggal lampau, siswa melihat tenggat | Server menerima tenggat kemarin dan tenggat kosong jadi 500. Tenggat tidak bisa diubah |
 | FR-GRU-05 | Buat dan kelola kuis pilihan ganda | **Sebagian** | Daftar kuis aktif/nonaktif, form soal dengan 4 opsi dan kunci, kuis tersimpan dan tampil di siswa, batas waktu opsional | Server menerima kuis tanpa soal, soal 1 opsi, dan tipe soal selain pilihan ganda (B7, B10). Tidak ada cek kepemilikan mapel. Belum ada ubah dan hapus. Form memaksa tepat 4 opsi (B23) |
@@ -81,7 +81,7 @@ Gambaran singkat:
 |---|---|---|---|---|
 | FR-UMM-01 | Dwibahasa Indonesia/Inggris | **Sebagian** | Tombol bahasa di login dan header. Kamus `id`/`en` punya kunci yang sama (312 kunci). Default Indonesia, pilihan tersimpan. Tidak ada teks hardcode di halaman | Halaman 404 dan galat bawaan Next selalu berbahasa Inggris. Metadata judul halaman tidak ikut berganti bahasa (B21) |
 | FR-UMM-02 | Penilaian otomatis kuis | **Belum** | Kunci jawaban tidak bocor ke siswa | Fungsi `Skor = benar / total x 100`, endpoint kirim, tabel jawaban per soal, dan penulisan nilai belum ada. **Ini inti skripsi** |
-| FR-UMM-03 | Kontrol akses berbasis role | **Sebagian** | Semua halaman yang ada dijaga di server. Role salah dialihkan ke dashboard sendiri. API tugas, kuis, dan nilai membalas 401 tanpa login | API materi membalas 500 (B4). Role salah dijawab 401, seharusnya 403 (B14). Orang tua dialihkan ke 404. Guru bisa membuat konten di mapel guru lain. Sesi tidak dicek ulang (B8) |
+| FR-UMM-03 | Kontrol akses berbasis role | **Sebagian** | Semua halaman yang ada dijaga di server. Role salah dialihkan ke dashboard sendiri. **Semua API membalas 401 tanpa login dan 403 untuk role salah** (B4, B14 diperbaiki). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu | Orang tua dialihkan ke 404 (B11). Validasi field tugas dan kuis belum ada (B7). Sesi tidak dicek ulang (B8) |
 | FR-UMM-04 | Logout | **Sebagian** | Tombol Keluar di sidebar dan menu akun mengarah ke login. Tombol Back setelah logout tidak membuka halaman lama | Orang tua tidak bisa logout karena tidak pernah melihat menu (B11) |
 
 ## 3. Status kebutuhan nonfungsional
@@ -89,16 +89,16 @@ Gambaran singkat:
 | ID | Kebutuhan | Status | Catatan |
 |---|---|---|---|
 | NFR-01 | Password di-hash bcrypt | **Selesai** | 31 dari 31 akun berawalan `$2b$12$` |
-| NFR-02 | Kontrol akses di server | **Sebagian** | B4, B7, B9, B14. Belum ada `middleware.ts` |
+| NFR-02 | Kontrol akses di server | **Sebagian** | B4 dan B14 diperbaiki. Tersisa B7, B8, B9. Belum ada `middleware.ts` |
 | NFR-03 | Sesi terbatas, status akun dicek ulang | **Sebagian** | Sesi 30 hari tanpa cek ulang ke DB (B8, KT-16) |
 | NFR-04 | Rahasia tidak masuk repositori | **Sebagian** | `.env` aman, **tetapi `elearning-portal.zip` di repo berisi `.env`** (B12). Belum ada `.env.example` |
 | NFR-05 | Kunci jawaban aman, penilaian di server | **Sebagian** | Kunci tidak bocor. Penilaian di server belum ada |
-| NFR-06 | Validasi masukan di server | **Belum** | zod terpasang tetapi tidak dipakai. Body kosong atau JSON rusak jadi 500 (B22) |
+| NFR-06 | Validasi masukan di server | **Sebagian** | POST materi divalidasi zod dengan pesan per field. Body bukan JSON dijawab 400 di semua POST. Tugas dan kuis menyusul (B7) |
 | NFR-07 | Waktu respons halaman dan API | **Belum** | Belum diukur |
 | NFR-08 | Waktu penilaian otomatis | **Belum** | Fiturnya belum ada |
 | NFR-09 | Antarmuka responsif | **Sebagian** | Lulus di 320 s.d. 1440 px untuk halaman yang ada. Lebar 1920 px, halaman orang tua, dan halaman admin belum diuji |
 | NFR-10 | Dwibahasa menyeluruh | **Sebagian** | Lihat FR-UMM-01 |
-| NFR-11 | Kode rapi dan terketik | **Sebagian** | `tsc`: 0 error. `eslint src`: 2 error, 10 warning. `npm run lint` gagal karena ikut memeriksa `.kilo` (B26). Belum ada migrasi Prisma |
+| NFR-11 | Kode rapi dan terketik | **Sebagian** | `tsc`: 0 error. `eslint src`: 0 error, 5 warning (semua di `seed.ts`). `npm run lint` gagal karena ikut memeriksa `.kilo` (B26). Belum ada migrasi Prisma |
 | NFR-12 | Integritas data nilai | **Belum** | Belum ada transaksi dan constraint unik di `Submission` |
 | NFR-13 | Kompatibilitas browser | **Belum** | Belum diuji di Firefox, Edge, dan Safari |
 | NFR-14 | Portabilitas OS | **Sebagian** | Jalan di Linux. Windows dan macOS belum diuji |
@@ -113,10 +113,10 @@ Gambaran singkat:
 
 | Kode | Masalah | Status | Rencana perbaikan |
 |---|---|---|---|
-| B1 | Guru selalu 403 saat membuat materi karena ID guru tertukar | **Masih ada** | `fix/api-foundation` |
+| B1 | Guru selalu 403 saat membuat materi karena ID guru tertukar | **Diperbaiki** | `fix/api-foundation` |
 | B2 | Form materi belum punya input berkas atau URL | **Sebagian** (pilihan mapel dan kelas sudah ada) | `feat/materi-video-dokumen` |
-| B3 | Rujukan ID guru tidak konsisten di skema | **Masih ada** | `fix/api-foundation` (helper kepemilikan, tanpa ubah skema) |
-| B4 | API materi membalas 500 untuk orang yang tidak berhak | **Masih ada** | `fix/api-foundation` |
+| B3 | Rujukan ID guru tidak konsisten di skema | **Sebagian** (diatasi lewat helper `findWritableSubject`, skema belum diseragamkan) | `fix/api-foundation` |
+| B4 | API materi membalas 500 untuk orang yang tidak berhak | **Diperbaiki** | `fix/api-foundation` |
 | B5 | Dashboard admin terbuka untuk siapa pun | **Diperbaiki** | |
 | B6 | Halaman materi tanpa cek role di server | **Diperbaiki** | |
 | B7 | POST tugas dan kuis tanpa validasi dan cek kepemilikan | **Masih ada** | `feat/validasi-kuis-server`, `fix/validasi-tugas` |
@@ -131,17 +131,17 @@ Gambaran singkat:
 | B11 | **Tinggi** | Orang tua setelah login masuk ke 404 tanpa menu, sehingga tidak bisa logout | `src/lib/auth-utils.ts:27-28`, `src/app/auth/login/page.tsx:20` |
 | B12 | **Tinggi** | `elearning-portal.zip` di repo (commit `d7aa73e`, sudah di-push) berisi `.env` dan `.env.local` lengkap dengan `NEXTAUTH_SECRET` dan `DATABASE_URL` | root repo |
 | B13 | **Tinggi** | `onDelete: Cascade`: menghapus guru, kelas, atau mapel ikut menghapus nilai siswa. Harus beres sebelum fitur hapus admin dibuat | `prisma/schema.prisma:125,152,154,178,205,293` dll. |
-| B14 | Rendah | Role salah dijawab 401, seharusnya 403 | `api/teacher/data/route.ts:10`, POST `api/assignments` dan `api/quizzes` |
-| B15 | Sedang | Kelas tidak dicek sepasang dengan mapel, sehingga konten bisa dikirim ke kelas mana pun | POST `api/materials`, `api/assignments`, `api/quizzes` |
+| B14 | Rendah | **Diperbaiki** (`fix/api-foundation`). Role salah dijawab 401, seharusnya 403 | `api/teacher/data/route.ts:10`, POST `api/assignments` dan `api/quizzes` |
+| B15 | Sedang | **Diperbaiki** (`fix/api-foundation`). Kelas tidak dicek sepasang dengan mapel, sehingga konten bisa dikirim ke kelas mana pun | POST `api/materials`, `api/assignments`, `api/quizzes` |
 | B16 | Sedang | Nilai tugas yang sama tampil 99 di halaman tugas dan 85 di rekap | `api/assignments/route.ts:87-95` vs `api/grades`, `src/lib/seed.ts:231,265` |
 | B17 | Sedang | Seed kuis hanya 1 soal 1 opsi dengan nilai maksimum 50, skor acak, tanpa baris `Grade` | `src/lib/seed.ts:182-246` |
 | B18 | Sedang | Seed kelas 1-6, tahun 2024-2025, mapel bernama "Subject 1..10" | `src/lib/seed.ts:30-31`, `prisma/schema.prisma:104` |
-| B19 | Sedang | Mapel atau kelas nonaktif tetap muncul di form guru | `api/teacher/data/route.ts:23-26` |
+| B19 | Sedang | **Diperbaiki** (`fix/api-foundation`). Mapel atau kelas nonaktif tetap muncul di form guru | `api/teacher/data/route.ts:23-26` |
 | B20 | Rendah | Halaman galat NextAuth `/auth/error` tidak ada (404) | `src/lib/auth.ts:107` |
 | B21 | Rendah | Halaman 404 dan galat tidak dwibahasa. Metadata judul hardcode | `src/app` (tidak ada `not-found.tsx`), `src/app/layout.tsx:19-23` |
-| B22 | Rendah | Body JSON rusak jadi 500, seharusnya 400 | tiga route POST |
+| B22 | Rendah | **Diperbaiki** (`fix/api-foundation`). Body JSON rusak jadi 500, seharusnya 400 | tiga route POST |
 | B23 | Rendah | Form kuis memaksa tepat 4 opsi, padahal minimal 2 | `teacher/quizzes/client-page.tsx:50,80` |
-| B24 | Rendah | `fileUrl` materi tidak dibatasi ke http/https | `api/materials/route.ts:51,85` |
+| B24 | Rendah | **Diperbaiki** (`fix/api-foundation`). `fileUrl` materi tidak dibatasi ke http/https | `api/materials/route.ts:51,85` |
 | B25 | Rendah | `prisma.config.ts` merujuk `prisma/seed.ts` yang tidak ada | `prisma.config.ts:10` |
 | B26 | Rendah | `npm run lint` ikut memeriksa `.kilo/worktrees` (22 dari 24 error berasal dari sana) | konfigurasi ESLint |
 
@@ -149,8 +149,9 @@ Gambaran singkat:
 
 | Pekerjaan | Branch | Status |
 |---|---|---|
-| Rombak tampilan teal dan mustard, sidebar dan header, ikon | `feat/redesign-ui` | Sudah di-push, **PR menunggu dibuat dan di-merge** |
-| Dokumen status dan rencana kerja ini | `docs/status-fitur` | Ditulis, belum di-commit |
+| Rombak tampilan teal dan mustard, sidebar dan header, ikon | `feat/redesign-ui` | **Selesai**, di-merge lewat PR #1 |
+| Dokumen status dan rencana kerja ini | `docs/status-fitur` | **Selesai**, di-merge lewat PR #2 |
+| Fondasi API: cek akses, kepemilikan mapel, validasi materi | `fix/api-foundation` | Menunggu review |
 
 ## 6. Rencana kerja
 
@@ -168,8 +169,8 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 
 | # | Tahap | Branch | Sesi | Menutup | Status |
 |---|---|---|---|---|---|
-| 0 | Prasyarat | PR `feat/redesign-ui`, tangani B12 | | B12 | Menunggu review |
-| 1 | Fondasi | `fix/api-foundation` | 1 | B1, B3, B4, B14, B15, B22 | Belum mulai |
+| 0 | Prasyarat | PR `feat/redesign-ui`, tangani B12 | | B12 | PR selesai, B12 menunggu pemilik repo |
+| 1 | Fondasi | `fix/api-foundation` | 1 | B1, B3, B4, B14, B15, B19, B22, B24 | Menunggu review |
 | 2 | Fondasi | `fix/halaman-galat` | 0,5 | B11, B20, B21 | Belum mulai |
 | 3 | Fondasi | `fix/sesi-isactive` | 0,5 | B8, NFR-03 | Belum mulai |
 | 4 | Fondasi | `chore/seed-mts` | 1 | B16, B17, B18, B25 | Belum mulai |
@@ -211,7 +212,7 @@ Kalau waktu mepet, ada tiga langkah yang paling aman ditunda: 9 (timer), 23 (sta
 
 #### Langkah 0. Prasyarat
 
-- [ ] Buat PR `feat/redesign-ui` lewat link yang sudah disiapkan, cek, lalu merge ke `master`
+- [x] Buat PR `feat/redesign-ui` lewat link yang sudah disiapkan, cek, lalu merge ke `master`
 - [ ] B12: ganti `NEXTAUTH_SECRET` dan password DB di `.env`, lalu hapus `elearning-portal.zip` dari repo. Menghapusnya dari riwayat git butuh force-push, jadi diputuskan oleh pemilik repo
 - [ ] Jawab keputusan tahap fondasi di bagian 7
 
@@ -219,14 +220,16 @@ Kalau waktu mepet, ada tiga langkah yang paling aman ditunda: 9 (timer), 23 (sta
 
 Tujuan: semua API membalas 401/403/400 dengan benar, dan guru bisa membuat materi.
 
-- [ ] Helper `requireApiRole(roles)` yang mengembalikan user atau `NextResponse` 401/403, tanpa `redirect()`
-- [ ] Pakai helper itu di keenam route API, termasuk `/api/teacher/data` (role salah jadi 403)
-- [ ] Helper `getOwnedSubject(userId, subjectId)` lewat relasi `teacher.userId`, untuk B1 dan B3
-- [ ] POST `/api/materials`: cek kepemilikan dengan helper itu, `classId` diambil dari mapel (bukan dari body), dan skema zod pertama
-- [ ] JSON rusak dibalas 400
+- [x] Helper `requireApiRole(roles)` yang mengembalikan user atau `NextResponse` 401/403, tanpa `redirect()`
+- [x] Pakai helper itu di keenam route API, termasuk `/api/teacher/data` (role salah jadi 403)
+- [x] Helper `findWritableSubject(user, subjectId)` di `src/lib/ownership.ts` lewat relasi `teacher.userId`, untuk B1 dan B3
+- [x] POST `/api/materials`: cek kepemilikan dengan helper itu, `classId` diambil dari mapel (bukan dari body), dan skema zod pertama
+- [x] JSON rusak dibalas 400
 
 Uji: UJ-22, UJ-23, UJ-25, UJ-75, UJ-76, UJ-77. Guru membuat materi teks lalu siswa melihatnya.
 Selesai bila: tidak ada lagi 500 untuk akses tanpa login atau dengan role salah, dan teacher1 bisa menyimpan materi.
+
+Hasil: 48 uji curl lulus (semua role, kasus negatif, validasi), form materi diuji di browser, build sukses. Review independen menemukan 3 masalah (batas lulus kuis 0 berubah jadi 60; batas panjang isian materi tidak ada di form; pesan galat 400 yang salah) dan semuanya sudah diperbaiki. Tambahan di luar rencana awal: kepemilikan mapel juga dicek di POST tugas dan kuis (UJ-27), mapel atau kelas nonaktif tidak bisa dipilih (B19), dan `fileUrl` hanya menerima http/https (B24).
 
 #### Langkah 2. `fix/halaman-galat`
 
@@ -476,19 +479,19 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 
 Dari 79 skenario di SRS bagian 8:
 
-- **Lulus (22):**
+- **Lulus (26):**
   - UJ-01 s.d. 04: login admin.
   - UJ-18, 19: login guru.
-  - UJ-22: validasi judul materi.
-  - UJ-26, 31: tugas dan kuis valid tersimpan.
+  - UJ-22, 23, 25: validasi judul materi, mapel yang tidak diampu, materi Draf tidak tampil ke siswa.
+  - UJ-26, 27, 31: tugas dan kuis valid tersimpan, tugas untuk kelas yang tidak diampu ditolak.
   - UJ-37: kunci jawaban tidak bocor ke siswa.
   - UJ-43, 44: login siswa.
   - UJ-46: materi kelas sendiri.
   - UJ-59: nilai milik sendiri.
   - UJ-61: login orang tua dengan password salah ditolak.
   - UJ-67, 68: dwibahasa.
-  - UJ-73 s.d. 75: kontrol akses halaman.
+  - UJ-73 s.d. 76: kontrol akses halaman dan API.
   - UJ-77: orang tua ditolak di API.
   - UJ-79: tombol Back setelah logout.
-- **Lulus sebagian (4):** UJ-25, 47, 52, dan UJ-78 (logout jalan untuk admin, guru, dan siswa, tetapi tidak untuk orang tua karena B11).
-- **Gagal atau belum bisa diuji (53):** semua skenario admin kelola data, kirim kuis dan tugas, penilaian, orang tua, dan validasi server. Penyebabnya fitur belum ada atau bug di bagian 4.
+- **Lulus sebagian (3):** UJ-47, 52, dan UJ-78 (logout jalan untuk admin, guru, dan siswa, tetapi tidak untuk orang tua karena B11).
+- **Gagal atau belum bisa diuji (50):** semua skenario admin kelola data, kirim kuis dan tugas, penilaian, orang tua, dan validasi server. Penyebabnya fitur belum ada atau bug di bagian 4.

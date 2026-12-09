@@ -172,8 +172,9 @@ export const id: Dictionary = {
     typeIMAGE: "Gambar",
     noSubjects: "Anda belum ditugaskan ke mata pelajaran mana pun. Minta admin untuk menugaskan Anda.",
     errorForbidden:
-      "Materi belum tersimpan. Server menolak akses ke mata pelajaran ini (kode 403). Isian Anda masih ada; laporkan masalah ini ke admin.",
+      "Materi belum tersimpan. Anda tidak mengampu mata pelajaran ini, atau mata pelajarannya sudah dinonaktifkan. Isian Anda masih ada.",
     errorMissing: "Judul dan mata pelajaran wajib diisi.",
+    errorInvalid: "Materi belum tersimpan. Ada isian yang tidak valid; periksa kembali form.",
     createdOn: "Dibuat {date}",
     countOne: "1 materi",
     countMany: "{n} materi",

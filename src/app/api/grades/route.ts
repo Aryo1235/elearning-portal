@@ -1,22 +1,16 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { jsonError, requireApiRole } from '@/lib/api-guard'
 
-export async function GET(request: Request) {
+export async function GET() {
+  const { user, response } = await requireApiRole(['TEACHER', 'STUDENT'])
+  if (response) return response
+
   try {
-    const session = await getServerSession(authOptions)
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
-    const role = session.user.role
-
-    if (role === 'TEACHER') {
+    if (user.role === 'TEACHER') {
       const grades = await prisma.grade.findMany({
         where: {
-          teacherId: session.user.id
+          teacherId: user.id
         },
         include: {
           student: {
@@ -56,13 +50,13 @@ export async function GET(request: Request) {
       })
 
       return NextResponse.json(grades)
-    } else if (role === 'STUDENT') {
+    } else {
       const studentProfile = await prisma.studentProfile.findUnique({
-        where: { userId: session.user.id }
+        where: { userId: user.id }
       })
 
       if (!studentProfile) {
-        return NextResponse.json({ error: 'Student profile not found' }, { status: 404 })
+        return jsonError(404, 'Student profile not found')
       }
 
       const grades = await prisma.grade.findMany({
@@ -98,10 +92,8 @@ export async function GET(request: Request) {
 
       return NextResponse.json(grades)
     }
-
-    return NextResponse.json({ error: 'Unauthorized role' }, { status: 403 })
   } catch (error) {
     console.error('Error fetching grades:', error)
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+    return jsonError(500, 'Internal Server Error')
   }
 }

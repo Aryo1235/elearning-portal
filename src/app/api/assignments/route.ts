@@ -1,32 +1,17 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { jsonError, readJson, requireApiRole } from '@/lib/api-guard'
+import { findWritableSubject } from '@/lib/ownership'
 
-export async function GET(request: Request) {
+export async function GET() {
+  const { user, response } = await requireApiRole(['TEACHER', 'STUDENT'])
+  if (response) return response
+
   try {
-    const session = await getServerSession(authOptions)
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
-    const { searchParams } = new URL(request.url)
-    const role = session.user.role
-
-    if (role === 'TEACHER') {
-      // Get teacher profile to find their assignments
-      const teacherProfile = await prisma.teacherProfile.findUnique({
-        where: { userId: session.user.id }
-      })
-
-      if (!teacherProfile) {
-        return NextResponse.json({ error: 'Teacher profile not found' }, { status: 404 })
-      }
-
+    if (user.role === 'TEACHER') {
       const assignments = await prisma.assignment.findMany({
         where: {
-          teacherId: session.user.id
+          teacherId: user.id
         },
         include: {
           class: {
@@ -53,17 +38,17 @@ export async function GET(request: Request) {
       })
 
       return NextResponse.json(assignments)
-    } else if (role === 'STUDENT') {
+    } else {
       // Get student profile to find their class assignments
       const studentProfile = await prisma.studentProfile.findUnique({
-        where: { userId: session.user.id },
+        where: { userId: user.id },
         include: {
           classes: true
         }
       })
 
       if (!studentProfile) {
-        return NextResponse.json({ error: 'Student profile not found' }, { status: 404 })
+        return jsonError(404, 'Student profile not found')
       }
 
       const classIds = studentProfile.classes.map(c => c.id)
@@ -102,34 +87,48 @@ export async function GET(request: Request) {
 
       return NextResponse.json(assignments)
     }
-
-    return NextResponse.json({ error: 'Unauthorized role' }, { status: 403 })
   } catch (error) {
     console.error('Error fetching assignments:', error)
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+    return jsonError(500, 'Internal Server Error')
   }
 }
 
 export async function POST(request: Request) {
-  try {
-    const session = await getServerSession(authOptions)
+  const { user, response } = await requireApiRole(['TEACHER'])
+  if (response) return response
 
-    if (!session || !session.user || session.user.role !== 'TEACHER') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const json = await readJson(request)
+  if (json.response) return json.response
+  // Validasi field lengkap untuk tugas menyusul di fix/validasi-tugas (B7).
+  const data = (json.body ?? {}) as Record<string, unknown>
+  if (typeof data.subjectId !== 'string' || !data.subjectId) {
+    return jsonError(400, 'Validation failed', { fields: { subjectId: 'Subject is required' } })
+  }
+
+  try {
+    const subject = await findWritableSubject(user, data.subjectId)
+    if (!subject) {
+      return jsonError(403, 'You do not have permission to create assignments for this subject')
     }
 
-    const data = await request.json()
-    const { title, description, subjectId, classId, deadline, maxScore, submissionType, instructions } = data
+    const { title, description, deadline, maxScore, submissionType, instructions } = data as {
+      title: string
+      description?: string
+      deadline: string
+      maxScore: string | number
+      submissionType: 'FILE' | 'TEXT' | 'BOTH'
+      instructions?: string
+    }
 
     const assignment = await prisma.assignment.create({
       data: {
         title,
         description,
-        subjectId,
-        classId,
-        teacherId: session.user.id,
+        subjectId: subject.id,
+        classId: subject.classId,
+        teacherId: user.id,
         deadline: new Date(deadline),
-        maxScore: parseInt(maxScore),
+        maxScore: parseInt(String(maxScore)),
         submissionType,
         instructions,
         isActive: true
@@ -139,6 +138,6 @@ export async function POST(request: Request) {
     return NextResponse.json(assignment)
   } catch (error) {
     console.error('Error creating assignment:', error)
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+    return jsonError(500, 'Internal Server Error')
   }
 }

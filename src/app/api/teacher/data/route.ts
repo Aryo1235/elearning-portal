@@ -1,60 +1,28 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { jsonError, requireApiRole } from '@/lib/api-guard'
 
+/** Mapel yang diampu guru beserta kelasnya, untuk pilihan di form materi, tugas, dan kuis. */
 export async function GET() {
+  const { user, response } = await requireApiRole(['TEACHER'])
+  if (response) return response
+
   try {
-    const session = await getServerSession(authOptions)
-
-    if (!session || !session.user || session.user.role !== 'TEACHER') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
-    const teacherProfile = await prisma.teacherProfile.findUnique({
-      where: { userId: session.user.id }
-    })
-
-    if (!teacherProfile) {
-      return NextResponse.json({ error: 'Teacher profile not found' }, { status: 404 })
-    }
-
-    // Fetch subjects taught by the teacher
+    // Sama dengan aturan findWritableSubject: hanya mapel dan kelas aktif yang bisa dipilih.
     const subjects = await prisma.subject.findMany({
-      where: {
-        teacherId: teacherProfile.id
-      },
-      include: {
-        class: {
-          select: {
-            id: true,
-            name: true,
-            gradeLevel: true
-          }
-        }
-      }
+      where: { teacher: { userId: user.id }, isActive: true, class: { isActive: true } },
+      include: { class: { select: { id: true, name: true, gradeLevel: true } } },
+      orderBy: { name: 'asc' },
     })
 
-    // Extract unique classes from the subjects
-    // A teacher might teach multiple subjects in the same class
-    const classesMap = new Map()
-    subjects.forEach(subject => {
-      if (!classesMap.has(subject.class.id)) {
-        classesMap.set(subject.class.id, subject.class)
-      }
-    })
-    const classes = Array.from(classesMap.values())
+    const classes = Array.from(new Map(subjects.map((s) => [s.class.id, s.class])).values())
 
     return NextResponse.json({
-      subjects: subjects.map(s => ({
-        id: s.id,
-        name: s.name,
-        classId: s.classId // Include classId to filter subjects by selected class if needed
-      })),
-      classes: classes
+      subjects: subjects.map((s) => ({ id: s.id, name: s.name, classId: s.classId })),
+      classes,
     })
   } catch (error) {
     console.error('Error fetching teacher data:', error)
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+    return jsonError(500, 'Internal Server Error')
   }
 }
