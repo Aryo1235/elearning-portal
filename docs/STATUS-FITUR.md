@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 3 (`fix/sesi-isactive`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 4 (`chore/seed-mts`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -18,14 +18,14 @@ Arti status:
 | Kebutuhan fungsional (FR) | 6 | 10 | 0 | 14 | 30 |
 | Kebutuhan nonfungsional (NFR) | 4 | 8 | 0 | 6 | 18 |
 | Bug lama B1 s.d. B10 | 5 diperbaiki | 2 | 3 masih ada | | 10 |
-| Bug baru B11 s.d. B26 | 8 diperbaiki | | 8 terbuka | | 16 |
+| Bug baru B11 s.d. B26 | 12 diperbaiki | | 4 terbuka | | 16 |
 | Skenario uji black box (UJ) | 28 lulus | 2 lulus sebagian | | 49 gagal atau belum bisa diuji | 79 |
 
 Gambaran singkat:
 
 - **Yang sudah jalan:** login dan logout keempat role, dwibahasa (termasuk halaman 404 dan galat), tampilan baru (sidebar dan header), daftar materi, tugas, kuis, serta nilai untuk guru dan siswa, dan guru membuat materi. Semua API membalas 401/403/400 dengan benar. Orang tua masuk ke dashboard sementara, tidak lagi 404.
 - **Yang belum ada sama sekali:** siswa mengirim kuis dan tugas, penilaian otomatis, guru menilai tugas, halaman orang tua, dan semua halaman kelola data admin.
-- **Yang menghambat semuanya:** tidak adanya validasi field tugas dan kuis di server (B7, B10), dan data seed yang tidak cocok dengan skripsi. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
+- **Yang menghambat semuanya:** tidak adanya validasi field tugas dan kuis di server (B7, B10). Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
 
@@ -36,9 +36,9 @@ Gambaran singkat:
 | FR-ADM-01 | Login admin | **Selesai** | Login dengan role ADMIN masuk ke `/dashboard/admin`. Password salah, email salah, dan role salah ditolak dengan pesan yang sama. Akun nonaktif ditolak. Halaman dijaga `requireAdmin()` | Tidak ada |
 | FR-ADM-02 | Kelola data guru | **Belum** | Tabel `User` dan `TeacherProfile`. Dashboard admin terus terang menulis bahwa halaman pengelolaan belum tersedia | Halaman dan API kelola guru belum ada (404). Hapus guru berbahaya karena nilai siswa ikut terhapus (B13) |
 | FR-ADM-03 | Kelola siswa dan penempatan kelas | **Belum** | Relasi siswa-kelas ada di skema dan seed | Halaman, API, pindah kelas, dan filter per kelas belum ada |
-| FR-ADM-04 | Kelola orang tua dan tautan ke siswa | **Belum** | Tabel `ParentStudent` (unik per pasangan), seed menautkan 10 pasangan | Halaman dan API kelola akun serta tautan belum ada |
-| FR-ADM-05 | Kelola mata pelajaran | **Belum** | Model `Subject` lengkap, 10 mapel di seed | Halaman dan API belum ada. Mapel nonaktif tetap muncul di form guru (B19) |
-| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | **Belum** | Model `Class` | Halaman dan API belum ada. Seed masih kelas 1-6 tahun 2024-2025 (B18) |
+| FR-ADM-04 | Kelola orang tua dan tautan ke siswa | **Belum** | Tabel `ParentStudent` (unik per pasangan), seed menautkan 11 pasangan (`parent1` punya dua anak) | Halaman dan API kelola akun serta tautan belum ada |
+| FR-ADM-05 | Kelola mata pelajaran | **Belum** | Model `Subject` lengkap. Seed: 10 mapel x 3 kelas = 30 baris (KT-08) | Halaman dan API belum ada. Mapel nonaktif tetap muncul di form guru (B19) |
+| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | **Belum** | Model `Class` | Halaman dan API belum ada. Validasi tingkat 7/8/9 belum ada (seed sudah VII-A, VIII-A, IX-A tahun 2026/2027) |
 
 ### 2.2 Guru
 
@@ -61,9 +61,9 @@ Gambaran singkat:
 | FR-SIS-02 | Lihat dan akses materi | **Sebagian** | Hanya materi Terbit dari kelas sendiri yang tampil, dikelompokkan per mapel, dengan tombol Unduh bila ada berkas | Belum ada pemutar video. Seed tidak punya berkas, jadi unduh belum terbukti. API membalas 500 untuk orang yang tidak berhak (B4) |
 | FR-SIS-03 | Lihat tugas | **Sebagian** | Tugas kelas sendiri dikelompokkan Perlu dikerjakan, Lewat tenggat, dan Sudah dikumpulkan, lengkap dengan tenggat dan sisa waktu | Umpan balik guru tidak ditampilkan. Belum ada status Terlambat dan Sudah dinilai. Nilai berbeda dengan rekap (B16) |
 | FR-SIS-04 | Kumpulkan tugas | **Belum** | Dialog terus terang menulis bahwa pengumpulan belum tersedia | Belum ada endpoint, form teks/berkas, cek tenggat, dan aturan kirim ulang |
-| FR-SIS-05 | Kerjakan kuis | **Sebagian** | Dialog kuis dengan navigasi antarsoal, satu pilihan per soal, jawaban tersimpan saat pindah soal, penghitung soal terjawab. Kunci tidak bocor | Belum ada hitung mundur dan kirim otomatis. Belum ada penanda soal mana yang belum dijawab. Seed hanya 1 soal 1 opsi (B17) |
+| FR-SIS-05 | Kerjakan kuis | **Sebagian** | Dialog kuis dengan navigasi antarsoal, satu pilihan per soal, jawaban tersimpan saat pindah soal, penghitung soal terjawab. Kunci tidak bocor | Belum ada hitung mundur dan kirim otomatis. Belum ada penanda soal mana yang belum dijawab |
 | FR-SIS-06 | Kirim jawaban kuis | **Belum** | Tombol Kirim dinonaktifkan dengan keterangan, tanpa pesan palsu | Belum ada endpoint kirim, tabel jawaban per soal, transaksi, dan pencegahan kirim ganda |
-| FR-SIS-07 | Lihat nilai kuis langsung | **Belum** | Daftar kuis Selesai menampilkan skor dari seed | Belum ada layar hasil. Skor seed acak dan tidak pernah tercatat di rekap |
+| FR-SIS-07 | Lihat nilai kuis langsung | **Belum** | Daftar kuis dapat menampilkan skor bila ada pengerjaan | Belum ada pengiriman, layar hasil, dan rekap. Seed sengaja tidak membuat skor kuis |
 | FR-SIS-08 | Lihat rekap nilai | **Sebagian** | Rekap per mapel dengan rata-rata, hanya nilai milik sendiri, ringkasan di dashboard | Nilai kuis tidak pernah muncul. Nilai tugas di rekap berbeda dengan di halaman tugas (B16). Semua nilai masih dari seed |
 
 ### 2.4 Orang tua
@@ -98,7 +98,7 @@ Gambaran singkat:
 | NFR-08 | Waktu penilaian otomatis | **Belum** | Fiturnya belum ada |
 | NFR-09 | Antarmuka responsif | **Sebagian** | Lulus di 320 s.d. 1440 px untuk halaman yang ada. Lebar 1920 px, halaman orang tua, dan halaman admin belum diuji |
 | NFR-10 | Dwibahasa menyeluruh | **Selesai** (halaman yang ada) | Lihat FR-UMM-01 |
-| NFR-11 | Kode rapi dan terketik | **Sebagian** | `tsc`: 0 error. `eslint src`: 0 error, 5 warning (semua di `seed.ts`). `npm run lint` gagal karena ikut memeriksa `.kilo` (B26). Belum ada migrasi Prisma |
+| NFR-11 | Kode rapi dan terketik | **Sebagian** | `tsc`: 0 error. `eslint src`: 0 error, 0 warning. `npm run lint` gagal karena ikut memeriksa `.kilo` (B26). Belum ada migrasi Prisma |
 | NFR-12 | Integritas data nilai | **Belum** | Belum ada transaksi dan constraint unik di `Submission` |
 | NFR-13 | Kompatibilitas browser | **Belum** | Belum diuji di Firefox, Edge, dan Safari |
 | NFR-14 | Portabilitas OS | **Sebagian** | Jalan di Linux. Windows dan macOS belum diuji |
@@ -133,16 +133,16 @@ Gambaran singkat:
 | B13 | **Tinggi** | `onDelete: Cascade`: menghapus guru, kelas, atau mapel ikut menghapus nilai siswa. Harus beres sebelum fitur hapus admin dibuat | `prisma/schema.prisma:125,152,154,178,205,293` dll. |
 | B14 | Rendah | **Diperbaiki** (`fix/api-foundation`). Role salah dijawab 401, seharusnya 403 | `api/teacher/data/route.ts:10`, POST `api/assignments` dan `api/quizzes` |
 | B15 | Sedang | **Diperbaiki** (`fix/api-foundation`). Kelas tidak dicek sepasang dengan mapel, sehingga konten bisa dikirim ke kelas mana pun | POST `api/materials`, `api/assignments`, `api/quizzes` |
-| B16 | Sedang | Nilai tugas yang sama tampil 99 di halaman tugas dan 85 di rekap | `api/assignments/route.ts:87-95` vs `api/grades`, `src/lib/seed.ts:231,265` |
-| B17 | Sedang | Seed kuis hanya 1 soal 1 opsi dengan nilai maksimum 50, skor acak, tanpa baris `Grade` | `src/lib/seed.ts:182-246` |
-| B18 | Sedang | Seed kelas 1-6, tahun 2024-2025, mapel bernama "Subject 1..10" | `src/lib/seed.ts:30-31`, `prisma/schema.prisma:104` |
+| B16 | Sedang | **Diperbaiki** (`chore/seed-mts`). Nilai tugas yang sama tampil 99 di halaman tugas dan 85 di rekap karena seed mengacak keduanya terpisah. Seed kini menyalin `Submission.score` ke `Grade`; alur penilaian guru nanti (langkah 12, `feat/penilaian-tugas`) wajib menulis keduanya sekaligus | `src/lib/seed.ts` |
+| B17 | Sedang | **Diperbaiki** (`chore/seed-mts`). Seed kuis hanya 1 soal 1 opsi dengan nilai maksimum 50, skor acak, tanpa baris `Grade` | `src/lib/seed.ts:182-246` |
+| B18 | Sedang | **Diperbaiki** (`chore/seed-mts`). Seed kelas 1-6, tahun 2024-2025, mapel bernama "Subject 1..10" | `src/lib/seed.ts:30-31`, `prisma/schema.prisma:104` |
 | B19 | Sedang | **Diperbaiki** (`fix/api-foundation`). Mapel atau kelas nonaktif tetap muncul di form guru | `api/teacher/data/route.ts:23-26` |
 | B20 | Rendah | **Diperbaiki** (`fix/halaman-galat`). Halaman galat NextAuth `/auth/error` tidak ada (404) | `src/lib/auth.ts:107` |
 | B21 | Rendah | **Diperbaiki** (`fix/halaman-galat`). Halaman 404 dan galat tidak dwibahasa. Metadata judul hardcode | `src/app` (tidak ada `not-found.tsx`), `src/app/layout.tsx:19-23` |
 | B22 | Rendah | **Diperbaiki** (`fix/api-foundation`). Body JSON rusak jadi 500, seharusnya 400 | tiga route POST |
 | B23 | Rendah | Form kuis memaksa tepat 4 opsi, padahal minimal 2 | `teacher/quizzes/client-page.tsx:50,80` |
 | B24 | Rendah | **Diperbaiki** (`fix/api-foundation`). `fileUrl` materi tidak dibatasi ke http/https | `api/materials/route.ts:51,85` |
-| B25 | Rendah | `prisma.config.ts` merujuk `prisma/seed.ts` yang tidak ada | `prisma.config.ts:10` |
+| B25 | Rendah | **Diperbaiki** (`chore/seed-mts`). `prisma.config.ts` merujuk `prisma/seed.ts` yang tidak ada | `prisma.config.ts:10` |
 | B26 | Rendah | `npm run lint` ikut memeriksa `.kilo/worktrees` (22 dari 24 error berasal dari sana) | konfigurasi ESLint |
 
 ## 5. Yang sedang berjalan
@@ -154,7 +154,8 @@ Gambaran singkat:
 | Fondasi API: cek akses, kepemilikan mapel, validasi materi | `fix/api-foundation` | **Selesai**, di-merge lewat PR #3 |
 | Judul login menyebut e-learning, bukan portal IPA | `fix/teks-login` | **Selesai**, di-merge lewat PR #4 |
 | Halaman galat dan dashboard sementara orang tua | `fix/halaman-galat` | **Selesai**, di-merge lewat PR #5 |
-| Sesi 8 jam dan cek status akun setiap akses | `fix/sesi-isactive` | Menunggu dicek pemilik proyek |
+| Sesi 8 jam dan cek status akun setiap akses | `fix/sesi-isactive` | **Selesai**, di-merge lewat PR #6 |
+| Data demo MTs: kelas VII-IX, kuis 10 soal, nilai tugas konsisten | `chore/seed-mts` | Menunggu dicek pemilik proyek |
 
 ## 6. Rencana kerja
 
@@ -175,8 +176,8 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 0 | Prasyarat | PR `feat/redesign-ui`, tangani B12 | | B12 | PR selesai, B12 menunggu pemilik repo |
 | 1 | Fondasi | `fix/api-foundation` | 1 | B1, B3, B4, B14, B15, B19, B22, B24 | Selesai (PR #3) |
 | 2 | Fondasi | `fix/halaman-galat` | 0,5 | B11, B20, B21 | Selesai (PR #5) |
-| 3 | Fondasi | `fix/sesi-isactive` | 0,5 | B8, NFR-03 | Menunggu dicek |
-| 4 | Fondasi | `chore/seed-mts` | 1 | B16, B17, B18, B25 | Belum mulai |
+| 3 | Fondasi | `fix/sesi-isactive` | 0,5 | B8, NFR-03 | Selesai (PR #6) |
+| 4 | Fondasi | `chore/seed-mts` | 1 | B16, B17, B18, B25 | Menunggu dicek |
 | 5 | M1 Kuis | `feat/validasi-kuis-server` | 0,75 | B7 (kuis), B10, B23 | Belum mulai |
 | 6 | M1 Kuis | `feat/penilaian-otomatis-kuis` | 1,5 | FR-UMM-02, FR-SIS-06, FR-SIS-07, NFR-12 | Belum mulai |
 | 7 | M1 Kuis | `feat/hasil-kuis-guru` | 1 | FR-GRU-07 | Belum mulai |
@@ -262,14 +263,16 @@ Hasil: login baru mendapat sesi 8 jam. Saat student1 dinonaktifkan lewat SQL, se
 
 Butuh: KT-01, KT-02, KT-07, KT-08, KT-10, dan **izin menjalankan `db:seed`**.
 
-- [ ] Kelas VII-A, VIII-A, IX-A tahun 2026/2027, dengan mapel IPA per kelas
-- [ ] Nama guru dan siswa yang wajar, lebih dari satu siswa per kelas
-- [ ] Kuis 10 soal × 4 opsi, tepat 1 kunci per soal, nilai maksimum 100, tanpa skor palsu
-- [ ] Tugas: ada yang sudah lewat tenggat, `Grade` menyalin `Submission.score`, dan sebagian ada umpan baliknya
-- [ ] Materi dokumen punya `fileUrl` atau diubah jadi materi teks. Refleksi materi dihapus
-- [ ] Perbaiki rujukan seed di `prisma.config.ts` (B25)
+- [x] Kelas VII-A, VIII-A, IX-A tahun 2026/2027, dengan mapel IPA per kelas
+- [x] Nama guru dan siswa yang wajar, lebih dari satu siswa per kelas
+- [x] Kuis 10 soal × 4 opsi, tepat 1 kunci per soal, nilai maksimum 100, tanpa skor palsu
+- [x] Tugas: ada yang sudah lewat tenggat, `Grade` menyalin `Submission.score`, dan sebagian ada umpan baliknya
+- [x] Materi dokumen punya `fileUrl` atau diubah jadi materi teks. Refleksi materi dihapus
+- [x] Perbaiki rujukan seed di `prisma.config.ts` (B25)
 
 Uji: `npm run db:seed` jalan, lalu cek jumlah baris di DB.
+
+Hasil: `npm run db:seed` dan `npx prisma db seed` sama-sama jalan. Isi database: 3 kelas (VII-A 4 siswa, VIII-A 3, IX-A 3), 10 guru dengan satu mapel masing-masing di ketiga kelas (30 baris mapel), 10 orang tua (11 tautan, `parent1` punya dua anak). Materi 12 (semua teks, 11 terbit, 1 draf). Kuis 4 x 10 soal x 4 opsi, tepat 1 kunci, nilai maksimum 100, tanpa pengerjaan. Tugas 5 (2 sudah lewat tenggat pukul 23.59), 7 pengumpulan (1 terlambat), 5 nilai yang sama persis dengan `Submission.score`, 4 dengan umpan balik. Kolom `Submission.materialId` (refleksi materi, KT-10) dihapus dari skema. Materi VIDEO dan PDF menunggu langkah unggah berkas.
 
 #### Langkah 5. `feat/validasi-kuis-server`
 

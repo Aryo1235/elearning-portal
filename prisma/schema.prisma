@@ -101,7 +101,7 @@ model ParentStudent {
 model Class {
   id           String   @id @default(uuid())
   name         String
-  gradeLevel   Int      @db.Integer // Grade 1-6
+  gradeLevel   Int      @db.Integer // Tingkat 7, 8, atau 9 (VII-IX, KT-07)
   academicYear String
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
@@ -157,9 +157,6 @@ model Material {
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
 
-  // Relations
-  submissions Submission[]
-  
   @@index([subjectId])
   @@index([teacherId])
   @@index([classId])
@@ -257,8 +254,6 @@ model Submission {
   assignment     Assignment? @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   quizId         String?
   quiz           Quiz? @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  materialId     String?
-  material       Material? @relation(fields: [materialId], references: [id], onDelete: Cascade)
   submissionText String?
   fileUrl        String?
   score          Int?
@@ -272,7 +267,6 @@ model Submission {
   @@index([studentId])
   @@index([assignmentId])
   @@index([quizId])
-  @@index([materialId])
 }
 
 model Grade {

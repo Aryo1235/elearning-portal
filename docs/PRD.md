@@ -242,7 +242,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-ADM-03 | Kelola data siswa + penempatan kelas | M | Belum | Sama seperti di atas |
 | FR-ADM-04 | Kelola data orang tua + hubungkan ke siswa [Turunan untuk penghubungan] | M | Belum | Tabel `ParentStudent` sudah ada, belum ada UI/API |
 | FR-ADM-05 | Kelola data mata pelajaran | M | Belum | `Subject` wajib terikat ke satu kelas |
-| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Belum | Seed mengisi `gradeLevel` 1-6 |
+| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Belum | Seed sudah memakai VII-A, VIII-A, IX-A (`gradeLevel` 7-9); halaman dan validasi belum ada |
 | FR-GRU-01 | Login Guru | M | Selesai | |
 | FR-GRU-02 | Kelola materi (dokumen/video/teks) | M | Sebagian | Daftar, lihat, dan buat materi berjalan (B1 diperbaiki di `fix/api-foundation`, masukan divalidasi zod). Tidak ada edit, hapus, maupun unggah file |
 | FR-GRU-03 | Buat dan kelola tugas | M | Sebagian | Buat dan lihat berjalan. Tombol lihat/hapus tanpa fungsi. Tidak ada PUT/DELETE |
@@ -272,13 +272,13 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 
 | Fitur | Prioritas | Status | Catatan |
 |---|---|---|---|
-| Unggah berkas sungguhan (materi dokumen dan tugas bertipe FILE/BOTH) ke penyimpanan server | M | Belum | Bagian dari kriteria FR-SIS-04 di SRS (tipe FILE wajib berkas, tipe/ukuran dibatasi NFR-16) dan FR-GRU-02. Seed sudah membuat tugas bertipe FILE. Dokumen disimpan di folder lokal server, video cukup lewat tautan (KT-09). Dikerjakan di M3 dan M5 |
+| Unggah berkas sungguhan (materi dokumen dan tugas bertipe FILE/BOTH) ke penyimpanan server | M | Belum | Bagian dari kriteria FR-SIS-04 di SRS (tipe FILE wajib berkas, tipe/ukuran dibatasi NFR-16) dan FR-GRU-02. Seed sementara hanya membuat tugas TEXT dan BOTH sampai unggah berkas ada. Dokumen disimpan di folder lokal server, video cukup lewat tautan (KT-09). Dikerjakan di M3 dan M5 |
 | Statistik nyata di dashboard admin, guru, siswa | S | Belum | Semua angka saat ini `0` hardcode |
 | Timer hitung mundur kuis | M | Belum | Bagian dari kriteria c FR-SIS-05 di SRS: bila kuis punya `timeLimit`, hitung mundur berjalan dan kuis terkirim otomatis saat waktu habis [Asumsi]. Saat ini teks statis "(Demo)". Dikerjakan di M1 |
 | Ekspor nilai ke CSV untuk guru | C | Belum | Tombol ada, tanpa fungsi |
 | Filter nilai di halaman guru | C | Belum | Tombol ada, tanpa fungsi |
 | Hapus tautan `/admin/analytics` dan ganti dengan angka ringkas di dashboard admin (KT-15) | S | Belum | Tautan ada di `src/components/navigation.tsx:40` dan `src/app/dashboard/admin/client-page.tsx:108`, halamannya tidak ada. Halaman analitik tidak dibangun. Dikerjakan di M4 |
-| Nilai huruf (A/B/C/D) | W | Data seed saja | Tidak dibahas skripsi |
+| Nilai huruf (A/B/C/D) | W | Tidak dipakai (seed tidak mengisi) | Tidak dibahas skripsi |
 | Pembayaran SPP, absensi biometrik | W | - | Di luar cakupan (Bab 1.6) |
 
 ### 7.3 Kebutuhan nonfungsional (Bab 3.2.2)
@@ -309,10 +309,10 @@ Kebutuhan nonfungsional lain di SRS (keamanan, kinerja, usability, keandalan, ba
 | G8 | Hak akses sesuai role | **Diperbaiki untuk halaman** di `feat/redesign-ui` (`requireAdmin()`, `requireTeacher()`, `requireStudent()` dipanggil). Belum ada `middleware.ts`. Dulu: `requireAdmin()` dikomentari sehingga dashboard admin terbuka untuk siapa saja. Halaman materi guru dan siswa tidak memanggil guard. Tidak ada `middleware.ts` | `src/app/dashboard/admin/page.tsx:5`, `src/app/teacher/materials/page.tsx:5`, `src/app/student/materials/page.tsx:5` |
 | G9 | Guru mengelola materi dokumen/video/teks | Buat materi selalu gagal: form tidak mengirim `subjectId`/`classId` (400), dan cek kepemilikan membandingkan `Subject.teacherId` (TeacherProfile.id) dengan `User.id` (403). Tidak ada unggah file | `src/app/teacher/materials/page.tsx`, `src/app/api/materials/route.ts:56-70`, `prisma/schema.prisma:126-127` |
 | G10 | "Kelola" materi, tugas, kuis (tambah, ubah, hapus) | Tidak ada endpoint PUT/PATCH/DELETE. Tombol edit/hapus tanpa handler | `src/app/teacher/materials/page.tsx:197-210`, `src/app/teacher/assignments/client-page.tsx:205-210`, `src/app/teacher/quizzes/client-page.tsx:236-241` |
-| G11 | Siswa kelas VII, VIII, IX | Seed membuat `gradeLevel` 1-6. Komentar schema "Grade 1-6". Teks UI bertema sekolah dasar | `src/lib/seed.ts:31`, `prisma/schema.prisma:104`, `src/lib/dictionaries/id.ts:35`, `src/app/layout.tsx:10` |
+| G11 | Siswa kelas VII, VIII, IX | Seed dan komentar schema sudah 7-9 (`chore/seed-mts`). Validasi aplikasi belum ada | `src/lib/dictionaries/id.ts:35`, `src/app/layout.tsx:10` |
 | G12 | Kuis pilihan ganda dengan satu kunci jawaban | Enum `QuestionType` juga memuat `TRUE_FALSE` dan `SHORT_ANSWER`. API tidak memvalidasi tepat satu kunci per soal | `prisma/schema.prisma` (enum QuestionType), `src/app/api/quizzes/route.ts` |
-| G13 | Nilai kuis skala 0-100 | Seed mengisi `Quiz.maxScore = 50`, `passingScore = 30`, dan skor kuis acak 30-49. `Question.score = 10` adalah bobot yang tidak dipakai rumus skripsi | `src/lib/seed.ts:182-183`, `src/app/teacher/quizzes/client-page.tsx:110` |
-| G14 | Seed kuis layak diuji | Setiap kuis hanya punya 1 soal dengan 1 opsi yang sekaligus kunci | `src/lib/seed.ts:206-217` |
+| G13 | Nilai kuis skala 0-100 | Seed sudah `maxScore = 100` tanpa skor kuis palsu (`chore/seed-mts`). Form guru masih bisa mengubah `maxScore`. `Question.score = 10` adalah bobot yang tidak dipakai rumus skripsi | `src/app/teacher/quizzes/client-page.tsx:110` |
+| G14 | Seed kuis layak diuji | **Selesai** (`chore/seed-mts`): 4 kuis, masing-masing 10 soal dengan 4 opsi dan tepat 1 kunci | `src/lib/seed.ts` |
 | G15 | Antarmuka dwibahasa | Switcher ada, tetapi halaman materi, kuis, dan nilai memakai teks Inggris tetap | `src/app/student/quizzes/client-page.tsx`, `src/app/student/grades/client-page.tsx`, `src/app/teacher/materials/page.tsx` |
 | G16 | Respons akses ditolak yang jelas (relevan untuk Black Box Testing) | **Ditutup** di `fix/api-foundation` (`src/lib/api-guard.ts`). Dulu: `requireX()` dipanggil di dalam `try/catch` di API, sehingga akses tanpa izin dibalas 500, bukan 401/403 | `src/app/api/materials/route.ts`, `src/app/api/student/materials/route.ts` |
 
@@ -461,12 +461,12 @@ Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-23). Tabel i
 | ID | Topik | Opsi | Rekomendasi sementara [Usulan] | Terdampak di PRD |
 |---|---|---|---|---|
 | KT-01 | Tipe soal `TRUE_FALSE` dan `SHORT_ANSWER` di enum `QuestionType`. Skripsi hanya membahas pilihan ganda satu kunci | a) Hapus `TRUE_FALSE` dan `SHORT_ANSWER`. b) Pertahankan `TRUE_FALSE` sebagai pilihan ganda 2 opsi (dinilai algoritma yang sama) dan tambahkan penjelasan ke skripsi. c) Pertahankan `SHORT_ANSWER` dengan penilaian manual dan tambahkan penjelasan ke skripsi | a), paling aman terhadap skripsi | G12, M1 |
-| KT-02 | Skala nilai kuis: seed memakai `maxScore = 50` dan `Question.score = 10` (bobot), sedangkan rumus skripsi menghasilkan 0-100 tanpa bobot | a) `maxScore` tetap 100, `Question.score` diabaikan/dihapus. b) Pakai bobot dan ubah rumus di skripsi | a), agar sesuai Bab 3.3 | G13, M1, M5 |
+| KT-02 | Skala nilai kuis: seed lama memakai `maxScore = 50` dan `Question.score = 10` (bobot), sedangkan rumus skripsi menghasilkan 0-100 tanpa bobot | a) `maxScore` tetap 100, `Question.score` diabaikan/dihapus. b) Pakai bobot dan ubah rumus di skripsi | a), agar sesuai Bab 3.3 | G13, M1, M5 |
 | KT-03 | Pembulatan nilai. `Submission.score` bertipe `Int`, sedangkan rumus dapat menghasilkan pecahan (mis. 2/3 x 100) | a) Bulatkan ke bilangan bulat terdekat. b) Ubah ke Float/Decimal 2 desimal | a) untuk `Submission.score`, 2 desimal untuk `Grade.percentage` | M1, K2 |
 | KT-04 | Pengerjaan ulang kuis | a) Satu kali. b) Boleh ulang, nilai tertinggi. c) Boleh ulang, nilai terakhir. d) Diatur guru per kuis | a), paling sederhana dan mudah diuji | M1, R5 |
 | KT-05 | Pengumpulan tugas setelah deadline | a) Diterima dan ditandai terlambat (`isLate`). b) Ditolak. c) Diatur guru per tugas. d) Diterima dengan pengurangan nilai | a), memakai field yang sudah ada dan tetap memberi informasi ke orang tua | US-GRU-04, 6.2, M3 |
 | KT-06 | Pengumpulan ulang tugas | a) Boleh menimpa sebelum dinilai. b) Hanya satu kali | a) | M3, R5 |
-| KT-07 | Tingkat kelas dan relasi siswa-kelas. Data saat ini 1-6 (SD) dengan relasi M:N, skripsi VII-IX | a) Validasi `gradeLevel` ∈ {7, 8, 9}. b) Enum `GradeLevel`. Untuk relasi: pertahankan M:N atau ubah ke N:1 | a), pertahankan M:N dengan aturan satu kelas aktif per siswa | US-ADM-06, M5, Asumsi 1 |
+| KT-07 | Tingkat kelas dan relasi siswa-kelas. Seed kini VII-IX (dulu 1-6) dengan relasi M:N, skripsi VII-IX | a) Validasi `gradeLevel` ∈ {7, 8, 9}. b) Enum `GradeLevel`. Untuk relasi: pertahankan M:N atau ubah ke N:1 | a), pertahankan M:N dengan aturan satu kelas aktif per siswa | US-ADM-06, M5, Asumsi 1 |
 | KT-08 | Model mata pelajaran. `Subject` terikat ke satu kelas, sehingga IPA di tiga tingkat menjadi tiga record | a) Pertahankan (mapel = mapel per kelas). b) Pisah master `Subject` dan tabel pengampu `ClassSubject` | a), jelaskan di kamus data | M4, Asumsi 4 |
 | KT-09 | Penyimpanan berkas dan batas unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video | 7.2, M3, M5, R6 |
 | KT-10 | Tipe materi `IMAGE` dan "refleksi materi" (tidak disebut skripsi) | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi. `IMAGE` boleh dipertahankan sebagai dokumen | M5 |
@@ -491,7 +491,7 @@ Semua akun memakai password **`demo123`**. Di form login, pilih role yang sesuai
 | Siswa | `student1@school.com` s.d. `student10@school.com` | 10 |
 | Orang Tua | `parent1@school.com` s.d. `parent10@school.com` | 10 |
 
-Relasi seed: `parentN` terhubung ke `studentN`. Siswa ke-N ditempatkan di kelas ke-N. Selama M5 belum selesai, data kelas masih bertingkat 1-6 dan login orang tua masih berakhir di 404.
+Relasi seed: kelas VII-A berisi `student1` s.d. `student4`, VIII-A berisi `student5` s.d. `student7`, IX-A berisi `student8` s.d. `student10`. Setiap guru mengampu satu mapel di ketiga kelas; `teacher1` mengampu IPA dan memegang sebagian besar materi, tugas, dan kuis demo, `teacher2` Matematika. `parentN` terhubung ke `studentN`, dan `parent1` juga terhubung ke `student8` untuk menguji orang tua dengan dua anak (KT-23).
 
 ### 12.2 Cara menjalankan (lingkungan lokal)
 
