@@ -1,6 +1,6 @@
 'use client'
 
-import { Plus } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
 import { DurationDate } from '@/components/deadline'
@@ -12,41 +12,35 @@ import { Row, RowList } from '@/components/ui/rows'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { StatusText } from '@/components/ui/status'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
+import { QUIZ_LIMITS } from '@/lib/schemas/limits'
 import { useFetch } from '@/lib/use-fetch'
 import type { TeacherOptions, TeacherQuiz } from '@/types/api'
 
 interface QuestionDraft {
   questionText: string
   questionType: 'MULTIPLE_CHOICE'
-  score: number
   answers: { answerText: string; isCorrect: boolean }[]
 }
 
 // Angka disimpan sebagai '' saat field dikosongkan, supaya guru bisa menghapus lalu mengetik ulang tanpa "0" tertinggal.
+// Batas waktu kosong berarti kuis tanpa batas waktu. Nilai maksimal selalu 100 (KT-02), KKM ikut mapel (KT-13).
 type NumberValue = number | ''
 
 interface FormState {
   title: string
   description: string
   subjectId: string
-  classId: string
   timeLimit: NumberValue
-  maxScore: NumberValue
-  passingScore: NumberValue
 }
-
-type NumberKey = 'timeLimit' | 'maxScore' | 'passingScore'
 
 const emptyForm: FormState = {
   title: '',
   description: '',
   subjectId: '',
-  classId: '',
   timeLimit: 30,
-  maxScore: 100,
-  passingScore: 60,
 }
 
+// Default 4 pilihan; guru boleh 2 sampai 6 (B23).
 const emptyQuestion = { text: '', correct: 0, options: ['', '', '', ''] }
 
 const pad = (n: number) => (n < 10 ? `0${n}` : String(n))
@@ -63,29 +57,44 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
   // Gagal menyimpan (ditampilkan di atas tombol simpan) dan error soal (di bawah field pertanyaan) dipisah.
   const [error, setError] = useState('')
   const [questionError, setQuestionError] = useState('')
-  const [passingError, setPassingError] = useState('')
   const [saving, setSaving] = useState(false)
 
   const openForm = () => {
     const first = options.data?.subjects[0]
-    setForm({ ...emptyForm, subjectId: first?.id ?? '', classId: first?.classId ?? '' })
+    setForm({ ...emptyForm, subjectId: first?.id ?? '' })
     setQuestions([])
     setDraft(emptyQuestion)
     setError('')
     setQuestionError('')
-    setPassingError('')
     setOpen(true)
   }
 
-  const draftComplete = draft.text.trim() !== '' && draft.options.every((o) => o.trim() !== '')
+  const filledOptions = draft.options.map((o) => o.trim().toLocaleLowerCase())
+  // Pilihan kembar membuat soal ambigu, dan server juga menolaknya.
+  const draftDuplicate = filledOptions.every((o) => o !== '') && new Set(filledOptions).size !== filledOptions.length
+  const draftComplete = draft.text.trim() !== '' && filledOptions.every((o) => o !== '') && !draftDuplicate
   const draftStarted = draft.text.trim() !== '' || draft.options.some((o) => o.trim() !== '')
 
   const toQuestion = (): QuestionDraft => ({
     questionText: draft.text.trim(),
     questionType: 'MULTIPLE_CHOICE',
-    score: 10,
     answers: draft.options.map((answerText, i) => ({ answerText: answerText.trim(), isCorrect: i === draft.correct })),
   })
+
+  const addOption = () => {
+    if (draft.options.length >= QUIZ_LIMITS.maxOptions) return
+    setDraft({ ...draft, options: [...draft.options, ''] })
+    requestAnimationFrame(() => document.getElementById(`q-option-${draft.options.length}`)?.focus())
+  }
+
+  const removeOption = (index: number) => {
+    if (draft.options.length <= QUIZ_LIMITS.minOptions) return
+    const options = draft.options.filter((_, i) => i !== index)
+    // Kunci ikut bergeser bila pilihan di atasnya dihapus; bila kunci yang dihapus, kunci kembali ke pilihan pertama.
+    const correct = index === draft.correct ? 0 : index < draft.correct ? draft.correct - 1 : draft.correct
+    setDraft({ ...draft, options, correct })
+    requestAnimationFrame(() => document.getElementById(`q-option-${Math.min(index, options.length - 1)}`)?.focus())
+  }
 
   const addQuestion = () => {
     if (!draftComplete) return
@@ -101,14 +110,17 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
   }
 
   // Bila options dimuat ulang setelah dialog terbuka, form belum punya mapel; pakai mapel pertama.
-  const firstSubject = options.data?.subjects[0]
-  const subjectId = form.subjectId || firstSubject?.id || ''
-  const classId = form.subjectId ? form.classId : firstSubject?.classId || ''
+  // Kelas tidak dikirim: server mengambilnya dari mapel.
+  const subjectId = form.subjectId || options.data?.subjects[0]?.id || ''
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     // Soal yang sudah ditulis lengkap tapi belum ditambahkan ikut disimpan, supaya tidak hilang diam-diam.
     const allQuestions = draftComplete ? [...questions, toQuestion()] : questions
+    if (draftDuplicate) {
+      focusQuestion(dict.quizzes.draftDuplicate)
+      return
+    }
     if (draftStarted && !draftComplete) {
       focusQuestion(fill(dict.quizzes.draftIncomplete, { n: questions.length + 1 }))
       return
@@ -117,21 +129,29 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
       focusQuestion(dict.quizzes.needQuestion)
       return
     }
-    if (Number(form.passingScore) > Number(form.maxScore)) {
-      setPassingError(dict.quizzes.passingTooHigh)
-      document.getElementById('q-passingScore')?.focus()
-      return
-    }
     setSaving(true)
     setError('')
     setQuestionError('')
-    setPassingError('')
     try {
       const response = await fetch('/api/quizzes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, subjectId, classId, questions: allQuestions }),
+        body: JSON.stringify({
+          title: form.title,
+          description: form.description,
+          subjectId,
+          timeLimit: form.timeLimit === '' ? null : form.timeLimit,
+          questions: allQuestions,
+        }),
       })
+      if (response.status === 400) {
+        setError(dict.quizzes.errorInvalid)
+        return
+      }
+      if (response.status === 403) {
+        setError(dict.quizzes.errorForbidden)
+        return
+      }
       if (!response.ok) throw new Error(String(response.status))
       setOpen(false)
       list.reload()
@@ -155,26 +175,6 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
       : dict.quizzes.teacherSubtitle
 
   const hasSubjects = (options.data?.subjects.length ?? 0) > 0
-
-  const numberField = (key: NumberKey, label: string, fieldError?: string) => (
-    <Field id={`q-${key}`} label={label} required error={fieldError}>
-      <input
-        id={`q-${key}`}
-        type="number"
-        inputMode="numeric"
-        min={key === 'passingScore' ? 0 : 1}
-        required
-        value={form[key]}
-        aria-invalid={fieldError ? true : undefined}
-        aria-describedby={fieldError ? `q-${key}-error` : undefined}
-        onChange={(e) => {
-          setForm({ ...form, [key]: e.target.value === '' ? '' : Number(e.target.value) })
-          if (key !== 'timeLimit') setPassingError('')
-        }}
-        className={controlClass}
-      />
-    </Field>
-  )
 
   const group = (id: string, heading: string, items: TeacherQuiz[]) =>
     items.length > 0 && (
@@ -238,13 +238,14 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
 
       <Dialog
         open={open}
-        onClose={() => setOpen(false)}
+        // Selama menyimpan, dialog tidak bisa ditutup supaya respons lama tidak menimpa form baru.
+        onClose={() => !saving && setOpen(false)}
         title={dict.quizzes.createTitle}
         description={hasSubjects ? dict.quizzes.createLead : undefined}
         size="lg"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setOpen(false)}>
+            <Button variant="secondary" onClick={() => setOpen(false)} disabled={saving}>
               {dict.common.cancel}
             </Button>
             <Button type="submit" form="quiz-form" disabled={saving || !hasSubjects}>
@@ -263,6 +264,7 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
               <input
                 id="q-title"
                 required
+                maxLength={QUIZ_LIMITS.title}
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 className={controlClass}
@@ -273,23 +275,33 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
                 id="q-subject"
                 options={options.data!}
                 value={subjectId}
-                onChange={(subjectId, classId) => setForm({ ...form, subjectId, classId })}
+                onChange={(subjectId) => setForm({ ...form, subjectId })}
               />
             </Field>
             <Field id="q-description" label={dict.quizzes.fieldDescription}>
               <textarea
                 id="q-description"
                 rows={2}
+                maxLength={QUIZ_LIMITS.description}
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 className={textareaClass}
               />
             </Field>
-            <div className="grid gap-6 sm:grid-cols-3 sm:gap-4">
-              {numberField('timeLimit', dict.quizzes.fieldTime)}
-              {numberField('maxScore', dict.quizzes.fieldMaxScore)}
-              {numberField('passingScore', dict.quizzes.fieldPassing, passingError || undefined)}
-            </div>
+            <Field id="q-timeLimit" label={dict.quizzes.fieldTime} hint={dict.quizzes.fieldTimeHint}>
+              <input
+                id="q-timeLimit"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={QUIZ_LIMITS.maxTimeLimit}
+                step={1}
+                value={form.timeLimit}
+                aria-describedby="q-timeLimit-hint"
+                onChange={(e) => setForm({ ...form, timeLimit: e.target.value === '' ? '' : Number(e.target.value) })}
+                className={`${controlClass} sm:max-w-[200px]`}
+              />
+            </Field>
 
             <section aria-labelledby="q-questions-heading" className="border-t border-rule pt-6">
               <h3
@@ -341,16 +353,22 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
                   <textarea
                     id="q-new-text"
                     rows={2}
+                    maxLength={QUIZ_LIMITS.questionText}
                     value={draft.text}
                     aria-invalid={questionError ? true : undefined}
                     aria-describedby={questionError ? 'q-new-text-error' : undefined}
-                    onChange={(e) => setDraft({ ...draft, text: e.target.value })}
+                    onChange={(e) => {
+                      setDraft({ ...draft, text: e.target.value })
+                      setQuestionError('')
+                    }}
                     className={textareaClass}
                   />
                 </Field>
                 <fieldset>
                   <legend className="text-[13px] leading-[18px] font-medium text-ink">{dict.quizzes.optionsLegend}</legend>
-                  <p className="mt-1 mb-3 text-sm leading-[22px] text-muted">{dict.quizzes.optionsHint}</p>
+                  <p className="mt-1 mb-3 text-sm leading-[22px] text-muted">
+                    {fill(dict.quizzes.optionsHint, { min: QUIZ_LIMITS.minOptions, max: QUIZ_LIMITS.maxOptions })}
+                  </p>
                   <div className="space-y-3">
                     {draft.options.map((option, i) => (
                       <div key={i} className="flex items-center gap-2">
@@ -365,19 +383,38 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
                           />
                         </label>
                         <input
+                          id={`q-option-${i}`}
                           value={option}
+                          maxLength={QUIZ_LIMITS.answerText}
                           aria-label={fill(dict.quizzes.fieldOption, { n: i + 1 })}
                           placeholder={fill(dict.quizzes.fieldOption, { n: i + 1 })}
                           onChange={(e) => {
                             const next = [...draft.options]
                             next[i] = e.target.value
                             setDraft({ ...draft, options: next })
+                            setQuestionError('')
                           }}
                           className={controlClass}
                         />
+                        {draft.options.length > QUIZ_LIMITS.minOptions && (
+                          <button
+                            type="button"
+                            onClick={() => removeOption(i)}
+                            aria-label={fill(dict.quizzes.removeOption, { n: i + 1 })}
+                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-danger focus-visible:outline-2 focus-visible:outline-ink"
+                          >
+                            <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                          </button>
+                        )}
                       </div>
                     ))}
                   </div>
+                  {draft.options.length < QUIZ_LIMITS.maxOptions && (
+                    <Button variant="link" onClick={addOption} className="mt-3">
+                      <Plus className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                      {dict.quizzes.addOption}
+                    </Button>
+                  )}
                 </fieldset>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
                   <Button
@@ -389,9 +426,10 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
                   >
                     {dict.quizzes.addQuestion}
                   </Button>
-                  {!draftComplete && (
-                    <p id="q-draft-hint" className="text-sm leading-[22px] text-muted">
-                      {dict.quizzes.draftHint}
+                  {/* Pesan pilihan kembar tidak diulang bila sudah tampil sebagai galat di atas. */}
+                  {!draftComplete && !(draftDuplicate && questionError) && (
+                    <p id="q-draft-hint" className={draftDuplicate ? 'text-sm leading-[22px] text-danger' : 'text-sm leading-[22px] text-muted'}>
+                      {draftDuplicate ? dict.quizzes.draftDuplicate : dict.quizzes.draftHint}
                     </p>
                   )}
                 </div>

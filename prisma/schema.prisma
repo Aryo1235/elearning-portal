@@ -125,6 +125,9 @@ model Subject {
   class       Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
   teacherId   String?
   teacher     TeacherProfile? @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  // KKM (Kriteria Ketuntasan Minimal) mapel ini, skala 0-100. 75 adalah angka sementara
+  // sampai sekolah memberi angka resmi (KT-13).
+  kkm         Int      @default(75)
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -229,6 +232,7 @@ model Question {
 
   // Relations
   answers        Answer[]
+  quizAnswers    QuizAnswer[]
   
   @@index([quizId])
 }
@@ -241,6 +245,8 @@ model Answer {
   isCorrect    Boolean  @default(false)
   orderIndex   Int      @default(0)
   createdAt    DateTime @default(now())
+
+  quizAnswers  QuizAnswer[]
 
   @@index([questionId])
   @@index([isCorrect])
@@ -264,9 +270,32 @@ model Submission {
   gradedAt       DateTime?
   isLate         Boolean  @default(false)
 
+  // Jawaban per soal untuk pengerjaan kuis (jawaban_siswa[i] di pseudocode skripsi).
+  quizAnswers    QuizAnswer[]
+
+  // Satu pengerjaan per siswa per kuis (KT-04). Baris tugas punya quizId null, jadi tidak terkena.
+  @@unique([studentId, quizId])
   @@index([studentId])
   @@index([assignmentId])
   @@index([quizId])
+}
+
+// Jawaban siswa untuk satu soal dalam satu pengerjaan kuis.
+// answerId null berarti soal tidak dijawab (dihitung salah).
+// isCorrect disimpan saat dinilai supaya hasil tetap bisa diaudit.
+model QuizAnswer {
+  id           String     @id @default(uuid())
+  submissionId String
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  questionId   String
+  question     Question   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answerId     String?
+  answer       Answer?    @relation(fields: [answerId], references: [id], onDelete: SetNull)
+  isCorrect    Boolean
+  createdAt    DateTime   @default(now())
+
+  @@unique([submissionId, questionId])
+  @@index([questionId])
 }
 
 model Grade {
@@ -319,8 +348,7 @@ enum SubmissionType {
   BOTH
 }
 
+// Hanya pilihan ganda dengan satu kunci (KT-01).
 enum QuestionType {
   MULTIPLE_CHOICE
-  TRUE_FALSE
-  SHORT_ANSWER
 }

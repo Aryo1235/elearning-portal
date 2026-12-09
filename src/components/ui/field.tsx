@@ -33,7 +33,11 @@ export function Field({ id, label, required, error, hint, children, className }:
         {required && <span className="ml-1 font-normal text-muted">{dict.common.required}</span>}
       </label>
       {children}
-      {hint && !error && <p className="mt-2 text-sm leading-[22px] text-muted">{hint}</p>}
+      {hint && !error && (
+        <p id={`${id}-hint`} className="mt-2 text-sm leading-[22px] text-muted">
+          {hint}
+        </p>
+      )}
       {error && (
         <p id={`${id}-error`} className="mt-2 text-sm leading-[22px] text-danger">
           {error}

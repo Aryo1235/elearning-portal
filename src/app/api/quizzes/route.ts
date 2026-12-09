@@ -1,32 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { jsonError, readJson, requireApiRole } from '@/lib/api-guard'
+import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
 import { findWritableSubject } from '@/lib/ownership'
-
-// Bentuk body sementara. Validasi zod untuk kuis menyusul di feat/validasi-kuis-server (B7, B10).
-interface QuizAnswerInput {
-  answerText: string
-  isCorrect: boolean
-}
-interface QuizQuestionInput {
-  questionText: string
-  questionType: 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'SHORT_ANSWER'
-  score: string | number
-  answers: QuizAnswerInput[]
-}
-interface QuizBody {
-  title: string
-  description?: string
-  subjectId?: unknown
-  timeLimit?: string | number
-  maxScore?: string | number
-  passingScore?: string | number
-  questions: QuizQuestionInput[]
-}
-
-/** Hanya nilai yang benar-benar kosong yang dianggap tidak diisi; angka 0 tetap 0. */
-const toInt = (value: unknown) =>
-  value === undefined || value === null || value === '' ? undefined : parseInt(String(value), 10)
+import { createQuizSchema } from '@/lib/schemas/quiz'
 
 export async function GET() {
   const { user, response } = await requireApiRole(['TEACHER', 'STUDENT'])
@@ -93,7 +69,9 @@ export async function GET() {
               name: true
             }
           },
+          // Soal yang dinonaktifkan tidak dikirim ke siswa dan tidak ikut dinilai.
           questions: {
+            where: { isActive: true },
             select: {
               id: true,
               questionText: true,
@@ -145,50 +123,47 @@ export async function POST(request: Request) {
 
   const json = await readJson(request)
   if (json.response) return json.response
-  const data = (json.body ?? {}) as QuizBody
-  if (typeof data.subjectId !== 'string' || !data.subjectId) {
-    return jsonError(400, 'Validation failed', { fields: { subjectId: 'Subject is required' } })
-  }
+
+  const parsed = createQuizSchema.safeParse(json.body)
+  if (!parsed.success) return validationError(parsed.error)
+  const input = parsed.data
 
   try {
-    const subject = await findWritableSubject(user, data.subjectId)
+    const subject = await findWritableSubject(user, input.subjectId)
     if (!subject) {
       return jsonError(403, 'You do not have permission to create quizzes for this subject')
     }
 
-    const { title, description, timeLimit, maxScore, passingScore, questions } = data
-
-    // Create quiz with nested questions and answers
     const quiz = await prisma.quiz.create({
       data: {
-        title,
-        description,
+        title: input.title,
+        description: input.description,
         subjectId: subject.id,
         classId: subject.classId,
         teacherId: user.id,
-        timeLimit: toInt(timeLimit) ?? null,
-        maxScore: toInt(maxScore),
-        passingScore: toInt(passingScore),
+        timeLimit: input.timeLimit ?? null,
+        // Nilai kuis selalu skala 0-100 (KT-02).
+        maxScore: 100,
         isActive: true,
         questions: {
-          create: questions.map((q, index) => ({
+          create: input.questions.map((q, index) => ({
             questionText: q.questionText,
             questionType: q.questionType,
-            score: parseInt(String(q.score)),
             orderIndex: index,
             answers: {
               create: q.answers.map((a, aIndex) => ({
                 answerText: a.answerText,
                 isCorrect: a.isCorrect,
-                orderIndex: aIndex
-              }))
-            }
-          }))
-        }
-      }
+                orderIndex: aIndex,
+              })),
+            },
+          })),
+        },
+      },
+      include: { _count: { select: { questions: true } } },
     })
 
-    return NextResponse.json(quiz)
+    return NextResponse.json(quiz, { status: 201 })
   } catch (error) {
     console.error('Error creating quiz:', error)
     return jsonError(500, 'Internal Server Error')

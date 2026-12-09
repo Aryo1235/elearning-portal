@@ -247,8 +247,8 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-GRU-02 | Kelola materi (dokumen/video/teks) | M | Sebagian | Daftar, lihat, dan buat materi berjalan (B1 diperbaiki di `fix/api-foundation`, masukan divalidasi zod). Tidak ada edit, hapus, maupun unggah file |
 | FR-GRU-03 | Buat dan kelola tugas | M | Sebagian | Buat dan lihat berjalan. Tombol lihat/hapus tanpa fungsi. Tidak ada PUT/DELETE |
 | FR-GRU-04 | Tentukan deadline tugas | M | Sebagian | Deadline bisa diisi saat membuat tugas, tetapi tidak bisa diubah |
-| FR-GRU-05 | Buat dan kelola kuis pilihan ganda | M | Sebagian | Buat kuis berjalan (4 opsi per soal). Tidak ada edit/hapus dan tidak ada validasi input |
-| FR-GRU-06 | Tentukan kunci jawaban | M | Sebagian | Radio kunci ada di form. API tidak memastikan tepat satu kunci per soal |
+| FR-GRU-05 | Buat dan kelola kuis pilihan ganda | M | Sebagian | Buat kuis berjalan dengan 2-6 opsi per soal dan validasi server lengkap (`feat/validasi-kuis-server`). Belum ada ubah/hapus |
+| FR-GRU-06 | Tentukan kunci jawaban | M | Selesai | Radio kunci di form; server menolak soal tanpa tepat satu kunci (`feat/validasi-kuis-server`) |
 | FR-GRU-07 | Lihat hasil dan nilai kuis siswa | M | Belum | Hanya jumlah submission (`_count`) |
 | FR-GRU-08 | Nilai tugas + umpan balik | M | Belum | Kolom `feedback` ada, tidak ada form maupun endpoint |
 | FR-SIS-01 | Login Siswa | M | Selesai | |
@@ -264,8 +264,8 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-ORT-03 | Pantau ketuntasan tugas anak | M | Belum | Sama seperti di atas |
 | FR-ORT-04 | Lihat nilai anak | M | Belum | Sama seperti di atas |
 | FR-UMM-01 | Dwibahasa ID/EN | M | Selesai | Semua halaman yang ada memakai kamus `id`/`en`, default Indonesia, pilihan tersimpan (diuji di `feat/redesign-ui`) |
-| FR-UMM-02 | Penilaian otomatis kuis PG | M | Belum | Tidak ada kode grading. Tidak ada tabel jawaban per soal |
-| FR-UMM-03 | Kontrol akses berbasis role [Turunan] | M | Sebagian | Semua halaman yang ada memakai `requireX()` (dashboard admin dan dua halaman materi diperbaiki di `feat/redesign-ui`). Semua route API kini membalas 401 tanpa sesi dan 403 untuk role salah (`fix/api-foundation`). Celah tersisa: validasi field tugas/kuis (B7), sesi tidak dicek ulang (B8), orang tua belum punya halaman, tanpa middleware |
+| FR-UMM-02 | Penilaian otomatis kuis PG | M | Belum | Tidak ada kode grading. Tabel jawaban per soal `QuizAnswer` sudah dibuat (`feat/validasi-kuis-server`) |
+| FR-UMM-03 | Kontrol akses berbasis role [Turunan] | M | Sebagian | Semua halaman yang ada memakai `requireX()` (dashboard admin dan dua halaman materi diperbaiki di `feat/redesign-ui`). Semua route API kini membalas 401 tanpa sesi dan 403 untuk role salah (`fix/api-foundation`). Celah tersisa: validasi field tugas (B7 bagian tugas), orang tua belum punya halaman data, tanpa middleware. Sesi dicek ulang sejak `fix/sesi-isactive`; validasi kuis sejak `feat/validasi-kuis-server` |
 | FR-UMM-04 | Logout [Turunan] | M | Selesai | Keluar dari sidebar atau menu akun mengarah ke `/auth/login`; halaman terproteksi setelahnya dialihkan ke login (diuji di `feat/redesign-ui`) |
 
 ### 7.2 Fitur pendukung di luar katalog
@@ -310,8 +310,8 @@ Kebutuhan nonfungsional lain di SRS (keamanan, kinerja, usability, keandalan, ba
 | G9 | Guru mengelola materi dokumen/video/teks | Buat materi selalu gagal: form tidak mengirim `subjectId`/`classId` (400), dan cek kepemilikan membandingkan `Subject.teacherId` (TeacherProfile.id) dengan `User.id` (403). Tidak ada unggah file | `src/app/teacher/materials/page.tsx`, `src/app/api/materials/route.ts:56-70`, `prisma/schema.prisma:126-127` |
 | G10 | "Kelola" materi, tugas, kuis (tambah, ubah, hapus) | Tidak ada endpoint PUT/PATCH/DELETE. Tombol edit/hapus tanpa handler | `src/app/teacher/materials/page.tsx:197-210`, `src/app/teacher/assignments/client-page.tsx:205-210`, `src/app/teacher/quizzes/client-page.tsx:236-241` |
 | G11 | Siswa kelas VII, VIII, IX | Seed dan komentar schema sudah 7-9 (`chore/seed-mts`). Validasi aplikasi belum ada | `src/lib/dictionaries/id.ts:35`, `src/app/layout.tsx:10` |
-| G12 | Kuis pilihan ganda dengan satu kunci jawaban | Enum `QuestionType` juga memuat `TRUE_FALSE` dan `SHORT_ANSWER`. API tidak memvalidasi tepat satu kunci per soal | `prisma/schema.prisma` (enum QuestionType), `src/app/api/quizzes/route.ts` |
-| G13 | Nilai kuis skala 0-100 | Seed sudah `maxScore = 100` tanpa skor kuis palsu (`chore/seed-mts`). Form guru masih bisa mengubah `maxScore`. `Question.score = 10` adalah bobot yang tidak dipakai rumus skripsi | `src/app/teacher/quizzes/client-page.tsx:110` |
+| G12 | Kuis pilihan ganda dengan satu kunci jawaban | **Ditutup** di `feat/validasi-kuis-server`: enum hanya MULTIPLE_CHOICE, server memastikan tepat satu kunci | `prisma/schema.prisma` (enum QuestionType), `src/app/api/quizzes/route.ts` |
+| G13 | Nilai kuis skala 0-100 | Seed sudah `maxScore = 100` tanpa skor kuis palsu (`chore/seed-mts`). Isian `maxScore` dan KKM sudah dihapus dari form, dan server selalu menyimpan 100 serta mengabaikan bobot `Question.score` (`feat/validasi-kuis-server`) | `src/app/api/quizzes/route.ts` |
 | G14 | Seed kuis layak diuji | **Selesai** (`chore/seed-mts`): 4 kuis, masing-masing 10 soal dengan 4 opsi dan tepat 1 kunci | `src/lib/seed.ts` |
 | G15 | Antarmuka dwibahasa | Switcher ada, tetapi halaman materi, kuis, dan nilai memakai teks Inggris tetap | `src/app/student/quizzes/client-page.tsx`, `src/app/student/grades/client-page.tsx`, `src/app/teacher/materials/page.tsx` |
 | G16 | Respons akses ditolak yang jelas (relevan untuk Black Box Testing) | **Ditutup** di `fix/api-foundation` (`src/lib/api-guard.ts`). Dulu: `requireX()` dipanggil di dalam `try/catch` di API, sehingga akses tanpa izin dibalas 500, bukan 401/403 | `src/app/api/materials/route.ts`, `src/app/api/student/materials/route.ts` |
@@ -325,7 +325,7 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 ### M1. Pengerjaan kuis dan penilaian otomatis
 
 - **Lingkup**
-  - Tabel baru untuk jawaban siswa per soal, mis. `QuizAnswer` (submissionId, questionId, answerId). [Usulan]
+  - Tabel baru untuk jawaban siswa per soal, `QuizAnswer` (submissionId, questionId, answerId). Sudah dibuat di `feat/validasi-kuis-server`.
   - Endpoint kirim jawaban kuis, mis. `POST /api/quizzes/[id]/submit`. [Usulan]
   - Fungsi penilaian di server yang mengikuti pseudocode Bab 3.3 apa adanya: tidak berbobot, soal kosong dihitung salah.
   - Simpan nilai ke `Submission.score` dan buat record `Grade`.
@@ -462,8 +462,8 @@ Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-23). Tabel i
 |---|---|---|---|---|
 | KT-01 | Tipe soal `TRUE_FALSE` dan `SHORT_ANSWER` di enum `QuestionType`. Skripsi hanya membahas pilihan ganda satu kunci | a) Hapus `TRUE_FALSE` dan `SHORT_ANSWER`. b) Pertahankan `TRUE_FALSE` sebagai pilihan ganda 2 opsi (dinilai algoritma yang sama) dan tambahkan penjelasan ke skripsi. c) Pertahankan `SHORT_ANSWER` dengan penilaian manual dan tambahkan penjelasan ke skripsi | a), paling aman terhadap skripsi | G12, M1 |
 | KT-02 | Skala nilai kuis: seed lama memakai `maxScore = 50` dan `Question.score = 10` (bobot), sedangkan rumus skripsi menghasilkan 0-100 tanpa bobot | a) `maxScore` tetap 100, `Question.score` diabaikan/dihapus. b) Pakai bobot dan ubah rumus di skripsi | a), agar sesuai Bab 3.3 | G13, M1, M5 |
-| KT-03 | Pembulatan nilai. `Submission.score` bertipe `Int`, sedangkan rumus dapat menghasilkan pecahan (mis. 2/3 x 100) | a) Bulatkan ke bilangan bulat terdekat. b) Ubah ke Float/Decimal 2 desimal | a) untuk `Submission.score`, 2 desimal untuk `Grade.percentage` | M1, K2 |
-| KT-04 | Pengerjaan ulang kuis | a) Satu kali. b) Boleh ulang, nilai tertinggi. c) Boleh ulang, nilai terakhir. d) Diatur guru per kuis | a), paling sederhana dan mudah diuji | M1, R5 |
+| KT-03 | Pembulatan nilai. `Submission.score` bertipe `Int`, sedangkan rumus dapat menghasilkan pecahan (mis. 2/3 x 100) | a) Bulatkan ke bilangan bulat terdekat. b) Ubah ke Float/Decimal 2 desimal | a) untuk `Submission.score`, 2 desimal untuk `Grade.percentage` | M1, K2 **Diputuskan 9 Des 2026: a)** |
+| KT-04 | Pengerjaan ulang kuis | a) Satu kali. b) Boleh ulang, nilai tertinggi. c) Boleh ulang, nilai terakhir. d) Diatur guru per kuis | a), paling sederhana dan mudah diuji | M1, R5 **Diputuskan 9 Des 2026: a)** |
 | KT-05 | Pengumpulan tugas setelah deadline | a) Diterima dan ditandai terlambat (`isLate`). b) Ditolak. c) Diatur guru per tugas. d) Diterima dengan pengurangan nilai | a), memakai field yang sudah ada dan tetap memberi informasi ke orang tua | US-GRU-04, 6.2, M3 |
 | KT-06 | Pengumpulan ulang tugas | a) Boleh menimpa sebelum dinilai. b) Hanya satu kali | a) | M3, R5 |
 | KT-07 | Tingkat kelas dan relasi siswa-kelas. Seed kini VII-IX (dulu 1-6) dengan relasi M:N, skripsi VII-IX | a) Validasi `gradeLevel` ∈ {7, 8, 9}. b) Enum `GradeLevel`. Untuk relasi: pertahankan M:N atau ubah ke N:1 | a), pertahankan M:N dengan aturan satu kelas aktif per siswa | US-ADM-06, M5, Asumsi 1 |
@@ -472,8 +472,8 @@ Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-23). Tabel i
 | KT-10 | Tipe materi `IMAGE` dan "refleksi materi" (tidak disebut skripsi) | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi. `IMAGE` boleh dipertahankan sebagai dokumen | M5 |
 | KT-11 | Bahasa default. Kode default `en`, sekolah berbahasa Indonesia | a) Default `id`. b) Default `en` | a) | Asumsi 7, M5 |
 | KT-12 | Atribut profil (NIP, NIS/NISN, telepon). Profil hanya berisi `userId` | a) Tambah atribut. b) Biarkan | Tergantung isi ERD di skripsi | M4 |
-| KT-13 | KKM (`passingScore`) dan nilai huruf (`gradeLetter`). Tidak dibahas skripsi | a) Hapus dari tampilan. b) Pakai ketentuan resmi sekolah (perlu data dari sekolah) | a), kecuali sekolah memberikan ketentuan | 7.2 (nilai huruf), M5 |
-| KT-14 | Sumber kebenaran nilai: `Submission.score` dan `Grade` | a) `Grade` untuk rekap, `Submission` untuk detail. b) Hapus `Grade`, rekap dari `Submission` | a) | M1, M3, R7 |
+| KT-13 | KKM (`passingScore`) dan nilai huruf (`gradeLetter`). Tidak dibahas skripsi | a) Hapus dari tampilan. b) Pakai ketentuan resmi sekolah (perlu data dari sekolah) | a), kecuali sekolah memberikan ketentuan | 7.2 (nilai huruf), M5 **Diputuskan 9 Des 2026: KKM per mapel, sementara 75 untuk semua mapel sampai ada angka resmi sekolah; nilai huruf tidak dipakai** |
+| KT-14 | Sumber kebenaran nilai: `Submission.score` dan `Grade` | a) `Grade` untuk rekap, `Submission` untuk detail. b) Hapus `Grade`, rekap dari `Submission` | a) | M1, M3, R7 **Diputuskan 9 Des 2026: a)** |
 | KT-15 | Halaman `/admin/analytics` (ada tautan, tidak ada di skripsi) | a) Hapus tautan. b) Ganti dengan angka ringkas di dashboard admin | b) | 7.2, M4, K6 |
 
 ---
