@@ -1,115 +1,66 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { requireTeacherOrAdmin } from '@/lib/auth-utils'
+import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
+import { findWritableSubject } from '@/lib/ownership'
+import { createMaterialSchema } from '@/lib/schemas/material'
 
-export async function GET(request: NextRequest) {
+const materialInclude = {
+  subject: { include: { class: true } },
+  teacher: { select: { name: true, email: true } },
+} as const
+
+export async function GET() {
+  const { user, response } = await requireApiRole(['TEACHER', 'ADMIN'])
+  if (response) return response
+
   try {
-    const user = await requireTeacherOrAdmin()
-    
     const materials = await prisma.material.findMany({
       where: user.role === 'TEACHER' ? { teacherId: user.id } : {},
-      include: {
-        subject: {
-          include: {
-            class: true
-          }
-        },
-        teacher: {
-          select: {
-            name: true,
-            email: true
-          }
-        }
-      },
-      orderBy: {
-        createdAt: 'desc'
-      }
+      include: materialInclude,
+      orderBy: { createdAt: 'desc' },
     })
-
     return NextResponse.json(materials)
   } catch (error) {
     console.error('Error fetching materials:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch materials' },
-      { status: 500 }
-    )
+    return jsonError(500, 'Failed to fetch materials')
   }
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
+  const { user, response } = await requireApiRole(['TEACHER', 'ADMIN'])
+  if (response) return response
+
+  const json = await readJson(request)
+  if (json.response) return json.response
+
+  const parsed = createMaterialSchema.safeParse(json.body)
+  if (!parsed.success) return validationError(parsed.error)
+  const input = parsed.data
+
   try {
-    const user = await requireTeacherOrAdmin()
-    
-    const body = await request.json()
-    const {
-      title,
-      description,
-      content,
-      subjectId,
-      classId,
-      fileType,
-      fileUrl,
-      status = 'DRAFT'
-    } = body
-
-    // Validate required fields
-    if (!title || !subjectId || !classId) {
-      return NextResponse.json(
-        { error: 'Title, subject, and class are required' },
-        { status: 400 }
-      )
-    }
-
-    // Verify teacher has access to this subject/class
-    if (user.role === 'TEACHER') {
-      const subject = await prisma.subject.findFirst({
-        where: {
-          id: subjectId,
-          teacherId: user.id
-        }
-      })
-
-      if (!subject) {
-        return NextResponse.json(
-          { error: 'You do not have permission to create materials for this subject' },
-          { status: 403 }
-        )
-      }
+    const subject = await findWritableSubject(user, input.subjectId)
+    if (!subject) {
+      return jsonError(403, 'You do not have permission to create materials for this subject')
     }
 
     const material = await prisma.material.create({
       data: {
-        title,
-        description,
-        content,
-        fileUrl,
-        fileType,
-        subjectId,
+        title: input.title,
+        description: input.description,
+        content: input.content,
+        fileUrl: input.fileUrl,
+        fileType: input.fileType,
+        status: input.status,
+        subjectId: subject.id,
+        classId: subject.classId,
         teacherId: user.id,
-        classId,
-        status
       },
-      include: {
-        subject: {
-          include: {
-            class: true
-          }
-        },
-        teacher: {
-          select: {
-            name: true,
-            email: true
-          }
-        }
-      }
+      include: materialInclude,
     })
 
     return NextResponse.json(material, { status: 201 })
   } catch (error) {
     console.error('Error creating material:', error)
-    return NextResponse.json(
-      { error: 'Failed to create material' },
-      { status: 500 }
-    )
+    return jsonError(500, 'Failed to create material')
   }
 }

@@ -14,6 +14,7 @@ import { SubjectSelect } from '@/components/subject-select'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field, FormMessage, controlClass, textareaClass } from '@/components/ui/field'
+import { MATERIAL_LIMITS } from '@/lib/schemas/limits'
 import { Row, RowList } from '@/components/ui/rows'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
@@ -83,7 +84,9 @@ export default function TeacherMaterialsClient({ user }: { user: ShellUser }) {
       if (response.status === 403) {
         setError(t.errorForbidden)
       } else if (response.status === 400) {
-        setError(t.errorMissing)
+        const body = (await response.json().catch(() => ({}))) as { fields?: Record<string, string> }
+        const fields = body.fields ?? {}
+        setError(fields.title || fields.subjectId ? t.errorMissing : t.errorInvalid)
       } else if (!response.ok) {
         setError(dict.common.saveError)
       } else {
@@ -205,6 +208,7 @@ export default function TeacherMaterialsClient({ user }: { user: ShellUser }) {
               <input
                 id="m-title"
                 required
+                maxLength={MATERIAL_LIMITS.title}
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 className={controlClass}
@@ -249,6 +253,7 @@ export default function TeacherMaterialsClient({ user }: { user: ShellUser }) {
               <textarea
                 id="m-description"
                 rows={2}
+                maxLength={MATERIAL_LIMITS.description}
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 className={textareaClass}
@@ -258,6 +263,7 @@ export default function TeacherMaterialsClient({ user }: { user: ShellUser }) {
               <textarea
                 id="m-content"
                 rows={6}
+                maxLength={MATERIAL_LIMITS.content}
                 value={form.content}
                 onChange={(e) => setForm({ ...form, content: e.target.value })}
                 className={textareaClass}

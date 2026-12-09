@@ -170,8 +170,9 @@ export const en = {
     typeIMAGE: "Image",
     noSubjects: "You are not assigned to any subject yet. Ask the admin to assign you.",
     errorForbidden:
-      "The material was not saved. The server denied access to this subject (code 403). Your entries are kept; report this to the admin.",
+      "The material was not saved. You do not teach this subject, or it has been deactivated. Your entries are kept.",
     errorMissing: "Title and subject are required.",
+    errorInvalid: "The material was not saved. Some entries are invalid; check the form again.",
     createdOn: "Created {date}",
     countOne: "1 material",
     countMany: "{n} materials",

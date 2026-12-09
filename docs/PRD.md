@@ -244,7 +244,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-ADM-05 | Kelola data mata pelajaran | M | Belum | `Subject` wajib terikat ke satu kelas |
 | FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Belum | Seed mengisi `gradeLevel` 1-6 |
 | FR-GRU-01 | Login Guru | M | Selesai | |
-| FR-GRU-02 | Kelola materi (dokumen/video/teks) | M | Sebagian | Daftar dan lihat materi berjalan. Buat materi selalu gagal (form tanpa mapel/kelas, cek kepemilikan salah). Tidak ada edit, hapus, maupun unggah file |
+| FR-GRU-02 | Kelola materi (dokumen/video/teks) | M | Sebagian | Daftar, lihat, dan buat materi berjalan (B1 diperbaiki di `fix/api-foundation`, masukan divalidasi zod). Tidak ada edit, hapus, maupun unggah file |
 | FR-GRU-03 | Buat dan kelola tugas | M | Sebagian | Buat dan lihat berjalan. Tombol lihat/hapus tanpa fungsi. Tidak ada PUT/DELETE |
 | FR-GRU-04 | Tentukan deadline tugas | M | Sebagian | Deadline bisa diisi saat membuat tugas, tetapi tidak bisa diubah |
 | FR-GRU-05 | Buat dan kelola kuis pilihan ganda | M | Sebagian | Buat kuis berjalan (4 opsi per soal). Tidak ada edit/hapus dan tidak ada validasi input |
@@ -265,7 +265,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-ORT-04 | Lihat nilai anak | M | Belum | Sama seperti di atas |
 | FR-UMM-01 | Dwibahasa ID/EN | M | Selesai | Semua halaman yang ada memakai kamus `id`/`en`, default Indonesia, pilihan tersimpan (diuji di `feat/redesign-ui`) |
 | FR-UMM-02 | Penilaian otomatis kuis PG | M | Belum | Tidak ada kode grading. Tidak ada tabel jawaban per soal |
-| FR-UMM-03 | Kontrol akses berbasis role [Turunan] | M | Sebagian | Semua halaman yang ada memakai `requireX()` (dashboard admin dan dua halaman materi diperbaiki di `feat/redesign-ui`). Celah tersisa: API `/api/materials` dan `/api/student/materials` membalas 500 untuk akses tanpa izin (G16), tanpa middleware. Endpoint lain sudah membalas 401/403 |
+| FR-UMM-03 | Kontrol akses berbasis role [Turunan] | M | Sebagian | Semua halaman yang ada memakai `requireX()` (dashboard admin dan dua halaman materi diperbaiki di `feat/redesign-ui`). Semua route API kini membalas 401 tanpa sesi dan 403 untuk role salah (`fix/api-foundation`). Celah tersisa: validasi field tugas/kuis (B7), sesi tidak dicek ulang (B8), orang tua belum punya halaman, tanpa middleware |
 | FR-UMM-04 | Logout [Turunan] | M | Selesai | Keluar dari sidebar atau menu akun mengarah ke `/auth/login`; halaman terproteksi setelahnya dialihkan ke login (diuji di `feat/redesign-ui`) |
 
 ### 7.2 Fitur pendukung di luar katalog
@@ -314,7 +314,7 @@ Kebutuhan nonfungsional lain di SRS (keamanan, kinerja, usability, keandalan, ba
 | G13 | Nilai kuis skala 0-100 | Seed mengisi `Quiz.maxScore = 50`, `passingScore = 30`, dan skor kuis acak 30-49. `Question.score = 10` adalah bobot yang tidak dipakai rumus skripsi | `src/lib/seed.ts:182-183`, `src/app/teacher/quizzes/client-page.tsx:110` |
 | G14 | Seed kuis layak diuji | Setiap kuis hanya punya 1 soal dengan 1 opsi yang sekaligus kunci | `src/lib/seed.ts:206-217` |
 | G15 | Antarmuka dwibahasa | Switcher ada, tetapi halaman materi, kuis, dan nilai memakai teks Inggris tetap | `src/app/student/quizzes/client-page.tsx`, `src/app/student/grades/client-page.tsx`, `src/app/teacher/materials/page.tsx` |
-| G16 | Respons akses ditolak yang jelas (relevan untuk Black Box Testing) | `requireX()` dipanggil di dalam `try/catch` di API, sehingga akses tanpa izin dibalas 500, bukan 401/403 | `src/app/api/materials/route.ts`, `src/app/api/student/materials/route.ts` |
+| G16 | Respons akses ditolak yang jelas (relevan untuk Black Box Testing) | **Ditutup** di `fix/api-foundation` (`src/lib/api-guard.ts`). Dulu: `requireX()` dipanggil di dalam `try/catch` di API, sehingga akses tanpa izin dibalas 500, bukan 401/403 | `src/app/api/materials/route.ts`, `src/app/api/student/materials/route.ts` |
 
 ---
 
@@ -394,7 +394,7 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
   - Terjemahkan halaman yang masih hardcode Inggris.
   - Ganti teks bertema sekolah dasar.
   - Pasang guard di halaman materi guru dan siswa.
-  - Perbaiki status 500 menjadi 401/403 di `/api/materials` dan `/api/student/materials` (G16).
+  - Perbaiki status 500 menjadi 401/403 di `/api/materials` dan `/api/student/materials` (G16). Selesai di `fix/api-foundation`.
 - **ID kebutuhan**: FR-ADM-06, FR-GRU-02, FR-SIS-02, FR-UMM-01, FR-UMM-03.
 - **Definisi selesai**
   - `npm run db:seed` menghasilkan kelas tingkat 7, 8, 9 saja.

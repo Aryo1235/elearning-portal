@@ -1,22 +1,42 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { jsonError, readJson, requireApiRole } from '@/lib/api-guard'
+import { findWritableSubject } from '@/lib/ownership'
 
-export async function GET(request: Request) {
+// Bentuk body sementara. Validasi zod untuk kuis menyusul di feat/validasi-kuis-server (B7, B10).
+interface QuizAnswerInput {
+  answerText: string
+  isCorrect: boolean
+}
+interface QuizQuestionInput {
+  questionText: string
+  questionType: 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'SHORT_ANSWER'
+  score: string | number
+  answers: QuizAnswerInput[]
+}
+interface QuizBody {
+  title: string
+  description?: string
+  subjectId?: unknown
+  timeLimit?: string | number
+  maxScore?: string | number
+  passingScore?: string | number
+  questions: QuizQuestionInput[]
+}
+
+/** Hanya nilai yang benar-benar kosong yang dianggap tidak diisi; angka 0 tetap 0. */
+const toInt = (value: unknown) =>
+  value === undefined || value === null || value === '' ? undefined : parseInt(String(value), 10)
+
+export async function GET() {
+  const { user, response } = await requireApiRole(['TEACHER', 'STUDENT'])
+  if (response) return response
+
   try {
-    const session = await getServerSession(authOptions)
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
-    const role = session.user.role
-
-    if (role === 'TEACHER') {
+    if (user.role === 'TEACHER') {
       const quizzes = await prisma.quiz.findMany({
         where: {
-          teacherId: session.user.id
+          teacherId: user.id
         },
         include: {
           class: {
@@ -43,16 +63,16 @@ export async function GET(request: Request) {
       })
 
       return NextResponse.json(quizzes)
-    } else if (role === 'STUDENT') {
+    } else {
       const studentProfile = await prisma.studentProfile.findUnique({
-        where: { userId: session.user.id },
+        where: { userId: user.id },
         include: {
           classes: true
         }
       })
 
       if (!studentProfile) {
-        return NextResponse.json({ error: 'Student profile not found' }, { status: 404 })
+        return jsonError(404, 'Student profile not found')
       }
 
       const classIds = studentProfile.classes.map(c => c.id)
@@ -113,45 +133,51 @@ export async function GET(request: Request) {
 
       return NextResponse.json(quizzes)
     }
-
-    return NextResponse.json({ error: 'Unauthorized role' }, { status: 403 })
   } catch (error) {
     console.error('Error fetching quizzes:', error)
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+    return jsonError(500, 'Internal Server Error')
   }
 }
 
 export async function POST(request: Request) {
-  try {
-    const session = await getServerSession(authOptions)
+  const { user, response } = await requireApiRole(['TEACHER'])
+  if (response) return response
 
-    if (!session || !session.user || session.user.role !== 'TEACHER') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const json = await readJson(request)
+  if (json.response) return json.response
+  const data = (json.body ?? {}) as QuizBody
+  if (typeof data.subjectId !== 'string' || !data.subjectId) {
+    return jsonError(400, 'Validation failed', { fields: { subjectId: 'Subject is required' } })
+  }
+
+  try {
+    const subject = await findWritableSubject(user, data.subjectId)
+    if (!subject) {
+      return jsonError(403, 'You do not have permission to create quizzes for this subject')
     }
 
-    const data = await request.json()
-    const { title, description, subjectId, classId, timeLimit, maxScore, passingScore, questions } = data
+    const { title, description, timeLimit, maxScore, passingScore, questions } = data
 
     // Create quiz with nested questions and answers
     const quiz = await prisma.quiz.create({
       data: {
         title,
         description,
-        subjectId,
-        classId,
-        teacherId: session.user.id,
-        timeLimit: parseInt(timeLimit),
-        maxScore: parseInt(maxScore),
-        passingScore: parseInt(passingScore),
+        subjectId: subject.id,
+        classId: subject.classId,
+        teacherId: user.id,
+        timeLimit: toInt(timeLimit) ?? null,
+        maxScore: toInt(maxScore),
+        passingScore: toInt(passingScore),
         isActive: true,
         questions: {
-          create: questions.map((q: any, index: number) => ({
+          create: questions.map((q, index) => ({
             questionText: q.questionText,
             questionType: q.questionType,
-            score: parseInt(q.score),
+            score: parseInt(String(q.score)),
             orderIndex: index,
             answers: {
-              create: q.answers.map((a: any, aIndex: number) => ({
+              create: q.answers.map((a, aIndex) => ({
                 answerText: a.answerText,
                 isCorrect: a.isCorrect,
                 orderIndex: aIndex
@@ -165,6 +191,6 @@ export async function POST(request: Request) {
     return NextResponse.json(quiz)
   } catch (error) {
     console.error('Error creating quiz:', error)
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+    return jsonError(500, 'Internal Server Error')
   }
 }
