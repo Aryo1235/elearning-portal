@@ -18,7 +18,7 @@ Arti status:
 | Kebutuhan fungsional (FR) | 13 | 7 | 0 | 10 | 30 |
 | Kebutuhan nonfungsional (NFR) | 7 | 7 | 0 | 4 | 18 |
 | Bug lama B1 s.d. B10 | 6 diperbaiki | 3 | 1 masih ada | | 10 |
-| Bug baru B11 s.d. B26 | 13 diperbaiki | | 3 terbuka | | 16 |
+| Bug baru B11 s.d. B27 | 14 diperbaiki | | 3 terbuka | | 17 |
 | Skenario uji black box (UJ) | 44 lulus | 2 lulus sebagian | | 33 gagal atau belum bisa diuji | 79 |
 
 Gambaran singkat:
@@ -145,6 +145,7 @@ Gambaran singkat:
 | B24 | Rendah | **Diperbaiki** (`fix/api-foundation`). `fileUrl` materi tidak dibatasi ke http/https | `api/materials/route.ts:51,85` |
 | B25 | Rendah | **Diperbaiki** (`chore/seed-mts`). `prisma.config.ts` merujuk `prisma/seed.ts` yang tidak ada | `prisma.config.ts:10` |
 | B26 | Rendah | `npm run lint` ikut memeriksa `.kilo/worktrees` (22 dari 24 error berasal dari sana) | konfigurasi ESLint |
+| B27 | Sedang | **Diperbaiki** (`fix/materi-nul`). Teks berisi karakter NUL (`\u0000`) di judul, deskripsi, isi, atau URL materi, serta `subjectId` berisi NUL di POST materi, kuis, dan tugas, berakhir 500 karena PostgreSQL menolaknya. Kini teks seperti itu ditolak 400 dengan nama field (pemeriksaan bersama di `src/lib/schemas/text.ts`), dan `subjectId` yang bukan UUID dijawab 403 tanpa menyentuh basis data (`findWritableSubject`). Judul tugas berisi NUL masih 500 sampai validasi tugas dibuat di langkah 10 | `src/lib/schemas/material.ts`, `src/lib/ownership.ts` |
 
 ## 5. Yang sedang berjalan
 
@@ -161,6 +162,7 @@ Gambaran singkat:
 | Penilaian otomatis kuis, hitung mundur, simpan jawaban di server, KKM | `feat/penilaian-otomatis-kuis` | **Selesai**, di-merge lewat PR #9 |
 | Hasil kuis per siswa untuk guru | `feat/hasil-kuis-guru` | **Selesai**, di-merge lewat PR #10 |
 | Ubah, nonaktifkan, dan hapus kuis | `feat/kelola-kuis` | **Selesai**, di-merge lewat PR #11 |
+| Teks berisi karakter NUL tidak lagi 500 (B27) | `fix/materi-nul` | **Selesai**, di-merge lewat PR #12 |
 
 ## 6. Rencana kerja
 
@@ -345,6 +347,7 @@ Digabung ke langkah 6, karena hitung mundur dan kirim otomatis (KT-20 a) dibutuh
 #### Langkah 10. `fix/validasi-tugas`
 
 - [ ] zod di POST `/api/assignments`: judul wajib, tenggat di masa depan, nilai maksimum bilangan bulat positif, jenis pengumpulan valid
+- [ ] Teks tugas berisi karakter NUL ditolak 400 dengan `hasNoNul` dari `src/lib/schemas/text.ts` (sisa B27)
 - [ ] Cek kepemilikan mapel, dengan kelas diambil dari mapel
 - [ ] Form menampilkan pesan galat sesuai penyebab, bukan "Gagal menyimpan"
 
