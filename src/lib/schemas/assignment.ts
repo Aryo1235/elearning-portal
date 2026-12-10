@@ -1,0 +1,48 @@
+import { z } from 'zod'
+import { ASSIGNMENT_LIMITS } from '@/lib/schemas/limits'
+import { NO_NUL_MESSAGE, hasNoNul } from '@/lib/schemas/text'
+
+/** null dan string kosong dari form diperlakukan sama dengan tidak diisi. */
+const blankToUndefined = (value: unknown) =>
+  value === null || (typeof value === 'string' && value.trim() === '') ? undefined : value
+
+const optionalText = (max: number) =>
+  z.preprocess(blankToUndefined, z.string().trim().max(max).refine(hasNoNul, NO_NUL_MESSAGE).optional())
+
+const INVALID_DEADLINE = 'Deadline must be a date and time with a time zone'
+
+/**
+ * Tenggat dikirim form sebagai ISO 8601 dengan zona waktu (mis. `2026-12-11T07:00:00.000Z`), supaya jam yang
+ * dipilih guru tidak bergeser. Harus setelah waktu server saat disimpan (FR-GRU-04 b, UJ-29).
+ */
+const deadlineSchema = z
+  .string({ error: (issue) => (issue.input === undefined ? 'Deadline is required' : INVALID_DEADLINE) })
+  .min(1, 'Deadline is required')
+  .pipe(z.iso.datetime({ offset: true, error: INVALID_DEADLINE }))
+  .transform((value) => new Date(value))
+  .refine((date) => date.getTime() > Date.now(), 'Deadline must be after the current time')
+
+export const createAssignmentSchema = z.object({
+  title: z
+    .string({ error: 'Title is required' })
+    .trim()
+    .min(1, 'Title is required')
+    .max(ASSIGNMENT_LIMITS.title)
+    .refine(hasNoNul, NO_NUL_MESSAGE),
+  description: optionalText(ASSIGNMENT_LIMITS.description),
+  instructions: optionalText(ASSIGNMENT_LIMITS.instructions),
+  subjectId: z.string({ error: 'Subject is required' }).min(1, 'Subject is required'),
+  deadline: deadlineSchema,
+  // Tidak dikirim berarti 100, sama dengan default kolom. Angka dalam teks ("100") tetap diterima.
+  maxScore: z.preprocess(
+    (value) => (value === undefined || value === null || value === '' ? 100 : value),
+    z.coerce
+      .number({ error: 'Max score must be a number' })
+      .int('Max score must be a whole number')
+      .min(ASSIGNMENT_LIMITS.minMaxScore, `Max score must be at least ${ASSIGNMENT_LIMITS.minMaxScore}`)
+      .max(ASSIGNMENT_LIMITS.maxMaxScore, `Max score can be at most ${ASSIGNMENT_LIMITS.maxMaxScore}`),
+  ),
+  submissionType: z.enum(['FILE', 'TEXT', 'BOTH'], { error: 'Submission type must be FILE, TEXT, or BOTH' }),
+})
+
+export type CreateAssignmentInput = z.infer<typeof createAssignmentSchema>

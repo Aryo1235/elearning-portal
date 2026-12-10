@@ -245,8 +245,8 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Belum | Seed sudah memakai VII-A, VIII-A, IX-A (`gradeLevel` 7-9); halaman dan validasi belum ada |
 | FR-GRU-01 | Login Guru | M | Selesai | |
 | FR-GRU-02 | Kelola materi (dokumen/video/teks) | M | Sebagian | Daftar, lihat, dan buat materi berjalan (B1 diperbaiki di `fix/api-foundation`, masukan divalidasi zod). Tidak ada edit, hapus, maupun unggah file |
-| FR-GRU-03 | Buat dan kelola tugas | M | Sebagian | Buat dan lihat berjalan. Tombol lihat/hapus tanpa fungsi. Tidak ada PUT/DELETE |
-| FR-GRU-04 | Tentukan deadline tugas | M | Sebagian | Deadline bisa diisi saat membuat tugas, tetapi tidak bisa diubah |
+| FR-GRU-03 | Buat dan kelola tugas | M | Sebagian | Buat dan lihat berjalan, divalidasi di server dan hanya untuk mapel yang diampu (`fix/validasi-tugas`). Belum ada ubah/hapus |
+| FR-GRU-04 | Tentukan deadline tugas | M | Sebagian | Deadline wajib dan harus setelah waktu sekarang, diperiksa di server (`fix/validasi-tugas`). Belum bisa diubah |
 | FR-GRU-05 | Buat dan kelola kuis pilihan ganda | M | Selesai | Buat kuis dengan 2-6 opsi per soal dan validasi server lengkap (`feat/validasi-kuis-server`). Ubah, nonaktifkan, dan hapus dari halaman kuis; soal, kunci, dan batas waktu terkunci serta kuis tidak bisa dihapus setelah ada siswa yang mulai mengerjakan (KT-21 a, `feat/kelola-kuis`) |
 | FR-GRU-06 | Tentukan kunci jawaban | M | Selesai | Radio kunci di form; server menolak soal tanpa tepat satu kunci (`feat/validasi-kuis-server`) |
 | FR-GRU-07 | Lihat hasil dan nilai kuis siswa | M | Selesai | Halaman `/teacher/quizzes/[id]` dan GET `/api/quizzes/[id]/results` (hanya guru pemilik): per siswa waktu kirim, jumlah benar, nilai, ketuntasan, serta siswa yang sedang dan belum mengerjakan (`feat/hasil-kuis-guru`) |

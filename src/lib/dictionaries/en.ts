@@ -275,6 +275,9 @@ export const en = {
     submissionsAllGraded: "Submissions: {n}. All graded.",
     gradingNotice: "The grading form is not available in the portal yet.",
     noSubjects: "You are not assigned to any subject yet. Ask the admin to assign you.",
+    textInvalid: "This text contains a character that cannot be saved. Remove it and save again.",
+    errorInvalid: "The assignment was not saved. Some fields are not valid; check the form.",
+    errorForbidden: "The assignment was not saved. You do not teach this subject.",
   },
   quizzes: {
     title: "Quizzes",

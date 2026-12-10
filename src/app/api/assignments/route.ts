@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { jsonError, readJson, requireApiRole } from '@/lib/api-guard'
+import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
 import { findWritableSubject } from '@/lib/ownership'
+import { createAssignmentSchema } from '@/lib/schemas/assignment'
 
 export async function GET() {
   const { user, response } = await requireApiRole(['TEACHER', 'STUDENT'])
@@ -99,43 +100,34 @@ export async function POST(request: Request) {
 
   const json = await readJson(request)
   if (json.response) return json.response
-  // Validasi field lengkap untuk tugas menyusul di fix/validasi-tugas (B7).
-  const data = (json.body ?? {}) as Record<string, unknown>
-  if (typeof data.subjectId !== 'string' || !data.subjectId) {
-    return jsonError(400, 'Validation failed', { fields: { subjectId: 'Subject is required' } })
-  }
+
+  const parsed = createAssignmentSchema.safeParse(json.body)
+  if (!parsed.success) return validationError(parsed.error)
+  const input = parsed.data
 
   try {
-    const subject = await findWritableSubject(user, data.subjectId)
+    // Kelas selalu diambil dari mapel yang diampu; classId dari body diabaikan (B15, UJ-27).
+    const subject = await findWritableSubject(user, input.subjectId)
     if (!subject) {
       return jsonError(403, 'You do not have permission to create assignments for this subject')
     }
 
-    const { title, description, deadline, maxScore, submissionType, instructions } = data as {
-      title: string
-      description?: string
-      deadline: string
-      maxScore: string | number
-      submissionType: 'FILE' | 'TEXT' | 'BOTH'
-      instructions?: string
-    }
-
     const assignment = await prisma.assignment.create({
       data: {
-        title,
-        description,
+        title: input.title,
+        description: input.description,
+        instructions: input.instructions,
         subjectId: subject.id,
         classId: subject.classId,
         teacherId: user.id,
-        deadline: new Date(deadline),
-        maxScore: parseInt(String(maxScore)),
-        submissionType,
-        instructions,
-        isActive: true
-      }
+        deadline: input.deadline,
+        maxScore: input.maxScore,
+        submissionType: input.submissionType,
+        isActive: true,
+      },
     })
 
-    return NextResponse.json(assignment)
+    return NextResponse.json(assignment, { status: 201 })
   } catch (error) {
     console.error('Error creating assignment:', error)
     return jsonError(500, 'Internal Server Error')

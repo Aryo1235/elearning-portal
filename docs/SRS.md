@@ -310,7 +310,7 @@ Keterangan kolom:
 | Prakondisi | Guru login dan mengampu mapel |
 | Alur utama | 1) Buka `/teacher/assignments`. 2) Klik buat tugas. 3) Isi judul, deskripsi, mapel, kelas, deadline (FR-GRU-04), jenis pengumpulan. 4) Simpan |
 | Kriteria penerimaan | a) Tugas tampil di daftar guru dan di halaman tugas siswa kelas tujuan. b) Field wajib kosong ditolak (400). c) Guru tidak dapat membuat tugas untuk kelas/mapel yang tidak diampu (403). d) Tugas dapat diubah dan dihapus. e) Daftar guru menampilkan jumlah pengumpulan per tugas |
-| Status | **Sebagian**. Buat dan daftar berfungsi (`src/app/teacher/assignments/client-page.tsx:97`, POST/GET `/api/assignments`). Tanpa validasi dan cek kepemilikan (B7). Tidak ada edit/hapus (tombol tanpa handler `client-page.tsx:205-210`; tidak ada PUT/DELETE). Tidak ada input `maxScore` dan `instructions` |
+| Status | **Sebagian**. Buat dan daftar berfungsi (`src/app/teacher/assignments/client-page.tsx`, POST/GET `/api/assignments`) dengan input nilai maksimal dan instruksi. Sejak `fix/validasi-tugas` POST divalidasi zod (`src/lib/schemas/assignment.ts`): judul wajib, tenggat di masa depan, nilai maksimal bilangan bulat 1-1000 (default 100), jenis pengumpulan FILE/TEXT/BOTH, teks tanpa karakter NUL; ditolak 400 dengan nama field (kriteria b). Hanya mapel yang diampu (403), kelas diambil dari mapel (kriteria c). Form menampilkan penyebab penolakan di kolom terkait. Belum ada ubah/hapus (kriteria d, langkah 14) |
 
 #### FR-GRU-04 Tentukan Batas Waktu (Deadline) Tugas
 
@@ -323,7 +323,7 @@ Keterangan kolom:
 | Prakondisi | Guru membuat atau mengubah tugas |
 | Alur utama | Guru mengisi field deadline (tanggal dan jam) saat membuat atau mengubah tugas |
 | Kriteria penerimaan | a) Deadline wajib diisi. b) Deadline pada waktu yang sudah lewat ditolak saat pembuatan. c) Siswa melihat deadline dan sisa waktu. d) Pengumpulan setelah deadline diperlakukan sesuai KT-05 (default [Asumsi]: diterima dan ditandai Terlambat, `isLate = true`). e) Perubahan deadline langsung terlihat oleh siswa |
-| Status | **Sebagian**. Input `datetime-local` ada (`src/app/teacher/assignments/client-page.tsx:333-339`) dan siswa melihat sisa waktu (`src/app/student/assignments/client-page.tsx:66-76`). Tidak ada validasi deadline lampau dan tidak bisa mengubah deadline |
+| Status | **Sebagian**. Input `datetime-local` wajib dan siswa melihat sisa waktu. Sejak `fix/validasi-tugas` server menolak deadline kosong, bukan tanggal ISO 8601 dengan zona waktu, atau yang tidak setelah waktu server (400, kriteria a dan b); form menampilkan "Tenggat harus setelah waktu sekarang" di bawah kolom Tenggat, juga bila jam perangkat meleset. Deadline belum bisa diubah (kriteria e, langkah 14) |
 
 #### FR-GRU-05 Buat dan Kelola Kuis Pilihan Ganda
 
@@ -1023,7 +1023,7 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | POST | `/api/materials` | TEACHER, ADMIN | Buat materi | Gagal untuk guru (B1, B2) |
 | GET | `/api/student/materials` | STUDENT | Materi Terbit kelas siswa | 500 bila tanpa sesi (B4) |
 | GET | `/api/assignments` | TEACHER, STUDENT | Daftar tugas | |
-| POST | `/api/assignments` | TEACHER | Buat tugas | Tanpa validasi/kepemilikan (B7) |
+| POST | `/api/assignments` | TEACHER | Buat tugas | Divalidasi zod (`src/lib/schemas/assignment.ts`), 201 bila tersimpan, 400 dengan nama field, 403 untuk mapel yang tidak diampu; `classId` dari body diabaikan |
 | GET | `/api/quizzes` | TEACHER, STUDENT | Daftar kuis; untuk siswa tanpa `isCorrect` | |
 | POST | `/api/quizzes` | TEACHER | Buat kuis + soal + opsi | Divalidasi zod (`src/lib/schemas/quiz.ts`), 201 bila tersimpan, 400 dengan nama field, 403 untuk mapel yang tidak diampu |
 | POST | `/api/quizzes/[id]/start` | STUDENT | Mulai kuis atau lanjutkan pengerjaan; mencatat `startedAt`, mengirim soal tanpa kunci, batas waktu, jam server, dan jawaban yang sudah tersimpan | 409 bila sudah dikirim atau waktu habis (pengerjaan yang habis waktunya langsung dinilai dari jawaban tersimpan), 422 bila kuis tidak bisa dinilai, 404 untuk kuis kelas lain |
@@ -1080,11 +1080,11 @@ Aplikasi mengakses PostgreSQL hanya melalui Prisma Client (`src/lib/prisma.ts`, 
 | ID | Kategori | Kebutuhan | Kriteria terukur | Sumber | Status |
 |---|---|---|---|---|---|
 | NFR-01 | Keamanan | Password disimpan sebagai hash bcrypt | Kolom `User.password` tidak pernah berisi teks asli; cost factor minimal 10 | Turunan | Selesai (`bcryptjs`, seed cost 12, `src/lib/auth.ts`) |
-| NFR-02 | Keamanan | Kontrol akses berbasis role diperiksa di server untuk setiap halaman dan endpoint | 100% route di Bagian 6.1 dan 6.2 memanggil pemeriksaan sesi dan role; uji UJ-37, UJ-39, UJ-46, UJ-59, UJ-63, dan UJ-73 s.d. UJ-77 lulus | Turunan (FR-UMM-03) | Sebagian (B4 dan B14 diperbaiki; tersisa B7-B9) |
+| NFR-02 | Keamanan | Kontrol akses berbasis role diperiksa di server untuk setiap halaman dan endpoint | 100% route di Bagian 6.1 dan 6.2 memanggil pemeriksaan sesi dan role; uji UJ-37, UJ-39, UJ-46, UJ-59, UJ-63, dan UJ-73 s.d. UJ-77 lulus | Turunan (FR-UMM-03) | Sebagian (B4, B7, B8, dan B14 diperbaiki; tersisa B9) |
 | NFR-03 | Keamanan | Sesi berbasis JWT dengan masa berlaku terbatas; perubahan status/role berlaku cepat | Masa sesi maksimal 8 jam [Asumsi] (KT-16); akun yang dinonaktifkan ditolak pada permintaan berikutnya (cek `isActive` ke DB pada callback `jwt` atau di `requireAuth`) | Turunan | Selesai (`fix/sesi-isactive`: sesi maksimal 8 jam sejak login, `isActive` dan role dicek ke DB di callback `jwt` setiap sesi dibaca, `src/lib/auth.ts`) |
 | NFR-04 | Keamanan | Rahasia disimpan di `.env` dan tidak masuk repositori | `.env*` ada di `.gitignore`; `NEXTAUTH_SECRET` minimal 32 karakter acak di produksi; tidak ada kredensial di kode | Turunan | Selesai untuk `.gitignore`. Kredensial DB di `docker-compose.yml` hanya untuk pengembangan |
 | NFR-05 | Keamanan | Kunci jawaban tidak terekspos ke siswa; penilaian di server | Respons API untuk STUDENT tidak memuat `isCorrect`; skor dihitung hanya di server | Turunan (Bab 2.1.4) | Selesai (GET dan POST start tanpa `isCorrect`; nilai dihitung di server, `score` dari klien diabaikan) |
-| NFR-06 | Keamanan | Validasi masukan di server | Semua POST/PATCH divalidasi skema zod; masukan tidak valid menghasilkan 400 dengan pesan, bukan 500 | Turunan | Sebagian (POST materi divalidasi zod; body bukan JSON dijawab 400 di semua POST. Kuis divalidasi zod sejak `feat/validasi-kuis-server`. Tugas menyusul, B7 bagian tugas) |
+| NFR-06 | Keamanan | Validasi masukan di server | Semua POST/PATCH divalidasi skema zod; masukan tidak valid menghasilkan 400 dengan pesan, bukan 500 | Turunan | Selesai (semua endpoint yang menerima body divalidasi zod: POST materi, POST/PATCH kuis, simpan jawaban, kirim kuis, POST tugas sejak `fix/validasi-tugas`; body bukan JSON dan teks berisi NUL dijawab 400) |
 | NFR-07 | Kinerja | Waktu respons halaman dan API | Pada jaringan 10 Mbps dan 50 pengguna bersamaan: halaman tampil < 3 detik, API baca < 1 detik (p95) [Asumsi] (KT-17) | Turunan | Belum diukur |
 | NFR-08 | Kinerja | Waktu penilaian otomatis | Kirim kuis 50 soal sampai nilai tampil < 2 detik (p95) [Asumsi] (KT-17) | Turunan (Bab 2.1.4 "ditampilkan langsung") | Selesai (kuis 50 soal: kirim sampai respons nilai 0,09 detik di build produksi lokal) |
 | NFR-09 | Usability | Antarmuka responsif | Tanpa scroll horizontal pada lebar 360 px s.d. 1920 px; target sentuh minimal 44 x 44 px | Turunan | Selesai untuk halaman yang ada (diuji tanpa scroll horizontal di 320, 360, 390, 768, 1024, 1280, 1440 px; kontrol minimal 44 px). Lebar 1920 px belum diuji langsung |
@@ -1096,7 +1096,7 @@ Aplikasi mengakses PostgreSQL hanya melalui Prisma Client (`src/lib/prisma.ts`, 
 | NFR-15 | Keamanan | HTTPS di produksi | Seluruh akses produksi melalui HTTPS; `NEXTAUTH_URL` memakai `https://` | Turunan | Belum (tergantung hosting) |
 | NFR-16 | Keamanan | Batas unggah berkas | Tipe yang diizinkan: PDF, DOC/DOCX, JPG/PNG, MP4 [Asumsi]; ukuran maksimum 10 MB dokumen, 100 MB video [Asumsi] (KT-09) | Turunan | Belum (fitur unggah belum ada) |
 | NFR-17 | Lingkungan | Perangkat keras pengguna | Dapat dipakai pada komputer, laptop, atau perangkat dengan browser dan koneksi internet | Bab 3.2.2 butir 2.a | Selesai (aplikasi web) |
-| NFR-18 | Usability | Pesan galat dapat dipahami | Setiap penolakan (validasi, akses, deadline) menampilkan pesan dalam bahasa aktif yang menyebut penyebabnya | Turunan | Sebagian (validasi di form dan keadaan error tiap halaman sudah dwibahasa dan menyebut penyebab; form kuis menampilkan penyebab 400/403 sejak `feat/validasi-kuis-server`; pesan field dari API masih berbahasa Inggris dan form tugas menyusul, B7) |
+| NFR-18 | Usability | Pesan galat dapat dipahami | Setiap penolakan (validasi, akses, deadline) menampilkan pesan dalam bahasa aktif yang menyebut penyebabnya | Turunan | Sebagian (validasi di form dan keadaan error tiap halaman sudah dwibahasa dan menyebut penyebab; form kuis menampilkan penyebab 400/403 sejak `feat/validasi-kuis-server`; form tugas menampilkan penyebab 400/403 di kolom terkait sejak `fix/validasi-tugas`; pesan field dari API masih berbahasa Inggris dan diterjemahkan oleh form) |
 
 ---
 
@@ -1196,7 +1196,8 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 - **Lulus setelah `feat/penilaian-otomatis-kuis`**: UJ-52 s.d. UJ-57 dan UJ-69 s.d. UJ-72, diuji lewat API dan browser. UJ-53: kuis yang sudah dikirim pindah ke kelompok Sudah dikerjakan tanpa tombol mulai; API mulai dan kirim membalas 409. UJ-55: konfirmasi menyebut jumlah dan nomor soal kosong; tanpa jawaban tersimpan nilai 0. UJ-56: lima kiriman bersamaan, satu tersimpan. UJ-70: 7 dari 9 tersimpan 78, tampil 77,78. UJ-71: `score: 100` dari klien diabaikan. UJ-72: opsi soal lain dihitung tidak dijawab.
 - **Lulus setelah `feat/hasil-kuis-guru`**: UJ-38 (kuis dikerjakan 3 siswa: tabel berisi jumlah benar, total soal, nilai, dan waktu kirim; siswa keempat berstatus Belum mengerjakan, lalu Sedang mengerjakan setelah memulai) dan UJ-39 (`teacher2` membuka hasil kuis `teacher1`: API 403, halaman tidak ditemukan).
 - **Lulus setelah `feat/kelola-kuis`**: UJ-34 (judul diubah dan tersimpan; kuis yang belum dikerjakan dihapus, hilang dari daftar siswa kelas VIII-A, dan memulainya dijawab 404). Ditambah: kuis yang sudah dimulai siswa menolak perubahan soal dan batas waktu serta penghapusan (409), guru lain 403.
-- **Gagal karena cacat kode**: UJ-76 (500, B4). UJ-20, UJ-23 (B1, B2). UJ-27 dan UJ-28 (B7; tugas tanpa judul berakhir 500, bukan 400). UJ-60 (404).
+- **Lulus setelah `fix/validasi-tugas`**: UJ-27 (mapel guru lain ditolak 403; `classId` kelas lain di body diabaikan sehingga tugas tidak pernah masuk kelas yang tidak diampu), UJ-28 (judul kosong 400 "Title is required"; form menampilkan "Isi judul tugas."), UJ-29 (deadline kemarin 400; form menampilkan "Tenggat harus setelah waktu sekarang."). UJ-26 diuji ulang dan lulus.
+- **Gagal karena cacat kode**: UJ-76 (500, B4). UJ-20, UJ-23 (B1, B2). UJ-60 (404).
 - **Sisanya** gagal karena fitur belum ada.
 
 ---
@@ -1280,7 +1281,7 @@ Catatan untuk PRD: tabel pertanyaan terbuka di PRD Bagian 11.3 (Q1 s.d. Q5) adal
 | B4 | **Diperbaiki** (`fix/api-foundation`): route API memakai `requireApiRole()` yang mengembalikan 401/403 JSON. Dulu: `redirect()` di dalam `try/catch` membuat akses tanpa sesi berstatus 500 | `src/lib/api-guard.ts` |
 | B5 | **Diperbaiki** (`feat/redesign-ui`). Dulu: `requireAdmin()` dikomentari, `/dashboard/admin` dapat dibuka siapa pun | `src/app/dashboard/admin/page.tsx` |
 | B6 | **Diperbaiki** (`feat/redesign-ui`): `page.tsx` menjadi server component yang memanggil `requireTeacher()` / `requireStudent()`. Dulu: halaman materi adalah client component tanpa pemeriksaan role di server | `src/app/teacher/materials/page.tsx`, `src/app/student/materials/page.tsx` |
-| B7 | **Sebagian**. Kuis diperbaiki di `feat/validasi-kuis-server` (zod: judul, minimal 1 soal, 2-6 opsi, tepat 1 kunci, hanya pilihan ganda, batas waktu 1-300 menit; kepemilikan mapel dicek). Tugas masih tanpa validasi field: field wajib yang kosong (mis. `title`) menyebabkan 500, bukan 400 | `src/app/api/assignments/route.ts` |
+| B7 | **Diperbaiki**. Kuis di `feat/validasi-kuis-server` (zod: judul, minimal 1 soal, 2-6 opsi, tepat 1 kunci, hanya pilihan ganda, batas waktu 1-300 menit; kepemilikan mapel dicek). Tugas di `fix/validasi-tugas` (zod: judul wajib, tenggat di masa depan, nilai maksimal 1-1000, jenis pengumpulan valid; field kosong kini 400, bukan 500) | `src/app/api/assignments/route.ts` |
 | B8 | **Diperbaiki** (`fix/sesi-isactive`). Dulu: role dan status akun disimpan di JWT 30 hari tanpa pengecekan ulang ke basis data | `src/lib/auth.ts` |
 | B9 | Role PARENT ditolak di semua endpoint data; `requireParent` tidak dipakai; ADMIN hanya punya akses materi | `src/lib/auth-utils.ts`, `src/app/api/*` |
 | B10 | **Diperbaiki** (`feat/validasi-kuis-server`). Dulu: server tidak membatasi `questionType` dan tidak memastikan tepat satu kunci per soal | `src/lib/schemas/quiz.ts` |
