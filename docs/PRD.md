@@ -253,8 +253,8 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-GRU-08 | Nilai tugas + umpan balik | M | Belum | Kolom `feedback` ada, tidak ada form maupun endpoint |
 | FR-SIS-01 | Login Siswa | M | Selesai | |
 | FR-SIS-02 | Lihat dan akses materi | M | Sebagian | Materi teks dan tombol unduh berjalan. Tidak ada pemutar video. Halaman sudah dijaga di server |
-| FR-SIS-03 | Lihat tugas dari guru | M | Sebagian | Daftar dan sisa waktu tampil. Status pengumpulan belum bermakna karena FR-SIS-04 belum ada |
-| FR-SIS-04 | Kumpulkan tugas | M | Belum | Tombol kirim hanya memunculkan alert |
+| FR-SIS-03 | Lihat tugas dari guru | M | Selesai | Daftar, sisa waktu, status (Terlambat, Belum dinilai, nilai), jawaban yang dikirim, dan umpan balik guru tampil (`feat/pengumpulan-tugas-teks`) |
+| FR-SIS-04 | Kumpulkan tugas | M | Sebagian | Jawaban teks lewat POST `/api/assignments/[id]/submit`: kirim ulang selama belum dinilai, kiriman setelah deadline ditandai terlambat (`feat/pengumpulan-tugas-teks`). Unggah berkas belum |
 | FR-SIS-05 | Kerjakan kuis pilihan ganda | M | Selesai | Mulai di server, navigasi soal, hitung mundur dan kirim otomatis, penanda soal yang belum dijawab (`feat/penilaian-otomatis-kuis`) |
 | FR-SIS-06 | Kirim jawaban kuis | M | Selesai | POST `/api/quizzes/[id]/submit`, satu transaksi, satu kali pengerjaan (`feat/penilaian-otomatis-kuis`) |
 | FR-SIS-07 | Nilai kuis langsung tampil | M | Selesai | Layar hasil "8 dari 10 soal benar", nilai, Tuntas/Belum tuntas, KKM |
@@ -439,7 +439,7 @@ Metrik dampak di sekolah, seperti waktu rekap nilai guru atau tingkat ketepatan 
 | R2 | Perubahan schema dengan `prisma db push` tanpa folder migrasi bisa menghapus data | Data uji hilang | Data cukup diisi ulang lewat `npm run db:seed`. Pertimbangkan `prisma migrate` sebelum data nyata dipakai |
 | R3 | Isi skripsi (Bab 3/4, diagram, LRS) berbeda dengan kode akhir | Penguji menemukan ketidaksesuaian | Bekukan schema setelah M1-M4, lalu sesuaikan ERD/LRS dan kamus data. Tambahkan tabel jawaban siswa ke LRS |
 | R4 | Role dan status akun disimpan di JWT selama 30 hari | Akun yang dinonaktifkan Admin masih bisa dipakai sampai token kedaluwarsa | **Ditangani** di `fix/sesi-isactive`: sesi maksimal 8 jam, `isActive` dan role dicek ke basis data setiap sesi dibaca |
-| R5 | Pengumpulan ganda (tidak ada unique constraint di `Submission`) | Nilai ganda di rekap | Tetapkan kebijakan pengerjaan ulang kuis (KT-04) dan pengumpulan ulang tugas (KT-06), lalu terapkan di API atau constraint |
+| R5 | Pengumpulan ganda (tidak ada unique constraint di `Submission`) | Nilai ganda di rekap | **Ditangani**: unik (`studentId`, `quizId`) di `feat/validasi-kuis-server` (KT-04) dan unik (`studentId`, `assignmentId`) di `feat/pengumpulan-tugas-teks` (KT-06) |
 | R6 | Unggah file butuh tempat penyimpanan | Fitur materi dan tugas berbentuk file tertunda | Simpan dokumen ke folder lokal `public/uploads` dengan batas tipe dan ukuran NFR-16, video cukup lewat tautan (KT-09) [Usulan] |
 | R7 | Nilai tersimpan di dua tempat (`Submission.score` dan `Grade`) | Rekap siswa dan orang tua bisa tidak sinkron | Tetapkan `Grade` sebagai sumber rekap dan tulis keduanya dalam satu transaksi [Usulan] |
 | R8 | Celah akses (dashboard admin terbuka, status 500) | Skenario Black Box negatif gagal | Perbaiki di M4 dan M5 sebelum M6 |
@@ -464,8 +464,8 @@ Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-23). Tabel i
 | KT-02 | Skala nilai kuis: seed lama memakai `maxScore = 50` dan `Question.score = 10` (bobot), sedangkan rumus skripsi menghasilkan 0-100 tanpa bobot | a) `maxScore` tetap 100, `Question.score` diabaikan/dihapus. b) Pakai bobot dan ubah rumus di skripsi | a), agar sesuai Bab 3.3 | G13, M1, M5 |
 | KT-03 | Pembulatan nilai. `Submission.score` bertipe `Int`, sedangkan rumus dapat menghasilkan pecahan (mis. 2/3 x 100) | a) Bulatkan ke bilangan bulat terdekat. b) Ubah ke Float/Decimal 2 desimal | a) untuk `Submission.score`, 2 desimal untuk `Grade.percentage` | M1, K2 **Diputuskan 9 Des 2026: a)** |
 | KT-04 | Pengerjaan ulang kuis | a) Satu kali. b) Boleh ulang, nilai tertinggi. c) Boleh ulang, nilai terakhir. d) Diatur guru per kuis | a), paling sederhana dan mudah diuji | M1, R5 **Diputuskan 9 Des 2026: a)** |
-| KT-05 | Pengumpulan tugas setelah deadline | a) Diterima dan ditandai terlambat (`isLate`). b) Ditolak. c) Diatur guru per tugas. d) Diterima dengan pengurangan nilai | a), memakai field yang sudah ada dan tetap memberi informasi ke orang tua | US-GRU-04, 6.2, M3 |
-| KT-06 | Pengumpulan ulang tugas | a) Boleh menimpa sebelum dinilai. b) Hanya satu kali | a) | M3, R5 |
+| KT-05 | Pengumpulan tugas setelah deadline | a) Diterima dan ditandai terlambat (`isLate`). b) Ditolak. c) Diatur guru per tugas. d) Diterima dengan pengurangan nilai | a), memakai field yang sudah ada dan tetap memberi informasi ke orang tua | US-GRU-04, 6.2, M3 **Diputuskan 10 Des 2026: a)** |
+| KT-06 | Pengumpulan ulang tugas | a) Boleh menimpa sebelum dinilai. b) Hanya satu kali | a) | M3, R5 **Diputuskan 10 Des 2026: a)** |
 | KT-07 | Tingkat kelas dan relasi siswa-kelas. Seed kini VII-IX (dulu 1-6) dengan relasi M:N, skripsi VII-IX | a) Validasi `gradeLevel` ∈ {7, 8, 9}. b) Enum `GradeLevel`. Untuk relasi: pertahankan M:N atau ubah ke N:1 | a), pertahankan M:N dengan aturan satu kelas aktif per siswa | US-ADM-06, M5, Asumsi 1 |
 | KT-08 | Model mata pelajaran. `Subject` terikat ke satu kelas, sehingga IPA di tiga tingkat menjadi tiga record | a) Pertahankan (mapel = mapel per kelas). b) Pisah master `Subject` dan tabel pengampu `ClassSubject` | a), jelaskan di kamus data | M4, Asumsi 4 |
 | KT-09 | Penyimpanan berkas dan batas unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video | 7.2, M3, M5, R6 |

@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 5 (`feat/validasi-kuis-server`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 11 (`feat/pengumpulan-tugas-teks`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -15,17 +15,18 @@ Arti status:
 
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
-| Kebutuhan fungsional (FR) | 13 | 7 | 0 | 10 | 30 |
+| Kebutuhan fungsional (FR) | 14 | 7 | 0 | 9 | 30 |
 | Kebutuhan nonfungsional (NFR) | 8 | 6 | 0 | 4 | 18 |
 | Bug lama B1 s.d. B10 | 7 diperbaiki | 2 | 1 masih ada | | 10 |
 | Bug baru B11 s.d. B27 | 14 diperbaiki | | 3 terbuka | | 17 |
-| Skenario uji black box (UJ) | 47 lulus | 2 lulus sebagian | | 30 gagal atau belum bisa diuji | 79 |
+| Skenario uji black box (UJ) | 50 lulus | 1 lulus sebagian | | 28 gagal atau belum bisa diuji | 79 |
 
 Gambaran singkat:
 
 - **Yang sudah jalan:** login dan logout keempat role, dwibahasa (termasuk halaman 404 dan galat), tampilan baru (sidebar dan header), daftar materi, tugas, kuis, serta nilai untuk guru dan siswa, dan guru membuat materi. Semua API membalas 401/403/400 dengan benar. Orang tua masuk ke dashboard sementara, tidak lagi 404.
 - **Inti skripsi sudah jalan (langkah 6):** siswa mengerjakan kuis dengan hitung mundur, mengirim, dan langsung melihat nilai otomatis beserta Tuntas/Belum tuntas.
-- **Yang belum ada sama sekali:** siswa mengirim tugas, guru menilai tugas, halaman orang tua, dan semua halaman kelola data admin.
+- **Pengumpulan tugas (langkah 11):** siswa mengirim jawaban teks, boleh mengubahnya selama belum dinilai, dan kiriman setelah tenggat ditandai Terlambat. Unggah berkas menyusul di langkah 13.
+- **Yang belum ada sama sekali:** guru menilai tugas, halaman orang tua, dan semua halaman kelola data admin.
 - **Validasi server:** materi, kuis, dan tugas sudah divalidasi zod (tugas sejak langkah 10, B7 selesai). Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
@@ -60,8 +61,8 @@ Gambaran singkat:
 |---|---|---|---|---|
 | FR-SIS-01 | Login siswa | **Selesai** | Login STUDENT masuk ke `/dashboard/student`, role salah dan akun nonaktif ditolak | Tidak ada |
 | FR-SIS-02 | Lihat dan akses materi | **Sebagian** | Hanya materi Terbit dari kelas sendiri yang tampil, dikelompokkan per mapel, dengan tombol Unduh bila ada berkas | Belum ada pemutar video. Seed tidak punya berkas, jadi unduh belum terbukti. API membalas 500 untuk orang yang tidak berhak (B4) |
-| FR-SIS-03 | Lihat tugas | **Sebagian** | Tugas kelas sendiri dikelompokkan Perlu dikerjakan, Lewat tenggat, dan Sudah dikumpulkan, lengkap dengan tenggat dan sisa waktu | Umpan balik guru tidak ditampilkan. Belum ada status Terlambat dan Sudah dinilai. Nilai berbeda dengan rekap (B16) |
-| FR-SIS-04 | Kumpulkan tugas | **Belum** | Dialog terus terang menulis bahwa pengumpulan belum tersedia | Belum ada endpoint, form teks/berkas, cek tenggat, dan aturan kirim ulang |
+| FR-SIS-03 | Lihat tugas | **Selesai** | Tugas kelas sendiri dikelompokkan Perlu dikerjakan, Lewat tenggat, dan Sudah dikumpulkan, lengkap dengan tenggat dan sisa waktu. Status Belum dinilai, Terlambat, dan nilai tampil di daftar; dialog menampilkan jawaban yang dikirim, nilai, dan umpan balik guru | Tidak ada |
+| FR-SIS-04 | Kumpulkan tugas | **Sebagian** | `POST /api/assignments/[id]/submit`: hanya siswa kelas tugas itu, jawaban kosong 400, satu kiriman per siswa per tugas (unik di database), kirim ulang menimpa selama belum dinilai (409 bila sudah dinilai), kiriman setelah tenggat diterima dan ditandai Terlambat. Form jawaban teks di dialog tugas untuk jenis Teks dan Teks+Berkas | Unggah berkas (jenis Berkas, dan berkas untuk Teks+Berkas) menyusul di langkah 13. Tugas jenis Berkas sementara menampilkan keterangan tanpa tombol kirim |
 | FR-SIS-05 | Kerjakan kuis | **Selesai** | Kuis dimulai di server (waktu mulai tercatat, soal tanpa kunci). Navigasi antarsoal, satu pilihan per soal, setiap pilihan langsung tersimpan di server (cadangan di perangkat bila koneksi putus), pengerjaan yang waktunya habis tanpa dikirim dinilai dari jawaban tersimpan, penghitung soal terjawab, hitung mundur dari jam server dan kirim otomatis saat waktu habis, konfirmasi yang menyebut nomor soal kosong | Tidak ada |
 | FR-SIS-06 | Kirim jawaban kuis | **Selesai** | POST `/api/quizzes/[id]/submit`: jawaban per soal, `Submission`, dan `Grade` dalam satu transaksi. Satu kali pengerjaan (409 untuk kiriman kedua). Kiriman lewat batas waktu + 60 detik ditolak | Tidak ada |
 | FR-SIS-07 | Lihat nilai kuis langsung | **Selesai** | Layar hasil langsung setelah kirim: nilai, "8 dari 10 soal benar", Tuntas/Belum tuntas, KKM. Nilai sama di daftar kuis, rekap siswa, dan rekap guru | Tidak ada |
@@ -164,6 +165,7 @@ Gambaran singkat:
 | Ubah, nonaktifkan, dan hapus kuis | `feat/kelola-kuis` | **Selesai**, di-merge lewat PR #11 |
 | Teks berisi karakter NUL tidak lagi 500 (B27) | `fix/materi-nul` | **Selesai**, di-merge lewat PR #12 |
 | Validasi tugas di server dan pesan galat di form tugas | `fix/validasi-tugas` | **Selesai**, di-merge lewat PR #13 |
+| Siswa mengumpulkan tugas teks, kirim ulang sebelum dinilai, tanda Terlambat | `feat/pengumpulan-tugas-teks` | **Selesai**, di-merge lewat PR #14 |
 
 ## 6. Rencana kerja
 
@@ -192,7 +194,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 8 | M1 Kuis | `feat/kelola-kuis` | 1 | FR-GRU-05 | Selesai (PR #11) |
 | 9 | M1 Kuis | `feat/timer-kuis` | 1 | FR-SIS-05 | Digabung ke langkah 6 |
 | 10 | M3 Tugas | `fix/validasi-tugas` | 0,5 | B7 (tugas), FR-GRU-04 | Selesai (PR #13) |
-| 11 | M3 Tugas | `feat/pengumpulan-tugas-teks` | 1,5 | FR-SIS-03, FR-SIS-04 | Belum mulai |
+| 11 | M3 Tugas | `feat/pengumpulan-tugas-teks` | 1,5 | FR-SIS-03, FR-SIS-04 | Selesai (PR #14) |
 | 12 | M3 Tugas | `feat/penilaian-tugas` | 1,5 | FR-GRU-08, FR-SIS-08 | Belum mulai |
 | 13 | M3 Tugas | `feat/unggah-berkas` | 1 | FR-SIS-04, NFR-16, B24 | Belum mulai |
 | 14 | M3 Tugas | `feat/kelola-tugas` | 1 | FR-GRU-03, FR-GRU-04 | Belum mulai |
@@ -358,14 +360,16 @@ Hasil: skema `createAssignmentSchema` (`src/lib/schemas/assignment.ts`) diuji 23
 
 #### Langkah 11. `feat/pengumpulan-tugas-teks`
 
-Butuh: KT-05, KT-06.
+Butuh: KT-05, KT-06, KT-19 (diputuskan 10 Des 2026, lihat bagian 7.1).
 
-- [ ] Unik `Submission(studentId, assignmentId)`
-- [ ] `POST /api/assignments/[id]/submit`: hanya siswa kelas itu, jawaban kosong 400, `isLate` diisi otomatis, boleh kirim ulang selama belum dinilai
-- [ ] Form teks di dialog tugas siswa
-- [ ] Status Terlambat dan Sudah dinilai, serta umpan balik guru tampil
+- [x] Unik `Submission(studentId, assignmentId)`
+- [x] `POST /api/assignments/[id]/submit`: hanya siswa kelas itu, jawaban kosong 400, `isLate` diisi otomatis, boleh kirim ulang selama belum dinilai
+- [x] Form teks di dialog tugas siswa (jenis Teks dan Teks+Berkas; jenis Berkas menunggu langkah 13)
+- [x] Status Terlambat dan Sudah dinilai, serta umpan balik guru tampil. Dialog tugas guru menyebut jumlah kiriman terlambat
 
 Uji: UJ-47 s.d. UJ-49, UJ-51.
+
+Hasil: lewat API di build produksi: UJ-48 jawaban teks tersimpan 201 dengan `isLate` false, kirim ulang 200 menimpa baris yang sama (id tetap); UJ-49 jawaban kosong, hanya spasi, tidak dikirim, atau berupa angka 400 "Answer is required" dan tidak tersimpan; UJ-51 tugas yang tenggatnya lewat diterima 201 dengan `isLate` true. Ditambah: tugas yang sudah dinilai menolak kirim ulang 409 dan nilai serta jawaban lama utuh; tugas jenis Berkas 422; jenis Teks+Berkas dengan teks 201; tugas kelas lain, tugas nonaktif, id bukan UUID, dan id berisi NUL 404; jawaban berisi NUL dan JSON rusak 400; guru dan orang tua 403; tanpa login 401; 8 kiriman pertama bersamaan menghasilkan satu baris (satu 201, sisanya 200). Di browser (1280 dan 360 px): UJ-47 tugas tampil dengan tenggat, sisa waktu, dan status; kirim kosong menampilkan "Jawaban wajib diisi" dan fokus pindah ke kolom jawaban; kirim menampilkan "Jawaban terkirim" beserta jawabannya dan fokus pindah ke jawaban itu; Ubah jawaban mengisi form dengan jawaban lama, Batal ubah mengembalikan tampilan semula; tugas yang sudah dinilai menampilkan 85/100 dan umpan balik guru tanpa tombol ubah; tugas Berkas hanya menampilkan keterangan; tugas lewat tenggat menampilkan peringatan lalu label Terlambat di dialog dan daftar. Tanpa scroll horizontal dan tanpa galat konsol. Catatan untuk langkah 12: bila siswa mengirim ulang sebelum dinilai, guru menilai jawaban terbaru.
 
 #### Langkah 12. `feat/penilaian-tugas`
 
@@ -380,7 +384,7 @@ Selesai bila: nilai di halaman tugas dan di rekap sama (B16 tertutup).
 
 #### Langkah 13. `feat/unggah-berkas`
 
-Butuh: KT-09, KT-19.
+Butuh: KT-09. KT-19 sudah diputuskan (a: teks atau berkas, minimal salah satu).
 
 - [ ] Helper unggah: tipe yang diizinkan (PDF, DOC/DOCX, JPG/PNG), batas ukuran, nama berkas aman, disimpan di luar `public/`
 - [ ] Route unduh yang memeriksa sesi
@@ -504,6 +508,7 @@ Bisa dikerjakan kapan saja.
 |---|---|
 | 9 Des 2026 | KT-01 hanya pilihan ganda. KT-02 nilai maksimum kuis 100 tanpa bobot soal. KT-07 tingkat kelas hanya 7/8/9. KT-08 mapel dibuat per kelas. KT-10 refleksi materi dihapus. KT-16 sesi paling lama 8 jam dan status akun dicek setiap akses. Izin menjalankan `db:seed` (database hanya berisi data demo) |
 | 9 Des 2026 | KT-03 nilai disimpan bulat di `score`, 2 desimal di `Grade.percentage` dan itu yang ditampilkan. KT-04 kuis hanya sekali dikerjakan. KT-14 `Grade` untuk rekap, `Submission` untuk detail. KT-20 hitung mundur dan kirim otomatis, toleransi server 60 detik; jawaban tersimpan di server setiap dipilih dan dinilai bila waktu habis tanpa dikirim. KT-21 kuis yang sudah dikerjakan terkunci, hanya bisa dinonaktifkan |
+| 10 Des 2026 | KT-05 tugas yang dikirim setelah tenggat tetap diterima dan ditandai Terlambat. KT-06 siswa boleh mengirim ulang (menimpa jawaban lama) selama tugas belum dinilai. KT-19 tugas Teks+Berkas cukup diisi salah satu; langkah 11 hanya teks, berkas menyusul di langkah 13 |
 | 9 Des 2026 | KT-13 KKM dipakai, disimpan per mapel. Belum ada angka nasional (KKM/KKTP ditetapkan tiap sekolah), jadi semua mapel diisi 75 sebagai angka sementara sampai MTs Persis 1 Bogor memberi angka resmi. Nilai huruf A/B/C/D tidak dipakai |
 
 ### 7.2 Masih ditunggu
@@ -512,7 +517,7 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 
 | Dibutuhkan sebelum | Keputusan |
 |---|---|
-| M3 Tugas | KT-05 kirim setelah tenggat. KT-06 kirim ulang. KT-09 penyimpanan berkas. KT-19 isian tugas teks+berkas. Hapus tugas yang sudah ada kirimannya |
+| M3 Tugas | KT-09 penyimpanan berkas. Hapus tugas yang sudah ada kirimannya |
 | M2 Orang tua | KT-23 satu orang tua banyak anak |
 | M4 Admin | KT-18 kelas wajib saat buat siswa. KT-22 akun dibuat admin. Usulan baru: hapus atau hanya nonaktifkan akun, kelas, dan mapel. Usulan baru: admin boleh mengganti password akun lain |
 | Kapan saja | B12: rotasi `NEXTAUTH_SECRET` dan password DB, lalu hapus `elearning-portal.zip` dari repo |
@@ -521,16 +526,19 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 
 Dari 79 skenario di SRS bagian 8:
 
-- **Lulus (43):**
+- **Lulus (50):**
   - UJ-01 s.d. 04: login admin.
   - UJ-18, 19: login guru.
   - UJ-22, 23, 25: validasi judul materi, mapel yang tidak diampu, materi Draf tidak tampil ke siswa.
   - UJ-26, 27, 31: tugas dan kuis valid tersimpan, tugas untuk kelas yang tidak diampu ditolak.
+  - UJ-28, 29: tugas tanpa judul dan tugas dengan tenggat lampau ditolak (langkah 10).
+  - UJ-34: ubah dan hapus kuis (langkah 8).
   - UJ-33, 35, 36: soal satu opsi, soal tanpa kunci, dan soal dengan dua kunci ditolak 400.
   - UJ-37: kunci jawaban tidak bocor ke siswa.
   - UJ-38, 39: hasil kuis per siswa untuk guru pemilik, guru lain ditolak (langkah 7).
   - UJ-43, 44: login siswa.
   - UJ-46: materi kelas sendiri.
+  - UJ-47 s.d. 49, 51: lihat tugas, kumpulkan jawaban teks, jawaban kosong ditolak, kiriman setelah tenggat ditandai Terlambat (langkah 11).
   - UJ-52 s.d. 57: kerjakan kuis, tidak bisa mengerjakan ulang, kirim lengkap, kirim kosong dengan konfirmasi, klik ganda, nilai langsung tampil (langkah 6).
   - UJ-59: nilai milik sendiri.
   - UJ-60, 61: login orang tua masuk ke dashboardnya, password salah ditolak.
@@ -539,5 +547,5 @@ Dari 79 skenario di SRS bagian 8:
   - UJ-73 s.d. 76: kontrol akses halaman dan API.
   - UJ-77: orang tua ditolak di API.
   - UJ-78, 79: logout dari dashboard mana pun, tombol Back setelah logout.
-- **Lulus sebagian (2):** UJ-47 dan UJ-32 (kuis tanpa soal ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris, bukan "Minimal satu soal").
-- **Gagal atau belum bisa diuji (34):** semua skenario admin kelola data, kirim tugas, penilaian tugas, orang tua, dan validasi tugas di server. Penyebabnya fitur belum ada atau bug di bagian 4.
+- **Lulus sebagian (1):** UJ-32 (kuis tanpa soal ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris, bukan "Minimal satu soal").
+- **Gagal atau belum bisa diuji (28):** semua skenario admin kelola data, unggah berkas tugas (UJ-50), ubah tugas (UJ-30), penilaian tugas, dan orang tua. Penyebabnya fitur belum ada atau bug di bagian 4.

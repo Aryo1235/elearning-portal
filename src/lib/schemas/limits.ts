@@ -24,4 +24,6 @@ export const ASSIGNMENT_LIMITS = {
   instructions: 10000,
   minMaxScore: 1,
   maxMaxScore: 1000,
+  /** Jawaban teks siswa saat mengumpulkan tugas (FR-SIS-04). */
+  answerText: 20000,
 } as const

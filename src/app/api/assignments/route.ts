@@ -29,7 +29,8 @@ export async function GET() {
           submissions: {
             select: {
               id: true,
-              score: true
+              score: true,
+              isLate: true
             }
           }
         },
@@ -77,7 +78,10 @@ export async function GET() {
             select: {
               id: true,
               submittedAt: true,
-              score: true
+              isLate: true,
+              submissionText: true,
+              score: true,
+              feedback: true
             }
           }
         },
