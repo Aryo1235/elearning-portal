@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
 import { findWritableSubject } from '@/lib/ownership'
+import { questionsCreateData } from '@/lib/quiz-teacher'
 import { gradeExpiredAttempts } from '@/lib/quiz-attempt'
 import { isAttemptExpired } from '@/lib/quiz-time'
 import { createQuizSchema } from '@/lib/schemas/quiz'
@@ -140,20 +141,7 @@ export async function POST(request: Request) {
         // Nilai kuis selalu skala 0-100 (KT-02).
         maxScore: 100,
         isActive: true,
-        questions: {
-          create: input.questions.map((q, index) => ({
-            questionText: q.questionText,
-            questionType: q.questionType,
-            orderIndex: index,
-            answers: {
-              create: q.answers.map((a, aIndex) => ({
-                answerText: a.answerText,
-                isCorrect: a.isCorrect,
-                orderIndex: aIndex,
-              })),
-            },
-          })),
-        },
+        questions: { create: questionsCreateData(input.questions) },
       },
       include: { _count: { select: { questions: true } } },
     })
