@@ -279,8 +279,10 @@ model Submission {
   // Jawaban per soal untuk pengerjaan kuis (jawaban_siswa[i] di pseudocode skripsi).
   quizAnswers    QuizAnswer[]
 
-  // Satu pengerjaan per siswa per kuis (KT-04). Baris tugas punya quizId null, jadi tidak terkena.
+  // Satu pengerjaan per siswa per kuis (KT-04) dan satu pengumpulan per siswa per tugas (KT-06 a: kiriman ulang
+  // sebelum dinilai menimpa yang lama). NULL tidak dianggap sama, jadi baris tugas tidak terkena aturan kuis dan sebaliknya.
   @@unique([studentId, quizId])
+  @@unique([studentId, assignmentId])
   @@index([studentId])
   @@index([assignmentId])
   @@index([quizId])

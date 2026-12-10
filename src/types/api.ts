@@ -12,7 +12,15 @@ export interface StudentAssignment {
   submissionType: SubmissionType
   teacher: { name: string }
   subject: { name: string }
-  submissions: { id: string; submittedAt: string; score: number | null }[]
+  /** Paling banyak satu: pengumpulan siswa ini (KT-06 a). */
+  submissions: {
+    id: string
+    submittedAt: string
+    isLate: boolean
+    submissionText: string | null
+    score: number | null
+    feedback: string | null
+  }[]
 }
 
 export interface TeacherAssignment {
@@ -25,7 +33,7 @@ export interface TeacherAssignment {
   isActive: boolean
   subject: { name: string }
   class: { name: string; gradeLevel: number }
-  submissions: { id: string; score: number | null }[]
+  submissions: { id: string; score: number | null; isLate: boolean }[]
 }
 
 export interface StudentQuiz {

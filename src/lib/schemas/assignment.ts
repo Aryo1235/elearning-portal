@@ -46,3 +46,13 @@ export const createAssignmentSchema = z.object({
 })
 
 export type CreateAssignmentInput = z.infer<typeof createAssignmentSchema>
+
+/** Jawaban teks siswa (FR-SIS-04). Jawaban kosong ditolak (kriteria a, UJ-49). */
+export const submitAssignmentSchema = z.object({
+  submissionText: z
+    .string({ error: 'Answer is required' })
+    .trim()
+    .min(1, 'Answer is required')
+    .max(ASSIGNMENT_LIMITS.answerText)
+    .refine(hasNoNul, NO_NUL_MESSAGE),
+})

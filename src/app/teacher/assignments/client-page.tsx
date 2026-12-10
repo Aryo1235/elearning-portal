@@ -458,6 +458,13 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
                       })
                     : fill(dict.assignments.submissionsAllGraded, { n: selected.submissions.length })}
               </p>
+              {selected.submissions.some((s) => s.isLate) && (
+                <p className="mt-1">
+                  <StatusText tone="danger">
+                    {fill(dict.assignments.lateCount, { n: selected.submissions.filter((s) => s.isLate).length })}
+                  </StatusText>
+                </p>
+              )}
               {ungraded(selected) > 0 && (
                 // TODO(FR-GRU): ganti pesan ini dengan form penilaian setelah API penilaian tugas dibuat.
                 <p className="mt-2 text-sm leading-[22px] text-muted">{dict.assignments.gradingNotice}</p>
