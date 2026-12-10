@@ -56,3 +56,23 @@ export const submitAssignmentSchema = z.object({
     .max(ASSIGNMENT_LIMITS.answerText)
     .refine(hasNoNul, NO_NUL_MESSAGE),
 })
+
+/** Pesan rentang nilai, dipakai skema ini dan route penilaian yang tahu nilai maksimal tugas (UJ-41, UJ-42). */
+export const scoreRangeMessage = (maxScore: number) => `Score must be a whole number from 0 to ${maxScore}`
+
+/**
+ * Nilai dan umpan balik guru untuk satu pengumpulan tugas (FR-GRU-08). Batas atas nilai bergantung pada
+ * nilai maksimal tugas, jadi diperiksa di route setelah tugasnya dimuat. Umpan balik boleh kosong.
+ * `submittedAt` adalah waktu kirim jawaban yang sedang dibaca guru; bila siswa sudah mengirim ulang,
+ * penilaian ditolak supaya guru tidak menilai jawaban yang belum ia baca.
+ */
+export const gradeSubmissionSchema = z.object({
+  score: z
+    .number({ error: (issue) => (issue.input === undefined || issue.input === null ? 'Score is required' : 'Score must be a number') })
+    .int('Score must be a whole number')
+    .min(0, 'Score must be a whole number from 0 to the max score'),
+  feedback: optionalText(ASSIGNMENT_LIMITS.feedback),
+  submittedAt: z.iso.datetime({ offset: true, error: 'submittedAt must be a date and time with a time zone' }).optional(),
+})
+
+export type GradeSubmissionInput = z.infer<typeof gradeSubmissionSchema>

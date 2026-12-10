@@ -186,3 +186,36 @@ export interface TeacherOptions {
   subjects: { id: string; name: string; classId: string }[]
   classes: { id: string; name: string; gradeLevel: number }[]
 }
+
+/** GET /api/assignments/[id]/submissions: pengumpulan satu tugas untuk guru pemiliknya (FR-GRU-08). */
+export interface AssignmentSubmissions {
+  assignment: {
+    id: string
+    title: string
+    description: string | null
+    instructions: string | null
+    deadline: string
+    maxScore: number
+    submissionType: SubmissionType
+    isActive: boolean
+    class: { name: string }
+    subject: { name: string }
+  }
+  students: AssignmentStudentRow[]
+}
+
+export interface AssignmentStudentRow {
+  studentId: string
+  name: string
+  email: string
+  /** null bila siswa belum mengumpulkan. */
+  submission: {
+    id: string
+    submittedAt: string
+    isLate: boolean
+    submissionText: string | null
+    score: number | null
+    feedback: string | null
+    gradedAt: string | null
+  } | null
+}

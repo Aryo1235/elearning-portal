@@ -1,11 +1,12 @@
 'use client'
 
 import { Plus } from 'lucide-react'
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
 import { DeadlineDate } from '@/components/deadline'
 import { SubjectSelect } from '@/components/subject-select'
-import { Button } from '@/components/ui/button'
+import { Button, buttonClasses } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field, FormMessage, controlClass, textareaClass } from '@/components/ui/field'
 import { Row, RowList } from '@/components/ui/rows'
@@ -399,9 +400,16 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
         title={selected?.title ?? ''}
         description={selected ? `${selected.subject.name} · ${selected.class.name}` : undefined}
         footer={
-          <Button variant="secondary" onClick={() => setSelected(null)}>
-            {dict.common.close}
-          </Button>
+          <>
+            <Button variant="secondary" onClick={() => setSelected(null)}>
+              {dict.common.close}
+            </Button>
+            {selected && (
+              <Link href={`/teacher/assignments/${selected.id}`} className={buttonClasses('primary')}>
+                {dict.assignments.viewSubmissions}
+              </Link>
+            )}
+          </>
         }
       >
         {selected && (
@@ -464,10 +472,6 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
                     {fill(dict.assignments.lateCount, { n: selected.submissions.filter((s) => s.isLate).length })}
                   </StatusText>
                 </p>
-              )}
-              {ungraded(selected) > 0 && (
-                // TODO(FR-GRU): ganti pesan ini dengan form penilaian setelah API penilaian tugas dibuat.
-                <p className="mt-2 text-sm leading-[22px] text-muted">{dict.assignments.gradingNotice}</p>
               )}
             </div>
           </div>

@@ -250,7 +250,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-GRU-05 | Buat dan kelola kuis pilihan ganda | M | Selesai | Buat kuis dengan 2-6 opsi per soal dan validasi server lengkap (`feat/validasi-kuis-server`). Ubah, nonaktifkan, dan hapus dari halaman kuis; soal, kunci, dan batas waktu terkunci serta kuis tidak bisa dihapus setelah ada siswa yang mulai mengerjakan (KT-21 a, `feat/kelola-kuis`) |
 | FR-GRU-06 | Tentukan kunci jawaban | M | Selesai | Radio kunci di form; server menolak soal tanpa tepat satu kunci (`feat/validasi-kuis-server`) |
 | FR-GRU-07 | Lihat hasil dan nilai kuis siswa | M | Selesai | Halaman `/teacher/quizzes/[id]` dan GET `/api/quizzes/[id]/results` (hanya guru pemilik): per siswa waktu kirim, jumlah benar, nilai, ketuntasan, serta siswa yang sedang dan belum mengerjakan (`feat/hasil-kuis-guru`) |
-| FR-GRU-08 | Nilai tugas + umpan balik | M | Belum | Kolom `feedback` ada, tidak ada form maupun endpoint |
+| FR-GRU-08 | Nilai tugas + umpan balik | M | Sebagian | Halaman pengumpulan per tugas, beri dan ubah nilai serta umpan balik; `Submission` dan `Grade` dalam satu transaksi (`feat/penilaian-tugas`). Rekap orang tua menunggu M2 |
 | FR-SIS-01 | Login Siswa | M | Selesai | |
 | FR-SIS-02 | Lihat dan akses materi | M | Sebagian | Materi teks dan tombol unduh berjalan. Tidak ada pemutar video. Halaman sudah dijaga di server |
 | FR-SIS-03 | Lihat tugas dari guru | M | Selesai | Daftar, sisa waktu, status (Terlambat, Belum dinilai, nilai), jawaban yang dikirim, dan umpan balik guru tampil (`feat/pengumpulan-tugas-teks`) |
@@ -258,7 +258,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-SIS-05 | Kerjakan kuis pilihan ganda | M | Selesai | Mulai di server, navigasi soal, hitung mundur dan kirim otomatis, penanda soal yang belum dijawab (`feat/penilaian-otomatis-kuis`) |
 | FR-SIS-06 | Kirim jawaban kuis | M | Selesai | POST `/api/quizzes/[id]/submit`, satu transaksi, satu kali pengerjaan (`feat/penilaian-otomatis-kuis`) |
 | FR-SIS-07 | Nilai kuis langsung tampil | M | Selesai | Layar hasil "8 dari 10 soal benar", nilai, Tuntas/Belum tuntas, KKM |
-| FR-SIS-08 | Hasil dan rekap nilai | M | Sebagian | Nilai kuis masuk rekap otomatis dengan label ketuntasan. Nilai tugas menunggu penilaian tugas oleh guru |
+| FR-SIS-08 | Hasil dan rekap nilai | M | Selesai | Nilai kuis masuk rekap otomatis dengan label ketuntasan, nilai tugas masuk begitu guru menilai (`feat/penilaian-tugas`) |
 | FR-ORT-01 | Login Orang Tua | M | Selesai | Login berhasil dan masuk ke `/dashboard/parent` (halaman sementara dengan menu dan tombol Keluar, `fix/halaman-galat`). Isi dashboard menyusul di FR-ORT-02 s.d. 04 |
 | FR-ORT-02 | Lihat perkembangan belajar anak | M | Belum | Tidak ada halaman maupun endpoint untuk orang tua |
 | FR-ORT-03 | Pantau ketuntasan tugas anak | M | Belum | Sama seperti di atas |
@@ -441,7 +441,7 @@ Metrik dampak di sekolah, seperti waktu rekap nilai guru atau tingkat ketepatan 
 | R4 | Role dan status akun disimpan di JWT selama 30 hari | Akun yang dinonaktifkan Admin masih bisa dipakai sampai token kedaluwarsa | **Ditangani** di `fix/sesi-isactive`: sesi maksimal 8 jam, `isActive` dan role dicek ke basis data setiap sesi dibaca |
 | R5 | Pengumpulan ganda (tidak ada unique constraint di `Submission`) | Nilai ganda di rekap | **Ditangani**: unik (`studentId`, `quizId`) di `feat/validasi-kuis-server` (KT-04) dan unik (`studentId`, `assignmentId`) di `feat/pengumpulan-tugas-teks` (KT-06) |
 | R6 | Unggah file butuh tempat penyimpanan | Fitur materi dan tugas berbentuk file tertunda | Simpan dokumen ke folder lokal `public/uploads` dengan batas tipe dan ukuran NFR-16, video cukup lewat tautan (KT-09) [Usulan] |
-| R7 | Nilai tersimpan di dua tempat (`Submission.score` dan `Grade`) | Rekap siswa dan orang tua bisa tidak sinkron | Tetapkan `Grade` sebagai sumber rekap dan tulis keduanya dalam satu transaksi [Usulan] |
+| R7 | Nilai tersimpan di dua tempat (`Submission.score` dan `Grade`) | Rekap siswa dan orang tua bisa tidak sinkron | **Ditangani**: `Grade` sumber rekap (KT-14 a); kuis (`feat/penilaian-otomatis-kuis`) dan tugas (`feat/penilaian-tugas`) menulis keduanya dalam satu transaksi, unik per siswa per tugas/kuis. |
 | R8 | Celah akses (dashboard admin terbuka, status 500) | Skenario Black Box negatif gagal | Perbaiki di M4 dan M5 sebelum M6 |
 
 ### 11.2 Asumsi
