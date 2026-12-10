@@ -15,11 +15,11 @@ Arti status:
 
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
-| Kebutuhan fungsional (FR) | 11 | 8 | 0 | 11 | 30 |
+| Kebutuhan fungsional (FR) | 12 | 8 | 0 | 10 | 30 |
 | Kebutuhan nonfungsional (NFR) | 7 | 7 | 0 | 4 | 18 |
 | Bug lama B1 s.d. B10 | 6 diperbaiki | 3 | 1 masih ada | | 10 |
 | Bug baru B11 s.d. B26 | 13 diperbaiki | | 3 terbuka | | 16 |
-| Skenario uji black box (UJ) | 41 lulus | 2 lulus sebagian | | 36 gagal atau belum bisa diuji | 79 |
+| Skenario uji black box (UJ) | 43 lulus | 2 lulus sebagian | | 34 gagal atau belum bisa diuji | 79 |
 
 Gambaran singkat:
 
@@ -51,7 +51,7 @@ Gambaran singkat:
 | FR-GRU-04 | Tentukan tenggat tugas | **Sebagian** | Input tenggat wajib, browser menolak tanggal lampau, siswa melihat tenggat | Server menerima tenggat kemarin dan tenggat kosong jadi 500. Tenggat tidak bisa diubah |
 | FR-GRU-05 | Buat dan kelola kuis pilihan ganda | **Sebagian** | Daftar kuis aktif/nonaktif, form soal dengan 2-6 opsi dan kunci, batas waktu opsional, kuis tampil di siswa kelas itu. **Server menolak kuis tanpa soal, soal kurang dari 2 opsi, opsi kembar, dan tipe selain pilihan ganda (400)**; hanya mapel yang diampu (403) | Belum ada ubah dan hapus |
 | FR-GRU-06 | Tentukan kunci jawaban | **Selesai** | Radio memilih tepat satu kunci. Server menolak soal tanpa kunci atau dengan dua kunci (400). Kunci tidak dikirim ke siswa | Tidak ada |
-| FR-GRU-07 | Lihat hasil kuis siswa | **Belum** | Jumlah pengumpulan per kuis. Halaman `/teacher/grades` menampilkan tabel nilai | Belum ada halaman hasil per kuis, daftar siswa yang belum mengerjakan, dan jumlah benar per siswa |
+| FR-GRU-07 | Lihat hasil kuis siswa | **Selesai** | Tautan "Lihat hasil" di daftar kuis membuka `/teacher/quizzes/[id]`: siswa yang sudah mengerjakan (waktu kirim, jumlah benar, nilai, Tuntas/Belum tuntas), yang sedang mengerjakan, dan yang belum mengerjakan; rata-rata kelas di kepala halaman. Hanya guru pemilik kuis | Tidak ada |
 | FR-GRU-08 | Nilai tugas dan beri umpan balik | **Belum** | Kolom `feedback`, `gradedBy`, `isLate` sudah ada di skema | Belum ada daftar pengumpulan, form nilai, dan endpoint penilaian. Dialog terus terang menulis bahwa form belum tersedia |
 
 ### 2.3 Siswa
@@ -159,6 +159,7 @@ Gambaran singkat:
 | Data demo MTs: kelas VII-IX, kuis 10 soal, nilai tugas konsisten | `chore/seed-mts` | **Selesai**, di-merge lewat PR #7 |
 | Validasi kuis di server, form 2-6 opsi, KKM per mapel | `feat/validasi-kuis-server` | **Selesai**, di-merge lewat PR #8 |
 | Penilaian otomatis kuis, hitung mundur, simpan jawaban di server, KKM | `feat/penilaian-otomatis-kuis` | **Selesai**, di-merge lewat PR #9 |
+| Hasil kuis per siswa untuk guru | `feat/hasil-kuis-guru` | **Selesai**, di-merge lewat PR #10 |
 
 ## 6. Rencana kerja
 
@@ -183,7 +184,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 4 | Fondasi | `chore/seed-mts` | 1 | B16, B17, B18, B25 | Selesai (PR #7) |
 | 5 | M1 Kuis | `feat/validasi-kuis-server` | 0,75 | B7 (kuis), B10, B23 | Selesai (PR #8) |
 | 6 | M1 Kuis | `feat/penilaian-otomatis-kuis` | 1,5 | FR-UMM-02, FR-SIS-05, FR-SIS-06, FR-SIS-07, NFR-05, NFR-08, NFR-12 | Selesai (PR #9) |
-| 7 | M1 Kuis | `feat/hasil-kuis-guru` | 1 | FR-GRU-07 | Belum mulai |
+| 7 | M1 Kuis | `feat/hasil-kuis-guru` | 1 | FR-GRU-07 | Selesai (PR #10) |
 | 8 | M1 Kuis | `feat/kelola-kuis` | 1 | FR-GRU-05 | Belum mulai |
 | 9 | M1 Kuis | `feat/timer-kuis` | 1 | FR-SIS-05 | Digabung ke langkah 6 |
 | 10 | M3 Tugas | `fix/validasi-tugas` | 0,5 | B7 (tugas), FR-GRU-04 | Belum mulai |
@@ -314,10 +315,13 @@ Penilaian saat waktu habis tanpa dikirim (atas permintaan pengguna, 9 Des 2026):
 
 #### Langkah 7. `feat/hasil-kuis-guru`
 
-- [ ] `GET /api/quizzes/[id]/results`, hanya untuk pemilik kuis (guru lain 403)
-- [ ] Halaman `/teacher/quizzes/[id]`: daftar siswa dengan waktu kirim, jumlah benar, nilai, dan siswa yang belum mengerjakan
+- [x] `GET /api/quizzes/[id]/results`, hanya untuk pemilik kuis (guru lain 403)
+- [x] Halaman `/teacher/quizzes/[id]`: daftar siswa dengan waktu kirim, jumlah benar, nilai, dan siswa yang belum mengerjakan
+- [x] Tautan "Lihat hasil" di setiap baris daftar kuis guru
 
 Uji: UJ-38, UJ-39.
+
+Hasil: kuis Besaran (VII-A, 4 siswa) dikerjakan student1 (8 benar, 80), student2 (6 benar, 60), dan student3 (waktu habis, 5 jawaban tersimpan, dinilai 50 dan diberi keterangan "Waktu habis, dinilai dari jawaban tersimpan"); student4 belum mengerjakan, lalu tampil Sedang mengerjakan setelah memulai. API dan halaman menampilkan nilai yang sama dengan yang dilihat siswa di `/api/grades`, rata-rata 63,33 dan 1 dari 3 tuntas. `teacher2` 403 di API dan halaman tidak ditemukan; siswa dan admin 403; tanpa login 401; kuis yang tidak ada dan id bukan UUID 404. Di browser 1280, 768, dan 360 px, bahasa Indonesia dan Inggris: tabel di layar lebar, baris bertumpuk di ponsel, tanpa scroll horizontal dan tanpa galat konsol. Review kode independen menemukan 1 masalah dan sudah diperbaiki: menu Kuis di sidebar kini tetap tersorot di halaman turunan seperti hasil kuis (`aria-current="true"`; `"page"` tetap hanya untuk halaman itu sendiri).
 
 #### Langkah 8. `feat/kelola-kuis`
 
@@ -508,13 +512,14 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 
 Dari 79 skenario di SRS bagian 8:
 
-- **Lulus (41):**
+- **Lulus (43):**
   - UJ-01 s.d. 04: login admin.
   - UJ-18, 19: login guru.
   - UJ-22, 23, 25: validasi judul materi, mapel yang tidak diampu, materi Draf tidak tampil ke siswa.
   - UJ-26, 27, 31: tugas dan kuis valid tersimpan, tugas untuk kelas yang tidak diampu ditolak.
   - UJ-33, 35, 36: soal satu opsi, soal tanpa kunci, dan soal dengan dua kunci ditolak 400.
   - UJ-37: kunci jawaban tidak bocor ke siswa.
+  - UJ-38, 39: hasil kuis per siswa untuk guru pemilik, guru lain ditolak (langkah 7).
   - UJ-43, 44: login siswa.
   - UJ-46: materi kelas sendiri.
   - UJ-52 s.d. 57: kerjakan kuis, tidak bisa mengerjakan ulang, kirim lengkap, kirim kosong dengan konfirmasi, klik ganda, nilai langsung tampil (langkah 6).
@@ -526,4 +531,4 @@ Dari 79 skenario di SRS bagian 8:
   - UJ-77: orang tua ditolak di API.
   - UJ-78, 79: logout dari dashboard mana pun, tombol Back setelah logout.
 - **Lulus sebagian (2):** UJ-47 dan UJ-32 (kuis tanpa soal ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris, bukan "Minimal satu soal").
-- **Gagal atau belum bisa diuji (36):** semua skenario admin kelola data, kirim tugas, hasil kuis untuk guru, penilaian tugas, orang tua, dan validasi tugas di server. Penyebabnya fitur belum ada atau bug di bagian 4.
+- **Gagal atau belum bisa diuji (34):** semua skenario admin kelola data, kirim tugas, penilaian tugas, orang tua, dan validasi tugas di server. Penyebabnya fitur belum ada atau bug di bagian 4.

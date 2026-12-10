@@ -107,13 +107,16 @@ function SidebarNav({ items, user, onNavigate }: { items: NavItem[]; user: Shell
       <nav aria-label={dict.common.mainNav} className="flex-1 overflow-y-auto px-3 py-6">
         <ul className="space-y-1">
           {items.map((item) => {
-            const active = pathname === item.href
+            // Halaman turunan (mis. /teacher/quizzes/[id]) tetap menandai menu induknya. aria-current="page"
+            // hanya untuk halaman itu sendiri; di halaman turunan cukup "true" (bagian yang sedang dibuka).
+            const exact = pathname === item.href
+            const active = exact || pathname.startsWith(`${item.href}/`)
             return (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   onClick={onNavigate}
-                  aria-current={active ? 'page' : undefined}
+                  aria-current={exact ? 'page' : active ? 'true' : undefined}
                   className={cn(
                     'flex min-h-11 items-center gap-3 rounded-[8px] px-3 text-base font-medium text-ink transition-colors duration-150',
                     active ? 'bg-secondary' : 'hover:bg-paper',

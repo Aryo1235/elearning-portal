@@ -186,6 +186,8 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
               key={quiz.id}
               leading={<DurationDate minutes={quiz.timeLimit} />}
               title={quiz.title}
+              href={`/teacher/quizzes/${quiz.id}`}
+              actionLabel={dict.quizzes.viewResults}
               meta={
                 <>
                   {quiz.class.name}

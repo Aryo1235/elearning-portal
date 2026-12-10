@@ -62,6 +62,38 @@ export interface QuizStart {
   questions: { id: string; questionText: string; answers: { id: string; answerText: string }[] }[]
 }
 
+/** Respons GET /api/quizzes/[id]/results (FR-GRU-07). */
+export interface QuizResults {
+  quiz: {
+    id: string
+    title: string
+    timeLimit: number | null
+    isActive: boolean
+    createdAt: string
+    questionCount: number
+    class: { name: string }
+    subject: { name: string; kkm: number }
+  }
+  results: QuizStudentResult[]
+}
+
+export interface QuizStudentResult {
+  studentId: string
+  name: string
+  email: string
+  /** submitted: sudah dinilai; inProgress: dimulai, belum dikirim, waktu belum habis; notStarted: belum mengerjakan. */
+  status: 'submitted' | 'inProgress' | 'notStarted'
+  startedAt: string | null
+  submittedAt: string | null
+  correct: number | null
+  total: number | null
+  /** Nilai yang sama dengan yang dilihat siswa (Grade.percentage, 2 desimal). */
+  score: number | null
+  passed: boolean | null
+  /** Dinilai server dari jawaban tersimpan karena waktu habis tanpa dikirim (KT-20 a). */
+  gradedAtTimeUp: boolean
+}
+
 /** Respons PUT /api/quizzes/[id]/answers: seluruh pilihan yang kini tersimpan di server. */
 export interface QuizSaved {
   savedAnswers: Record<string, string>
