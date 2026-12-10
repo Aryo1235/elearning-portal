@@ -1,10 +1,9 @@
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { jsonError, type ApiUser } from '@/lib/api-guard'
+import { isUuid } from '@/lib/ids'
 import { gradeQuiz, type GradingQuestion, type GradingResult } from '@/lib/grading'
 import { attemptDeadline, isAttemptExpired } from '@/lib/quiz-time'
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** Soal aktif beserta kunci jawaban. Kunci (isCorrect) hanya untuk penilaian di server, tidak boleh dikirim ke browser. */
 const questionsWithKeys = {
@@ -25,8 +24,7 @@ const questionsWithKeys = {
  * Kuis kelas lain dijawab 404 supaya keberadaannya tidak bocor.
  */
 export async function loadQuizForStudent(user: ApiUser, quizId: string) {
-  // Id kuis selalu UUID. Id lain (mis. berisi karakter NUL yang ditolak PostgreSQL) langsung 404, bukan 500.
-  if (!UUID.test(quizId)) return { response: jsonError(404, 'Quiz not found') } as const
+  if (!isUuid(quizId)) return { response: jsonError(404, 'Quiz not found') } as const
   const student = await prisma.studentProfile.findUnique({
     where: { userId: user.id },
     select: { id: true, classes: { select: { id: true } } },

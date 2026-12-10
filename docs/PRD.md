@@ -249,7 +249,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-GRU-04 | Tentukan deadline tugas | M | Sebagian | Deadline bisa diisi saat membuat tugas, tetapi tidak bisa diubah |
 | FR-GRU-05 | Buat dan kelola kuis pilihan ganda | M | Sebagian | Buat kuis berjalan dengan 2-6 opsi per soal dan validasi server lengkap (`feat/validasi-kuis-server`). Belum ada ubah/hapus |
 | FR-GRU-06 | Tentukan kunci jawaban | M | Selesai | Radio kunci di form; server menolak soal tanpa tepat satu kunci (`feat/validasi-kuis-server`) |
-| FR-GRU-07 | Lihat hasil dan nilai kuis siswa | M | Belum | Hanya jumlah submission (`_count`) |
+| FR-GRU-07 | Lihat hasil dan nilai kuis siswa | M | Selesai | Halaman `/teacher/quizzes/[id]` dan GET `/api/quizzes/[id]/results` (hanya guru pemilik): per siswa waktu kirim, jumlah benar, nilai, ketuntasan, serta siswa yang sedang dan belum mengerjakan (`feat/hasil-kuis-guru`) |
 | FR-GRU-08 | Nilai tugas + umpan balik | M | Belum | Kolom `feedback` ada, tidak ada form maupun endpoint |
 | FR-SIS-01 | Login Siswa | M | Selesai | |
 | FR-SIS-02 | Lihat dan akses materi | M | Sebagian | Materi teks dan tombol unduh berjalan. Tidak ada pemutar video. Halaman sudah dijaga di server |

@@ -362,7 +362,7 @@ Keterangan kolom:
 | Prakondisi | Kuis milik guru sudah dikerjakan minimal satu siswa |
 | Alur utama | 1) Buka daftar kuis. 2) Klik lihat hasil pada satu kuis. 3) Sistem menampilkan tabel hasil per siswa |
 | Kriteria penerimaan | a) Nilai yang tampil sama dengan nilai yang dilihat siswa. b) Guru hanya dapat melihat hasil kuis miliknya. c) Siswa kelas tujuan yang belum mengerjakan ditandai "Belum mengerjakan" |
-| Status | **Belum**. GET `/api/quizzes` hanya mengirim `_count.submissions`. Tombol lihat tanpa handler (`src/app/teacher/quizzes/client-page.tsx:236-238`). `/teacher/grades` hanya membaca tabel `Grade` yang saat ini hanya diisi seed |
+| Status | **Selesai** (`feat/hasil-kuis-guru`). Baris kuis di `/teacher/quizzes` membuka `/teacher/quizzes/[id]` ("Lihat hasil"). GET `/api/quizzes/[id]/results` hanya untuk guru pemilik (guru lain 403, halaman 404), menilai dulu pengerjaan yang waktunya habis tanpa dikirim, lalu mengirim per siswa: status, waktu kirim, jumlah benar, jumlah soal, nilai dari `Grade.percentage` (sama dengan yang dilihat siswa), dan ketuntasan KKM. Halaman mengelompokkan Sudah mengerjakan (tabel; baris bertumpuk di ponsel), Sedang mengerjakan, dan Belum mengerjakan, dengan rata-rata dan jumlah tuntas di kepala halaman. Teks dwibahasa |
 
 #### FR-GRU-08 Kelola Penilaian Tugas dan Umpan Balik
 
@@ -595,9 +595,9 @@ Keterangan kolom:
 
 | Status | Jumlah | ID |
 |---|---|---|
-| Selesai | 11 | FR-ADM-01, FR-GRU-01, FR-GRU-06, FR-SIS-01, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-ORT-01, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
+| Selesai | 12 | FR-ADM-01, FR-GRU-01, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-ORT-01, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
 | Sebagian | 8 | FR-GRU-02, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-SIS-02, FR-SIS-03, FR-SIS-08, FR-UMM-03 |
-| Belum | 11 | FR-ADM-02 s.d. FR-ADM-06, FR-GRU-07, FR-GRU-08, FR-SIS-04, FR-ORT-02 s.d. FR-ORT-04 |
+| Belum | 10 | FR-ADM-02 s.d. FR-ADM-06, FR-GRU-08, FR-SIS-04, FR-ORT-02 s.d. FR-ORT-04 |
 
 ---
 
@@ -998,7 +998,7 @@ Ketentuan umum: setiap halaman terproteksi menampilkan navigasi per role (`src/c
 | Guru | `/teacher/assignments` | `src/app/teacher/assignments/*` | Daftar, buat, ubah, hapus tugas | Sebagian | FR-GRU-03, 04 |
 | Guru | `/teacher/assignments/[id]` | [Usulan] | Daftar pengumpulan, beri nilai dan umpan balik | Belum | FR-GRU-08 |
 | Guru | `/teacher/quizzes` | `src/app/teacher/quizzes/*` | Daftar, buat kuis dan kunci | Sebagian | FR-GRU-05, 06 |
-| Guru | `/teacher/quizzes/[id]` | [Usulan] | Hasil kuis per siswa | Belum | FR-GRU-07 |
+| Guru | `/teacher/quizzes/[id]` | `src/app/teacher/quizzes/[id]/*` | Hasil kuis per siswa | Ada | FR-GRU-07 |
 | Guru | `/teacher/grades` | `src/app/teacher/grades/*` | Rekap nilai kelas yang diampu | Ada (data seed) | FR-GRU-07, 08 |
 | Siswa | `/dashboard/student` | `src/app/dashboard/student/*` | Ringkasan, tautan cepat | Ada, angka statis | - |
 | Siswa | `/student/materials` | `src/app/student/materials/page.tsx` | Daftar dan baca materi | Sebagian | FR-SIS-02 |
@@ -1029,6 +1029,7 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | POST | `/api/quizzes/[id]/start` | STUDENT | Mulai kuis atau lanjutkan pengerjaan; mencatat `startedAt`, mengirim soal tanpa kunci, batas waktu, jam server, dan jawaban yang sudah tersimpan | 409 bila sudah dikirim atau waktu habis (pengerjaan yang habis waktunya langsung dinilai dari jawaban tersimpan), 422 bila kuis tidak bisa dinilai, 404 untuk kuis kelas lain |
 | PUT | `/api/quizzes/[id]/answers` | STUDENT | Simpan pilihan jawaban selama kuis dikerjakan (draf, tanpa nilai). Body `picks: [{ questionId, answerId, at }]`; per soal pilihan dengan `at` terbaru menang, jadi kiriman lama dari tab atau perangkat lain tidak menimpa pilihan baru. Respons berisi seluruh draf. Dinilai bila waktu habis tanpa dikirim (KT-20 a) | 409 `not_started`/`submitted`/`expired`, 422 kuis tidak bisa dinilai, 400 body tidak valid, 404 id kuis bukan UUID. Id soal atau opsi yang bukan milik kuis dibuang; `at` di masa depan dipotong ke jam server |
 | POST | `/api/quizzes/[id]/submit` | STUDENT | Kirim jawaban, nilai otomatis, kembalikan hasil (FR-SIS-06, 07, FR-UMM-02) | 409 `not_started`/`submitted`/`expired`, 422 kuis tidak bisa dinilai, 400 body tidak valid |
+| GET | `/api/quizzes/[id]/results` | TEACHER | Hasil kuis per siswa: status, waktu kirim, jumlah benar, jumlah soal, nilai, ketuntasan; siswa kelas yang belum mengerjakan (FR-GRU-07) | 403 bila bukan pemilik kuis, 404 bila kuis tidak ada atau id bukan UUID |
 | GET | `/api/grades` | TEACHER, STUDENT | Daftar nilai (dengan KKM mapel); lebih dulu menilai pengerjaan kuis yang waktunya habis tanpa dikirim | |
 | GET | `/api/teacher/data` | TEACHER | Mapel dan kelas yang diampu | |
 
@@ -1052,7 +1053,6 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | POST | `/api/assignments/[id]/submit` | STUDENT | Kumpulkan tugas | FR-SIS-04 |
 | PATCH | `/api/submissions/[id]/grade` | TEACHER | Nilai dan umpan balik; tulis `Grade` | FR-GRU-08 |
 | PATCH, DELETE | `/api/quizzes/[id]` | TEACHER | Ubah, hapus kuis | FR-GRU-05 |
-| GET | `/api/quizzes/[id]/results` | TEACHER | Hasil per siswa | FR-GRU-07 |
 | GET | `/api/parent/children` | PARENT | Daftar anak terhubung | FR-ORT-02 |
 | GET | `/api/parent/children/[studentId]/progress` | PARENT | Ringkasan perkembangan | FR-ORT-02 |
 | GET | `/api/parent/children/[studentId]/assignments` | PARENT | Ketuntasan tugas | FR-ORT-03 |
@@ -1192,6 +1192,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 - **UJ-78 lulus** (diuji di branch `feat/redesign-ui`): Keluar mengarah ke `/auth/login` dan halaman terproteksi setelahnya dialihkan ke login. UJ-79 bergantung pada cache browser dan perlu diuji langsung. **UJ-73 dan UJ-74 lulus** setelah B5 dan B6 diperbaiki. **UJ-67 dan UJ-68 lulus** (ganti bahasa di setiap halaman, pilihan tersimpan).
 - **Lulus setelah `feat/validasi-kuis-server`**: UJ-33, UJ-35, UJ-36 (ditolak 400 dengan pesan field). UJ-32 lulus sebagian: ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris ("A quiz needs at least one question"), bukan "Minimal satu soal".
 - **Lulus setelah `feat/penilaian-otomatis-kuis`**: UJ-52 s.d. UJ-57 dan UJ-69 s.d. UJ-72, diuji lewat API dan browser. UJ-53: kuis yang sudah dikirim pindah ke kelompok Sudah dikerjakan tanpa tombol mulai; API mulai dan kirim membalas 409. UJ-55: konfirmasi menyebut jumlah dan nomor soal kosong; tanpa jawaban tersimpan nilai 0. UJ-56: lima kiriman bersamaan, satu tersimpan. UJ-70: 7 dari 9 tersimpan 78, tampil 77,78. UJ-71: `score: 100` dari klien diabaikan. UJ-72: opsi soal lain dihitung tidak dijawab.
+- **Lulus setelah `feat/hasil-kuis-guru`**: UJ-38 (kuis dikerjakan 3 siswa: tabel berisi jumlah benar, total soal, nilai, dan waktu kirim; siswa keempat berstatus Belum mengerjakan, lalu Sedang mengerjakan setelah memulai) dan UJ-39 (`teacher2` membuka hasil kuis `teacher1`: API 403, halaman tidak ditemukan).
 - **Gagal karena cacat kode**: UJ-76 (500, B4). UJ-20, UJ-23 (B1, B2). UJ-27 dan UJ-28 (B7; tugas tanpa judul berakhir 500, bukan 400). UJ-60 (404).
 - **Sisanya** gagal karena fitur belum ada.
 
@@ -1213,7 +1214,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 | FR-GRU-04 | 3.2.2 (1.b.4), 1.6 | `/teacher/assignments`, `/api/assignments`; `Assignment.deadline` | UJ-29, 30 |
 | FR-GRU-05 | 3.2.2 (1.b.5), 1.6, 2.1.4 | `/teacher/quizzes`, `/api/quizzes`, [Usulan] `/api/quizzes/[id]` | UJ-31, 32, 33, 34 |
 | FR-GRU-06 | 3.2.2 (1.b.6), 2.1.4, 3.3 | `/teacher/quizzes`, `/api/quizzes`; `Answer.isCorrect` | UJ-35, 36, 37 |
-| FR-GRU-07 | 3.2.2 (1.b.7), 1.2, 1.6 | [Usulan] `/teacher/quizzes/[id]`, `/api/quizzes/[id]/results`; `/teacher/grades` | UJ-38, 39 |
+| FR-GRU-07 | 3.2.2 (1.b.7), 1.2, 1.6 | `/teacher/quizzes/[id]`, `/api/quizzes/[id]/results`; `/teacher/grades` | UJ-38, 39 |
 | FR-GRU-08 | 3.2.2 (1.b.8), 1.2, 1.6, 2.1.4, 3.3 | [Usulan] `/teacher/assignments/[id]`, `/api/assignments/[id]/submissions`, `/api/submissions/[id]/grade` | UJ-40, 41, 42 |
 | FR-SIS-01 | 3.2.2 (1.c.1), 1.6 | `src/lib/auth.ts`, `/dashboard/student` | UJ-43, 44 |
 | FR-SIS-02 | 3.2.2 (1.c.2), 1.1, 1.6 | `/student/materials`, `/api/student/materials` | UJ-45, 46 |
