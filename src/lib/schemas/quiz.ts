@@ -1,18 +1,19 @@
 import { z } from 'zod'
 import { QUIZ_LIMITS } from '@/lib/schemas/limits'
+import { NO_NUL_MESSAGE, hasNoNul } from '@/lib/schemas/text'
 
 /** null dan string kosong dari form diperlakukan sama dengan tidak diisi. */
 const blankToUndefined = (value: unknown) =>
   value === null || (typeof value === 'string' && value.trim() === '') ? undefined : value
 
-/** Teks wajib yang dipangkas. Karakter NUL ditolak karena PostgreSQL tidak bisa menyimpannya (tanpa ini jadi 500). */
+/** Teks wajib yang dipangkas. Karakter NUL ditolak (lihat `schemas/text.ts`). */
 const requiredText = (max: number, message: string) =>
   z
     .string({ error: message })
     .trim()
     .min(1, message)
     .max(max)
-    .refine((value) => !value.includes('\u0000'), 'Text contains an invalid character')
+    .refine(hasNoNul, NO_NUL_MESSAGE)
 
 const answerSchema = z.object({
   answerText: requiredText(QUIZ_LIMITS.answerText, 'Option text is required'),
@@ -46,7 +47,7 @@ const descriptionSchema = z
   .string()
   .trim()
   .max(QUIZ_LIMITS.description)
-  .refine((value) => !value.includes('\u0000'), 'Text contains an invalid character')
+  .refine(hasNoNul, NO_NUL_MESSAGE)
 
 const timeLimitSchema = z.coerce
   .number({ error: 'Time limit must be a number of minutes' })
