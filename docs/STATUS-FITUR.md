@@ -15,17 +15,17 @@ Arti status:
 
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
-| Kebutuhan fungsional (FR) | 12 | 8 | 0 | 10 | 30 |
+| Kebutuhan fungsional (FR) | 13 | 7 | 0 | 10 | 30 |
 | Kebutuhan nonfungsional (NFR) | 7 | 7 | 0 | 4 | 18 |
 | Bug lama B1 s.d. B10 | 6 diperbaiki | 3 | 1 masih ada | | 10 |
 | Bug baru B11 s.d. B26 | 13 diperbaiki | | 3 terbuka | | 16 |
-| Skenario uji black box (UJ) | 43 lulus | 2 lulus sebagian | | 34 gagal atau belum bisa diuji | 79 |
+| Skenario uji black box (UJ) | 44 lulus | 2 lulus sebagian | | 33 gagal atau belum bisa diuji | 79 |
 
 Gambaran singkat:
 
 - **Yang sudah jalan:** login dan logout keempat role, dwibahasa (termasuk halaman 404 dan galat), tampilan baru (sidebar dan header), daftar materi, tugas, kuis, serta nilai untuk guru dan siswa, dan guru membuat materi. Semua API membalas 401/403/400 dengan benar. Orang tua masuk ke dashboard sementara, tidak lagi 404.
 - **Inti skripsi sudah jalan (langkah 6):** siswa mengerjakan kuis dengan hitung mundur, mengirim, dan langsung melihat nilai otomatis beserta Tuntas/Belum tuntas.
-- **Yang belum ada sama sekali:** siswa mengirim tugas, guru melihat hasil kuis per siswa, guru menilai tugas, halaman orang tua, dan semua halaman kelola data admin.
+- **Yang belum ada sama sekali:** siswa mengirim tugas, guru menilai tugas, halaman orang tua, dan semua halaman kelola data admin.
 - **Yang menghambat semuanya:** tidak adanya validasi field tugas di server (B7 bagian tugas). Validasi kuis sudah lengkap sejak langkah 5. Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
@@ -49,7 +49,7 @@ Gambaran singkat:
 | FR-GRU-02 | Kelola materi | **Sebagian** | Daftar materi (Draf/Terbit) dan dialog isi. **Buat materi berfungsi** (B1 diperbaiki): hanya untuk mapel yang diampu, kelas diambil dari mapel, judul/status/jenis/URL divalidasi | Belum ada unggah berkas PDF dan input URL video di form (B2). Belum ada ubah dan hapus |
 | FR-GRU-03 | Buat dan kelola tugas | **Sebagian** | Daftar tugas (berjalan/lewat tenggat), form lengkap dengan validasi di browser, tugas tersimpan dan tampil di siswa, jumlah pengumpulan per tugas | Server tidak memvalidasi: judul kosong diterima, field hilang jadi 500, nilai maksimum negatif diterima (B7). Guru bisa membuat tugas di mapel guru lain. Belum ada ubah dan hapus |
 | FR-GRU-04 | Tentukan tenggat tugas | **Sebagian** | Input tenggat wajib, browser menolak tanggal lampau, siswa melihat tenggat | Server menerima tenggat kemarin dan tenggat kosong jadi 500. Tenggat tidak bisa diubah |
-| FR-GRU-05 | Buat dan kelola kuis pilihan ganda | **Sebagian** | Daftar kuis aktif/nonaktif, form soal dengan 2-6 opsi dan kunci, batas waktu opsional, kuis tampil di siswa kelas itu. **Server menolak kuis tanpa soal, soal kurang dari 2 opsi, opsi kembar, dan tipe selain pilihan ganda (400)**; hanya mapel yang diampu (403) | Belum ada ubah dan hapus |
+| FR-GRU-05 | Buat dan kelola kuis pilihan ganda | **Selesai** | Daftar kuis aktif/nonaktif, form soal dengan 2-6 opsi dan kunci, batas waktu opsional, kuis tampil di siswa kelas itu. Server menolak kuis tanpa soal, soal kurang dari 2 opsi, opsi kembar, dan tipe selain pilihan ganda (400); hanya mapel yang diampu (403). **Di halaman kuis guru bisa Ubah kuis (termasuk mengubah satu soal), Nonaktifkan/Aktifkan, dan Hapus kuis dengan konfirmasi.** Setelah ada siswa yang mulai, soal, kunci, dan batas waktu terkunci dan kuis hanya bisa dinonaktifkan (KT-21 a) | Tidak ada |
 | FR-GRU-06 | Tentukan kunci jawaban | **Selesai** | Radio memilih tepat satu kunci. Server menolak soal tanpa kunci atau dengan dua kunci (400). Kunci tidak dikirim ke siswa | Tidak ada |
 | FR-GRU-07 | Lihat hasil kuis siswa | **Selesai** | Tautan "Lihat hasil" di daftar kuis membuka `/teacher/quizzes/[id]`: siswa yang sudah mengerjakan (waktu kirim, jumlah benar, nilai, Tuntas/Belum tuntas), yang sedang mengerjakan, dan yang belum mengerjakan; rata-rata kelas di kepala halaman. Hanya guru pemilik kuis | Tidak ada |
 | FR-GRU-08 | Nilai tugas dan beri umpan balik | **Belum** | Kolom `feedback`, `gradedBy`, `isLate` sudah ada di skema | Belum ada daftar pengumpulan, form nilai, dan endpoint penilaian. Dialog terus terang menulis bahwa form belum tersedia |
@@ -160,6 +160,7 @@ Gambaran singkat:
 | Validasi kuis di server, form 2-6 opsi, KKM per mapel | `feat/validasi-kuis-server` | **Selesai**, di-merge lewat PR #8 |
 | Penilaian otomatis kuis, hitung mundur, simpan jawaban di server, KKM | `feat/penilaian-otomatis-kuis` | **Selesai**, di-merge lewat PR #9 |
 | Hasil kuis per siswa untuk guru | `feat/hasil-kuis-guru` | **Selesai**, di-merge lewat PR #10 |
+| Ubah, nonaktifkan, dan hapus kuis | `feat/kelola-kuis` | **Selesai**, di-merge lewat PR #11 |
 
 ## 6. Rencana kerja
 
@@ -185,7 +186,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 5 | M1 Kuis | `feat/validasi-kuis-server` | 0,75 | B7 (kuis), B10, B23 | Selesai (PR #8) |
 | 6 | M1 Kuis | `feat/penilaian-otomatis-kuis` | 1,5 | FR-UMM-02, FR-SIS-05, FR-SIS-06, FR-SIS-07, NFR-05, NFR-08, NFR-12 | Selesai (PR #9) |
 | 7 | M1 Kuis | `feat/hasil-kuis-guru` | 1 | FR-GRU-07 | Selesai (PR #10) |
-| 8 | M1 Kuis | `feat/kelola-kuis` | 1 | FR-GRU-05 | Belum mulai |
+| 8 | M1 Kuis | `feat/kelola-kuis` | 1 | FR-GRU-05 | Selesai (PR #11) |
 | 9 | M1 Kuis | `feat/timer-kuis` | 1 | FR-SIS-05 | Digabung ke langkah 6 |
 | 10 | M3 Tugas | `fix/validasi-tugas` | 0,5 | B7 (tugas), FR-GRU-04 | Belum mulai |
 | 11 | M3 Tugas | `feat/pengumpulan-tugas-teks` | 1,5 | FR-SIS-03, FR-SIS-04 | Belum mulai |
@@ -325,11 +326,13 @@ Hasil: kuis Besaran (VII-A, 4 siswa) dikerjakan student1 (8 benar, 80), student2
 
 #### Langkah 8. `feat/kelola-kuis`
 
-- [ ] PATCH dan DELETE `/api/quizzes/[id]` dengan cek pemilik
-- [ ] Soal dan kunci tidak bisa diubah bila kuis sudah dikerjakan (KT-21). Judul, deskripsi, dan status aktif tetap bisa diubah
-- [ ] Tombol Ubah, Nonaktifkan, dan Hapus dengan konfirmasi di halaman detail kuis
+- [x] PATCH dan DELETE `/api/quizzes/[id]` dengan cek pemilik (ditambah GET untuk mengisi form ubah)
+- [x] Soal dan kunci tidak bisa diubah bila kuis sudah dikerjakan (KT-21). Judul, deskripsi, dan status aktif tetap bisa diubah. Batas waktu ikut terkunci, karena mengubahnya mengubah waktu siswa yang sedang mengerjakan
+- [x] Tombol Ubah, Nonaktifkan, dan Hapus dengan konfirmasi di halaman detail kuis
 
 Uji: UJ-34.
+
+Hasil: lewat API di build produksi: tanpa login 401; siswa 403; guru lain 403 untuk GET, PATCH, dan DELETE; id bukan UUID dan kuis yang tidak ada 404; PATCH kosong, batas waktu negatif, `isActive` berupa teks, dan JSON rusak 400. Kuis yang belum dikerjakan: judul dan deskripsi tersimpan (deskripsi kosong jadi NULL), soal diganti dua soal baru dengan kunci yang benar dan tanpa opsi yatim di database. Setelah student1 memulai: ganti soal dan batas waktu lain 409 `locked`, batas waktu yang sama plus judul 200, hapus 409 `has_attempts`; siswa lalu mengirim dan mendapat 50 (1 dari 2 benar) sesuai kunci baru. Nonaktifkan: kuis hilang dari daftar siswa, mulai 404, hasil guru tetap terbuka; aktifkan: muncul lagi. UJ-34: kuis Sistem Gerak (VIII-A) dihapus, hilang dari daftar student5, mulai 404, soal ikut terhapus, hapus kedua 404. Balapan (10 kali masing-masing): hapus bersamaan dengan siswa mulai selalu 404 tanpa `Submission` tersisa; ubah soal bersamaan dengan siswa mulai selalu konsisten (siswa menerima soal baru, atau PATCH 409 dan siswa menerima soal lama). Uji balapan pertama menemukan siswa sesekali mendapat 422 karena kuis, soal, dan opsi dibaca dengan query terpisah; kini dibaca dalam satu snapshot (REPEATABLE READ) dan 422 tidak muncul lagi. Di browser (1280, 768, dan 360 px, bahasa Indonesia dan Inggris): buat kuis baru masih berfungsi; ubah soal 1 lalu simpan, judul di halaman ikut berubah; nonaktifkan lewat konfirmasi lalu aktifkan; Escape menutup konfirmasi; hapus lewat konfirmasi kembali ke daftar kuis. Kuis yang sudah dimulai siswa: tombol Hapus diganti catatan, form ubah hanya berisi judul dan deskripsi dengan keterangan terkunci. Bila siswa mulai saat form ubah terbuka, simpan menampilkan pesan terkunci, dan form digulir ke pesan itu. Tanpa scroll horizontal dan tanpa galat konsol.
 
 #### Langkah 9. `feat/timer-kuis`
 

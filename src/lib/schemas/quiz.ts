@@ -42,34 +42,53 @@ const questionSchema = z
     }
   })
 
+const descriptionSchema = z
+  .string()
+  .trim()
+  .max(QUIZ_LIMITS.description)
+  .refine((value) => !value.includes('\u0000'), 'Text contains an invalid character')
+
+const timeLimitSchema = z.coerce
+  .number({ error: 'Time limit must be a number of minutes' })
+  .int('Time limit must be a whole number of minutes')
+  .min(1, 'Time limit must be at least 1 minute')
+  .max(QUIZ_LIMITS.maxTimeLimit, `Time limit can be at most ${QUIZ_LIMITS.maxTimeLimit} minutes`)
+
+const questionsSchema = z
+  .array(questionSchema, { error: 'Questions are required' })
+  .min(1, 'A quiz needs at least one question')
+  .max(QUIZ_LIMITS.maxQuestions, `A quiz can have at most ${QUIZ_LIMITS.maxQuestions} questions`)
+
 // maxScore, passingScore, dan Question.score dari klien diabaikan (zod membuang field yang tidak dikenal):
 // nilai kuis selalu 0-100 tanpa bobot (KT-02), KKM ikut mapel (KT-13).
 export const createQuizSchema = z.object({
   title: requiredText(QUIZ_LIMITS.title, 'Title is required'),
-  description: z.preprocess(
-    blankToUndefined,
-    z
-      .string()
-      .trim()
-      .max(QUIZ_LIMITS.description)
-      .refine((value) => !value.includes('\u0000'), 'Text contains an invalid character')
-      .optional(),
-  ),
+  description: z.preprocess(blankToUndefined, descriptionSchema.optional()),
   subjectId: z.string({ error: 'Subject is required' }).min(1, 'Subject is required'),
-  timeLimit: z.preprocess(
-    blankToUndefined,
-    z.coerce
-      .number({ error: 'Time limit must be a number of minutes' })
-      .int('Time limit must be a whole number of minutes')
-      .min(1, 'Time limit must be at least 1 minute')
-      .max(QUIZ_LIMITS.maxTimeLimit, `Time limit can be at most ${QUIZ_LIMITS.maxTimeLimit} minutes`)
-      .optional(),
-  ),
-  questions: z
-    .array(questionSchema, { error: 'Questions are required' })
-    .min(1, 'A quiz needs at least one question')
-    .max(QUIZ_LIMITS.maxQuestions, `A quiz can have at most ${QUIZ_LIMITS.maxQuestions} questions`),
+  timeLimit: z.preprocess(blankToUndefined, timeLimitSchema.optional()),
+  questions: questionsSchema,
 })
+
+/** Saat mengubah, null dan string kosong berarti dikosongkan; field yang tidak dikirim tidak berubah. */
+const blankToNull = (value: unknown) =>
+  value === null || (typeof value === 'string' && value.trim() === '') ? null : value
+
+/**
+ * Ubah kuis (FR-GRU-05 e). Semua field opsional. Mapel dan kelas tidak bisa dipindah.
+ * Soal (diganti seluruhnya) dan batas waktu hanya boleh diubah selama belum ada siswa yang mengerjakan (KT-21);
+ * aturan itu diperiksa di route karena butuh basis data.
+ */
+export const updateQuizSchema = z
+  .object({
+    title: requiredText(QUIZ_LIMITS.title, 'Title is required').optional(),
+    description: z.preprocess(blankToNull, descriptionSchema.nullable()).optional(),
+    timeLimit: z.preprocess(blankToNull, timeLimitSchema.nullable()).optional(),
+    isActive: z.boolean({ error: 'isActive must be true or false' }).optional(),
+    questions: questionsSchema.optional(),
+  })
+  .refine((input) => Object.values(input).some((value) => value !== undefined), 'Nothing to update')
+
+export type QuestionInput = z.infer<typeof questionSchema>
 
 export type CreateQuizInput = z.infer<typeof createQuizSchema>
 

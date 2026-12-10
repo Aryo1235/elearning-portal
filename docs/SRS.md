@@ -336,7 +336,7 @@ Keterangan kolom:
 | Prakondisi | Guru login dan mengampu mapel |
 | Alur utama | 1) Buka `/teacher/quizzes`. 2) Klik buat kuis. 3) Isi data kuis, pilih mapel dan kelas. 4) Tambah soal: teks soal dan opsi jawaban (minimal 2, default 4). 5) Tandai kunci (FR-GRU-06). 6) Simpan |
 | Kriteria penerimaan | a) Kuis tanpa soal ditolak. b) Soal tanpa teks atau dengan kurang dari 2 opsi ditolak. c) Tipe soal yang diterima hanya pilihan ganda (KT-01). d) Kuis tampil di halaman siswa kelas tujuan. e) Kuis dapat diubah selama belum ada siswa yang mengerjakan [Asumsi] (KT-21) dan dapat dihapus |
-| Status | **Sebagian**. Buat dan daftar berfungsi (`src/app/teacher/quizzes/client-page.tsx`, POST/GET `/api/quizzes`). Validasi server lengkap (`feat/validasi-kuis-server`, `src/lib/schemas/quiz.ts`): kuis tanpa soal, soal tanpa teks, kurang dari 2 atau lebih dari 6 opsi, opsi kembar, dan tipe selain pilihan ganda ditolak 400 (kriteria a, b, c). Kelas diambil dari mapel yang diampu. Form guru mendukung 2-6 opsi. Soal nonaktif tidak dikirim ke siswa. Belum ada ubah/hapus (kriteria e) |
+| Status | **Selesai**. Buat dan daftar berfungsi (`src/app/teacher/quizzes/client-page.tsx`, POST/GET `/api/quizzes`). Validasi server lengkap (`feat/validasi-kuis-server`, `src/lib/schemas/quiz.ts`): kuis tanpa soal, soal tanpa teks, kurang dari 2 atau lebih dari 6 opsi, opsi kembar, dan tipe selain pilihan ganda ditolak 400 (kriteria a, b, c). Kelas diambil dari mapel yang diampu. Form guru mendukung 2-6 opsi. Soal nonaktif tidak dikirim ke siswa. Ubah, nonaktifkan, dan hapus (kriteria e, `feat/kelola-kuis`): di halaman `/teacher/quizzes/[id]` guru pemilik membuka form ubah (judul, deskripsi, batas waktu, soal, kunci; satu soal bisa diubah tanpa menulis ulang), menonaktifkan atau mengaktifkan kuis dengan konfirmasi, dan menghapus kuis dengan konfirmasi. GET/PATCH/DELETE `/api/quizzes/[id]` hanya untuk pemilik (guru lain 403). Sesuai KT-21 a, begitu ada siswa yang mulai mengerjakan, soal, kunci, dan batas waktu terkunci (409 `locked`), judul dan deskripsi tetap bisa diubah, dan kuis tidak bisa dihapus (409 `has_attempts`), hanya dinonaktifkan. Baris kuis dikunci saat diubah atau dihapus, jadi siswa yang mulai pada saat yang sama selalu menerima soal versi lama atau baru secara utuh, atau 404 bila kuis terhapus |
 
 #### FR-GRU-06 Tentukan Kunci Jawaban Tiap Soal
 
@@ -595,8 +595,8 @@ Keterangan kolom:
 
 | Status | Jumlah | ID |
 |---|---|---|
-| Selesai | 12 | FR-ADM-01, FR-GRU-01, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-ORT-01, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
-| Sebagian | 8 | FR-GRU-02, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-SIS-02, FR-SIS-03, FR-SIS-08, FR-UMM-03 |
+| Selesai | 13 | FR-ADM-01, FR-GRU-01, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-ORT-01, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
+| Sebagian | 7 | FR-GRU-02, FR-GRU-03, FR-GRU-04, FR-SIS-02, FR-SIS-03, FR-SIS-08, FR-UMM-03 |
 | Belum | 10 | FR-ADM-02 s.d. FR-ADM-06, FR-GRU-08, FR-SIS-04, FR-ORT-02 s.d. FR-ORT-04 |
 
 ---
@@ -688,7 +688,7 @@ Hanya perataan spasi pada blok Deklarasi yang disesuaikan. Penerjemahan setiap b
 | Pengerjaan ulang | [Asumsi] Satu kali pengerjaan per siswa per kuis. Server menolak pengiriman kedua dengan 409. Perlu constraint unik (`studentId`, `quizId`) (KT-04) |
 | Pengiriman ganda bersamaan | Constraint unik dan transaksi mencegah dua `Submission` |
 | Soal dengan 0 atau >1 kunci | Dicegah saat pembuatan (FR-GRU-06). Bila terjadi, soal tersebut tidak dapat dinilai dan kuis tidak dapat dikerjakan [Asumsi] (KT-21) |
-| Soal diubah setelah ada pengerjaan | [Asumsi] Kuis yang sudah dikerjakan tidak dapat diubah soal/kuncinya; hanya dapat dinonaktifkan (KT-21) |
+| Soal diubah setelah ada pengerjaan | Kuis yang sudah dimulai atau dikerjakan siswa (ada baris `Submission`) tidak dapat diubah soal, kunci, maupun batas waktunya (409), dan tidak dapat dihapus; hanya judul, deskripsi, dan status aktif yang bisa diubah (KT-21 a, diputuskan 9 Des 2026) |
 | Waktu habis (`timeLimit`) | Jawaban yang sudah dipilih dikirim otomatis; sisanya dianggap kosong. Server menolak pengiriman yang melewati `startedAt` + `timeLimit` + toleransi 60 detik dengan 409 (KT-20 a). Pengerjaan yang tidak pernah terkirim sampai batas itu (mis. perangkat mati, browser ditutup) dinilai server dari jawaban yang sudah tersimpan (`Submission.draftAnswers`); soal yang belum dijawab dihitung salah dan `submittedAt` diisi batas waktu. Penilaian ini dijalankan saat daftar kuis atau nilai dibuka (siswa atau guru) dan saat ada permintaan mulai, simpan, atau kirim yang terlambat. Kiriman yang terlambat tidak dipakai; yang dinilai jawaban tersimpan [Asumsi, disetujui 9 Des 2026] |
 | Tipe TRUE_FALSE / SHORT_ANSWER | Tidak ada lagi: enum hanya MULTIPLE_CHOICE dan server menolak tipe lain dengan 400 (KT-01 a) |
 
@@ -997,7 +997,7 @@ Ketentuan umum: setiap halaman terproteksi menampilkan navigasi per role (`src/c
 | Guru | `/teacher/materials` | `src/app/teacher/materials/page.tsx` | Daftar, tambah, ubah, hapus materi | Sebagian | FR-GRU-02 |
 | Guru | `/teacher/assignments` | `src/app/teacher/assignments/*` | Daftar, buat, ubah, hapus tugas | Sebagian | FR-GRU-03, 04 |
 | Guru | `/teacher/assignments/[id]` | [Usulan] | Daftar pengumpulan, beri nilai dan umpan balik | Belum | FR-GRU-08 |
-| Guru | `/teacher/quizzes` | `src/app/teacher/quizzes/*` | Daftar, buat kuis dan kunci | Sebagian | FR-GRU-05, 06 |
+| Guru | `/teacher/quizzes` | `src/app/teacher/quizzes/*` | Daftar, buat, ubah, nonaktifkan, dan hapus kuis; hasil per siswa | Ada | FR-GRU-05, 06, 07 |
 | Guru | `/teacher/quizzes/[id]` | `src/app/teacher/quizzes/[id]/*` | Hasil kuis per siswa | Ada | FR-GRU-07 |
 | Guru | `/teacher/grades` | `src/app/teacher/grades/*` | Rekap nilai kelas yang diampu | Ada (data seed) | FR-GRU-07, 08 |
 | Siswa | `/dashboard/student` | `src/app/dashboard/student/*` | Ringkasan, tautan cepat | Ada, angka statis | - |
@@ -1029,6 +1029,9 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | POST | `/api/quizzes/[id]/start` | STUDENT | Mulai kuis atau lanjutkan pengerjaan; mencatat `startedAt`, mengirim soal tanpa kunci, batas waktu, jam server, dan jawaban yang sudah tersimpan | 409 bila sudah dikirim atau waktu habis (pengerjaan yang habis waktunya langsung dinilai dari jawaban tersimpan), 422 bila kuis tidak bisa dinilai, 404 untuk kuis kelas lain |
 | PUT | `/api/quizzes/[id]/answers` | STUDENT | Simpan pilihan jawaban selama kuis dikerjakan (draf, tanpa nilai). Body `picks: [{ questionId, answerId, at }]`; per soal pilihan dengan `at` terbaru menang, jadi kiriman lama dari tab atau perangkat lain tidak menimpa pilihan baru. Respons berisi seluruh draf. Dinilai bila waktu habis tanpa dikirim (KT-20 a) | 409 `not_started`/`submitted`/`expired`, 422 kuis tidak bisa dinilai, 400 body tidak valid, 404 id kuis bukan UUID. Id soal atau opsi yang bukan milik kuis dibuang; `at` di masa depan dipotong ke jam server |
 | POST | `/api/quizzes/[id]/submit` | STUDENT | Kirim jawaban, nilai otomatis, kembalikan hasil (FR-SIS-06, 07, FR-UMM-02) | 409 `not_started`/`submitted`/`expired`, 422 kuis tidak bisa dinilai, 400 body tidak valid |
+| GET | `/api/quizzes/[id]` | TEACHER | Data kuis untuk form ubah: judul, deskripsi, batas waktu, status aktif, kelas, mapel, jumlah pengerjaan, soal aktif beserta kunci (FR-GRU-05) | 403 bila bukan pemilik, 404 bila kuis tidak ada atau id bukan UUID |
+| PATCH | `/api/quizzes/[id]` | TEACHER | Ubah sebagian: `title`, `description`, `timeLimit`, `isActive`, `questions` (soal diganti seluruhnya). Divalidasi zod (`updateQuizSchema`) (FR-GRU-05 e) | 409 `locked` bila mengirim soal atau batas waktu berbeda setelah ada pengerjaan (KT-21 a), 400 body kosong atau tidak valid, 403 bukan pemilik, 404 |
+| DELETE | `/api/quizzes/[id]` | TEACHER | Hapus kuis beserta soalnya (FR-GRU-05 e) | 409 `has_attempts` bila sudah ada pengerjaan, 403 bukan pemilik, 404 |
 | GET | `/api/quizzes/[id]/results` | TEACHER | Hasil kuis per siswa: status, waktu kirim, jumlah benar, jumlah soal, nilai, ketuntasan; siswa kelas yang belum mengerjakan (FR-GRU-07) | 403 bila bukan pemilik kuis, 404 bila kuis tidak ada atau id bukan UUID |
 | GET | `/api/grades` | TEACHER, STUDENT | Daftar nilai (dengan KKM mapel); lebih dulu menilai pengerjaan kuis yang waktunya habis tanpa dikirim | |
 | GET | `/api/teacher/data` | TEACHER | Mapel dan kelas yang diampu | |
@@ -1052,7 +1055,6 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | GET | `/api/assignments/[id]/submissions` | TEACHER | Daftar pengumpulan | FR-GRU-08 |
 | POST | `/api/assignments/[id]/submit` | STUDENT | Kumpulkan tugas | FR-SIS-04 |
 | PATCH | `/api/submissions/[id]/grade` | TEACHER | Nilai dan umpan balik; tulis `Grade` | FR-GRU-08 |
-| PATCH, DELETE | `/api/quizzes/[id]` | TEACHER | Ubah, hapus kuis | FR-GRU-05 |
 | GET | `/api/parent/children` | PARENT | Daftar anak terhubung | FR-ORT-02 |
 | GET | `/api/parent/children/[studentId]/progress` | PARENT | Ringkasan perkembangan | FR-ORT-02 |
 | GET | `/api/parent/children/[studentId]/assignments` | PARENT | Ketuntasan tugas | FR-ORT-03 |
@@ -1193,6 +1195,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 - **Lulus setelah `feat/validasi-kuis-server`**: UJ-33, UJ-35, UJ-36 (ditolak 400 dengan pesan field). UJ-32 lulus sebagian: ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris ("A quiz needs at least one question"), bukan "Minimal satu soal".
 - **Lulus setelah `feat/penilaian-otomatis-kuis`**: UJ-52 s.d. UJ-57 dan UJ-69 s.d. UJ-72, diuji lewat API dan browser. UJ-53: kuis yang sudah dikirim pindah ke kelompok Sudah dikerjakan tanpa tombol mulai; API mulai dan kirim membalas 409. UJ-55: konfirmasi menyebut jumlah dan nomor soal kosong; tanpa jawaban tersimpan nilai 0. UJ-56: lima kiriman bersamaan, satu tersimpan. UJ-70: 7 dari 9 tersimpan 78, tampil 77,78. UJ-71: `score: 100` dari klien diabaikan. UJ-72: opsi soal lain dihitung tidak dijawab.
 - **Lulus setelah `feat/hasil-kuis-guru`**: UJ-38 (kuis dikerjakan 3 siswa: tabel berisi jumlah benar, total soal, nilai, dan waktu kirim; siswa keempat berstatus Belum mengerjakan, lalu Sedang mengerjakan setelah memulai) dan UJ-39 (`teacher2` membuka hasil kuis `teacher1`: API 403, halaman tidak ditemukan).
+- **Lulus setelah `feat/kelola-kuis`**: UJ-34 (judul diubah dan tersimpan; kuis yang belum dikerjakan dihapus, hilang dari daftar siswa kelas VIII-A, dan memulainya dijawab 404). Ditambah: kuis yang sudah dimulai siswa menolak perubahan soal dan batas waktu serta penghapusan (409), guru lain 403.
 - **Gagal karena cacat kode**: UJ-76 (500, B4). UJ-20, UJ-23 (B1, B2). UJ-27 dan UJ-28 (B7; tugas tanpa judul berakhir 500, bukan 400). UJ-60 (404).
 - **Sisanya** gagal karena fitur belum ada.
 
@@ -1212,7 +1215,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 | FR-GRU-02 | 3.2.2 (1.b.2), 1.1, 1.6 | `/teacher/materials`, `/api/materials`, [Usulan] `/api/materials/[id]`, `/api/upload` | UJ-20, 21, 22, 23, 24, 25 |
 | FR-GRU-03 | 3.2.2 (1.b.3), 1.2, 1.6 | `/teacher/assignments`, `/api/assignments`, [Usulan] `/api/assignments/[id]` | UJ-26, 27, 28 |
 | FR-GRU-04 | 3.2.2 (1.b.4), 1.6 | `/teacher/assignments`, `/api/assignments`; `Assignment.deadline` | UJ-29, 30 |
-| FR-GRU-05 | 3.2.2 (1.b.5), 1.6, 2.1.4 | `/teacher/quizzes`, `/api/quizzes`, [Usulan] `/api/quizzes/[id]` | UJ-31, 32, 33, 34 |
+| FR-GRU-05 | 3.2.2 (1.b.5), 1.6, 2.1.4 | `/teacher/quizzes`, `/teacher/quizzes/[id]`, `/api/quizzes`, `/api/quizzes/[id]` | UJ-31, 32, 33, 34 |
 | FR-GRU-06 | 3.2.2 (1.b.6), 2.1.4, 3.3 | `/teacher/quizzes`, `/api/quizzes`; `Answer.isCorrect` | UJ-35, 36, 37 |
 | FR-GRU-07 | 3.2.2 (1.b.7), 1.2, 1.6 | `/teacher/quizzes/[id]`, `/api/quizzes/[id]/results`; `/teacher/grades` | UJ-38, 39 |
 | FR-GRU-08 | 3.2.2 (1.b.8), 1.2, 1.6, 2.1.4, 3.3 | [Usulan] `/teacher/assignments/[id]`, `/api/assignments/[id]/submissions`, `/api/submissions/[id]/grade` | UJ-40, 41, 42 |

@@ -24,8 +24,9 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   try {
     const loaded = await loadQuizForStudent(user, id)
     if (loaded.response) return loaded.response
-    const { student, quiz } = loaded
-    const gradingQuestions = toGradingQuestions(quiz)
+    const { student } = loaded
+    let { quiz } = loaded
+    let gradingQuestions = toGradingQuestions(quiz)
     if (!gradingQuestions) return invalidQuizResponse()
 
     const key = { studentId_quizId: { studentId: student.id, quizId: quiz.id } }
@@ -38,11 +39,22 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
           data: { studentId: student.id, quizId: quiz.id, startedAt: new Date(), submittedAt: null },
         })
       } catch (error) {
+        // Kuis baru saja dihapus guru: rujukan ke kuis gagal.
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+          return jsonError(404, 'Quiz not found')
+        }
         // Dua tab menekan mulai bersamaan: pakai pengerjaan yang sudah dibuat tab lain.
         if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) throw error
         attempt = await prisma.submission.findUnique({ where: key })
         if (!attempt) throw error
       }
+      // Soal dibaca ulang setelah pengerjaan tercatat. Guru yang sedang mengganti soal menahan pencatatan ini
+      // sampai selesai, jadi yang terbaca pasti soal terbaru; sesudahnya soal terkunci (KT-21).
+      const current = await loadQuizForStudent(user, id)
+      if (current.response) return current.response
+      quiz = current.quiz
+      gradingQuestions = toGradingQuestions(quiz)
+      if (!gradingQuestions) return invalidQuizResponse()
     }
 
     const startedAt = attempt.startedAt ?? new Date()

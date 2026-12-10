@@ -31,18 +31,24 @@ export async function loadQuizForStudent(user: ApiUser, quizId: string) {
   })
   if (!student) return { response: jsonError(404, 'Student profile not found') } as const
 
-  const quiz = await prisma.quiz.findFirst({
-    where: { id: quizId, isActive: true, classId: { in: student.classes.map((c) => c.id) } },
-    select: {
-      id: true,
-      title: true,
-      timeLimit: true,
-      subjectId: true,
-      teacherId: true,
-      subject: { select: { name: true, kkm: true } },
-      questions: questionsWithKeys,
-    },
-  })
+  // Prisma membaca kuis, soal, dan opsi dengan beberapa query. Satu snapshot (REPEATABLE READ) mencegah campuran
+  // versi lama dan baru bila guru sedang mengganti soal atau menghapus kuis (FR-GRU-05 e).
+  const quiz = await prisma.$transaction(
+    (tx) =>
+      tx.quiz.findFirst({
+        where: { id: quizId, isActive: true, classId: { in: student.classes.map((c) => c.id) } },
+        select: {
+          id: true,
+          title: true,
+          timeLimit: true,
+          subjectId: true,
+          teacherId: true,
+          subject: { select: { name: true, kkm: true } },
+          questions: questionsWithKeys,
+        },
+      }),
+    { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+  )
   if (!quiz) return { response: jsonError(404, 'Quiz not found') } as const
 
   return { student, quiz } as const

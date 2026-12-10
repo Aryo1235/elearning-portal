@@ -62,6 +62,20 @@ export interface QuizStart {
   questions: { id: string; questionText: string; answers: { id: string; answerText: string }[] }[]
 }
 
+/** Respons GET dan PATCH /api/quizzes/[id]: kuis lengkap dengan kunci, hanya untuk guru pemilik. */
+export interface TeacherQuizDetail {
+  id: string
+  title: string
+  description: string | null
+  timeLimit: number | null
+  isActive: boolean
+  class: { name: string }
+  subject: { name: string }
+  /** Jumlah pengerjaan (termasuk yang belum dikirim). Lebih dari 0 berarti soal terkunci (KT-21). */
+  _count: { submissions: number }
+  questions: { id: string; questionText: string; answers: { id: string; answerText: string; isCorrect: boolean }[] }[]
+}
+
 /** Respons GET /api/quizzes/[id]/results (FR-GRU-07). */
 export interface QuizResults {
   quiz: {

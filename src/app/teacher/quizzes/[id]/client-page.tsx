@@ -1,8 +1,12 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
 import { GradeScore } from '@/components/grade-score'
+import { Button } from '@/components/ui/button'
+import { FormMessage } from '@/components/ui/field'
 import { MonoDate } from '@/components/ui/mono-date'
 import { Row, RowList } from '@/components/ui/rows'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
@@ -11,6 +15,7 @@ import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { dayAndMonth, formatDateTime, formatScore } from '@/lib/format'
 import { useFetch } from '@/lib/use-fetch'
 import type { QuizResults, QuizStudentResult } from '@/types/api'
+import { ConfirmDialog, EditQuizDialog, quizActionError } from './manage'
 
 /** Kepala kolom bergaya label (DESIGN.md 5.1): 13px 500 `muted`, tanpa latar. */
 const th = 'px-4 pb-3 text-left align-bottom text-[13px] leading-[18px] font-medium whitespace-nowrap text-muted'
@@ -23,7 +28,15 @@ const td = 'px-4 py-5 align-baseline'
 export default function QuizResultsClient({ user, quizId }: { user: ShellUser; quizId: string }) {
   const { dict, locale } = useLanguage()
   const t = dict.quizzes
+  const router = useRouter()
   const { data, loading, error, reload } = useFetch<QuizResults>(`/api/quizzes/${quizId}/results`)
+
+  const [editOpen, setEditOpen] = useState(false)
+  const [confirm, setConfirm] = useState<'deactivate' | 'delete' | null>(null)
+  const [busy, setBusy] = useState<'active' | 'delete' | null>(null)
+  // Galat di dialog konfirmasi, dan galat "Aktifkan kuis" (tanpa dialog) di bawah judul halaman.
+  const [confirmError, setConfirmError] = useState('')
+  const [pageError, setPageError] = useState('')
 
   const byName = (a: QuizStudentResult, b: QuizStudentResult) => a.name.localeCompare(b.name, locale)
   const results = data?.results ?? []
@@ -36,6 +49,81 @@ export default function QuizResultsClient({ user, quizId }: { user: ShellUser; q
   const scores = submitted.map((r) => r.score ?? 0)
   const average = scores.length > 0 ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null
   const passedCount = submitted.filter((r) => r.passed).length
+  // Kuis yang sudah dimulai atau dikirim siswa tidak bisa dihapus (KT-21); server tetap memeriksa ulang.
+  const canDelete = results.every((r) => r.status === 'notStarted')
+
+  const openConfirm = (kind: 'deactivate' | 'delete') => {
+    setConfirmError('')
+    setConfirm(kind)
+  }
+
+  const setActive = async (isActive: boolean) => {
+    setBusy('active')
+    setPageError('')
+    setConfirmError('')
+    try {
+      const response = await fetch(`/api/quizzes/${quizId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive }),
+      })
+      const message = await quizActionError(response, t)
+      if (message) {
+        if (isActive) setPageError(message)
+        else setConfirmError(message)
+        return
+      }
+      setConfirm(null)
+      reload()
+    } catch {
+      if (isActive) setPageError(t.actionError)
+      else setConfirmError(t.actionError)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const deleteQuiz = async () => {
+    setBusy('delete')
+    setConfirmError('')
+    try {
+      const response = await fetch(`/api/quizzes/${quizId}`, { method: 'DELETE' })
+      const message = await quizActionError(response, t)
+      if (message) {
+        setConfirmError(message)
+        // Ada siswa yang baru mulai: muat ulang supaya tombol Hapus diganti catatan.
+        if (response.status === 409) reload()
+        return
+      }
+      router.push('/teacher/quizzes')
+    } catch {
+      setConfirmError(t.actionError)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const actions = quiz && !error && (
+    <div role="group" aria-label={t.quizActions} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap md:justify-end">
+      <Button variant="secondary" onClick={() => setEditOpen(true)}>
+        {t.editQuiz}
+      </Button>
+      {quiz.isActive ? (
+        <Button variant="secondary" onClick={() => openConfirm('deactivate')}>
+          {t.deactivate}
+        </Button>
+      ) : (
+        <Button variant="secondary" onClick={() => setActive(true)} disabled={busy === 'active'}>
+          {busy === 'active' ? t.activating : t.activate}
+        </Button>
+      )}
+      {canDelete && (
+        <Button variant="danger" onClick={() => openConfirm('delete')}>
+          {t.deleteQuiz}
+        </Button>
+      )}
+    </div>
+  )
 
   const lead = quiz && (
     <>
@@ -71,8 +159,13 @@ export default function QuizResultsClient({ user, quizId }: { user: ShellUser; q
         </Link>
       </p>
       <div className="-mt-6 sm:-mt-9">
-        <PageHeader title={quiz?.title ?? t.title} lead={lead} />
+        <PageHeader title={quiz?.title ?? t.title} lead={lead} action={actions} />
       </div>
+      {pageError && (
+        <div className="-mt-2 mb-8">
+          <FormMessage>{pageError}</FormMessage>
+        </div>
+      )}
 
       {loading ? (
         <ListSkeleton rows={5} />
@@ -199,6 +292,45 @@ export default function QuizResultsClient({ user, quizId }: { user: ShellUser; q
           )}
         </div>
       )}
+
+      {quiz && !error && !loading && !canDelete && (
+        <p className="mt-10 max-w-2xl border-t border-rule pt-5 text-sm leading-[22px] text-muted">{t.deleteBlocked}</p>
+      )}
+
+      {editOpen && (
+        <EditQuizDialog
+          quizId={quizId}
+          onClose={() => setEditOpen(false)}
+          onSaved={() => {
+            setEditOpen(false)
+            reload()
+          }}
+        />
+      )}
+
+      <ConfirmDialog
+        open={confirm === 'deactivate'}
+        title={t.deactivateTitle}
+        body={t.deactivateBody}
+        confirmLabel={t.deactivate}
+        busyLabel={t.deactivating}
+        busy={busy === 'active'}
+        error={confirmError}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => setActive(false)}
+      />
+      <ConfirmDialog
+        open={confirm === 'delete'}
+        title={t.deleteTitle}
+        body={fill(t.deleteBody, { title: quiz?.title ?? '' })}
+        confirmLabel={t.deleteQuiz}
+        busyLabel={t.deleting}
+        busy={busy === 'delete'}
+        error={confirmError}
+        danger
+        onCancel={() => setConfirm(null)}
+        onConfirm={deleteQuiz}
+      />
     </AppShell>
   )
 }
