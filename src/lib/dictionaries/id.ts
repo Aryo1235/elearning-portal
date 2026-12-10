@@ -277,6 +277,9 @@ export const id: Dictionary = {
     submissionsAllGraded: "{n} pengumpulan, semua sudah dinilai.",
     gradingNotice: "Form penilaian belum tersedia di portal.",
     noSubjects: "Anda belum ditugaskan ke mata pelajaran mana pun. Minta admin untuk menugaskan Anda.",
+    textInvalid: "Teks ini berisi karakter yang tidak bisa disimpan. Hapus karakter itu lalu simpan lagi.",
+    errorInvalid: "Tugas belum tersimpan. Ada isian yang tidak valid; periksa kembali form.",
+    errorForbidden: "Tugas belum tersimpan. Anda tidak mengampu mata pelajaran ini.",
   },
   quizzes: {
     title: "Kuis",

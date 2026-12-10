@@ -16,3 +16,12 @@ export const QUIZ_LIMITS = {
   maxQuestions: 100,
   maxTimeLimit: 300,
 } as const
+
+/** Batas isian tugas, dipakai bersama oleh skema zod di server dan form guru. */
+export const ASSIGNMENT_LIMITS = {
+  title: 200,
+  description: 2000,
+  instructions: 10000,
+  minMaxScore: 1,
+  maxMaxScore: 1000,
+} as const

@@ -16,17 +16,17 @@ Arti status:
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
 | Kebutuhan fungsional (FR) | 13 | 7 | 0 | 10 | 30 |
-| Kebutuhan nonfungsional (NFR) | 7 | 7 | 0 | 4 | 18 |
-| Bug lama B1 s.d. B10 | 6 diperbaiki | 3 | 1 masih ada | | 10 |
+| Kebutuhan nonfungsional (NFR) | 8 | 6 | 0 | 4 | 18 |
+| Bug lama B1 s.d. B10 | 7 diperbaiki | 2 | 1 masih ada | | 10 |
 | Bug baru B11 s.d. B27 | 14 diperbaiki | | 3 terbuka | | 17 |
-| Skenario uji black box (UJ) | 44 lulus | 2 lulus sebagian | | 33 gagal atau belum bisa diuji | 79 |
+| Skenario uji black box (UJ) | 47 lulus | 2 lulus sebagian | | 30 gagal atau belum bisa diuji | 79 |
 
 Gambaran singkat:
 
 - **Yang sudah jalan:** login dan logout keempat role, dwibahasa (termasuk halaman 404 dan galat), tampilan baru (sidebar dan header), daftar materi, tugas, kuis, serta nilai untuk guru dan siswa, dan guru membuat materi. Semua API membalas 401/403/400 dengan benar. Orang tua masuk ke dashboard sementara, tidak lagi 404.
 - **Inti skripsi sudah jalan (langkah 6):** siswa mengerjakan kuis dengan hitung mundur, mengirim, dan langsung melihat nilai otomatis beserta Tuntas/Belum tuntas.
 - **Yang belum ada sama sekali:** siswa mengirim tugas, guru menilai tugas, halaman orang tua, dan semua halaman kelola data admin.
-- **Yang menghambat semuanya:** tidak adanya validasi field tugas di server (B7 bagian tugas). Validasi kuis sudah lengkap sejak langkah 5. Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
+- **Validasi server:** materi, kuis, dan tugas sudah divalidasi zod (tugas sejak langkah 10, B7 selesai). Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
 
@@ -47,8 +47,8 @@ Gambaran singkat:
 |---|---|---|---|---|
 | FR-GRU-01 | Login guru | **Selesai** | Login TEACHER masuk ke `/dashboard/teacher`, role salah ditolak, halaman dijaga | Tidak ada |
 | FR-GRU-02 | Kelola materi | **Sebagian** | Daftar materi (Draf/Terbit) dan dialog isi. **Buat materi berfungsi** (B1 diperbaiki): hanya untuk mapel yang diampu, kelas diambil dari mapel, judul/status/jenis/URL divalidasi | Belum ada unggah berkas PDF dan input URL video di form (B2). Belum ada ubah dan hapus |
-| FR-GRU-03 | Buat dan kelola tugas | **Sebagian** | Daftar tugas (berjalan/lewat tenggat), form lengkap dengan validasi di browser, tugas tersimpan dan tampil di siswa, jumlah pengumpulan per tugas | Server tidak memvalidasi: judul kosong diterima, field hilang jadi 500, nilai maksimum negatif diterima (B7). Guru bisa membuat tugas di mapel guru lain. Belum ada ubah dan hapus |
-| FR-GRU-04 | Tentukan tenggat tugas | **Sebagian** | Input tenggat wajib, browser menolak tanggal lampau, siswa melihat tenggat | Server menerima tenggat kemarin dan tenggat kosong jadi 500. Tenggat tidak bisa diubah |
+| FR-GRU-03 | Buat dan kelola tugas | **Sebagian** | Daftar tugas (berjalan/lewat tenggat), form lengkap dengan validasi di browser, tugas tersimpan dan tampil di siswa, jumlah pengumpulan per tugas | Belum ada ubah dan hapus (langkah 14). Validasi server dan cek mapel yang diampu sudah ada sejak langkah 10 |
+| FR-GRU-04 | Tentukan tenggat tugas | **Sebagian** | Input tenggat wajib, siswa melihat tenggat. **Server menolak tenggat kosong, bukan tanggal, atau yang sudah lewat (400) dengan pesan di bawah kolom Tenggat** | Tenggat tidak bisa diubah (langkah 14) |
 | FR-GRU-05 | Buat dan kelola kuis pilihan ganda | **Selesai** | Daftar kuis aktif/nonaktif, form soal dengan 2-6 opsi dan kunci, batas waktu opsional, kuis tampil di siswa kelas itu. Server menolak kuis tanpa soal, soal kurang dari 2 opsi, opsi kembar, dan tipe selain pilihan ganda (400); hanya mapel yang diampu (403). **Di halaman kuis guru bisa Ubah kuis (termasuk mengubah satu soal), Nonaktifkan/Aktifkan, dan Hapus kuis dengan konfirmasi.** Setelah ada siswa yang mulai, soal, kunci, dan batas waktu terkunci dan kuis hanya bisa dinonaktifkan (KT-21 a) | Tidak ada |
 | FR-GRU-06 | Tentukan kunci jawaban | **Selesai** | Radio memilih tepat satu kunci. Server menolak soal tanpa kunci atau dengan dua kunci (400). Kunci tidak dikirim ke siswa | Tidak ada |
 | FR-GRU-07 | Lihat hasil kuis siswa | **Selesai** | Tautan "Lihat hasil" di daftar kuis membuka `/teacher/quizzes/[id]`: siswa yang sudah mengerjakan (waktu kirim, jumlah benar, nilai, Tuntas/Belum tuntas), yang sedang mengerjakan, dan yang belum mengerjakan; rata-rata kelas di kepala halaman. Hanya guru pemilik kuis | Tidak ada |
@@ -82,7 +82,7 @@ Gambaran singkat:
 |---|---|---|---|---|
 | FR-UMM-01 | Dwibahasa Indonesia/Inggris | **Selesai** (halaman yang ada) | Tombol bahasa di login, header, dan halaman galat. Kamus `id`/`en` punya kunci yang sama. Default Indonesia, pilihan tersimpan. Halaman 404, galat, dan galat login dwibahasa. Deskripsi halaman ikut bahasa aktif | Halaman admin kelola data dan halaman detail orang tua belum ada, nanti memakai kamus yang sama |
 | FR-UMM-02 | Penilaian otomatis kuis | **Selesai** | `src/lib/grading.ts`: `Skor = benar / total x 100`, soal kosong dan opsi soal lain dihitung salah. Dipakai POST kirim kuis. Lulus semua baris tabel SRS 4.5 | Tidak ada |
-| FR-UMM-03 | Kontrol akses berbasis role | **Sebagian** | Semua halaman yang ada dijaga di server. Role salah dialihkan ke dashboard sendiri. **Semua API membalas 401 tanpa login dan 403 untuk role salah** (B4, B14 diperbaiki). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu | Validasi field tugas belum ada (B7 bagian tugas). Sesi kini dibatasi 8 jam dan status akun dicek setiap akses (B8 diperbaiki) |
+| FR-UMM-03 | Kontrol akses berbasis role | **Sebagian** | Semua halaman yang ada dijaga di server. Role salah dialihkan ke dashboard sendiri. **Semua API membalas 401 tanpa login dan 403 untuk role salah** (B4, B14 diperbaiki). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu, dengan isian divalidasi di server | Orang tua masih ditolak di API data (B9). Sesi kini dibatasi 8 jam dan status akun dicek setiap akses (B8 diperbaiki) |
 | FR-UMM-04 | Logout | **Selesai** | Tombol Keluar di sidebar, menu akun, dan halaman galat, untuk keempat role. Setelah logout diarahkan ke login. Tombol Back setelah logout tidak membuka halaman lama | Tidak ada |
 
 ## 3. Status kebutuhan nonfungsional
@@ -90,11 +90,11 @@ Gambaran singkat:
 | ID | Kebutuhan | Status | Catatan |
 |---|---|---|---|
 | NFR-01 | Password di-hash bcrypt | **Selesai** | 31 dari 31 akun berawalan `$2b$12$` |
-| NFR-02 | Kontrol akses di server | **Sebagian** | B4, B8, dan B14 diperbaiki. Tersisa B7 dan B9. Belum ada `middleware.ts` |
+| NFR-02 | Kontrol akses di server | **Sebagian** | B4, B7, B8, dan B14 diperbaiki. Tersisa B9. Belum ada `middleware.ts` |
 | NFR-03 | Sesi terbatas, status akun dicek ulang | **Selesai** | Sesi paling lama 8 jam sejak login (KT-16). Status dan role akun dicek ke database setiap kali sesi dibaca: akun yang dinonaktifkan atau diubah role-nya langsung kehilangan akses |
 | NFR-04 | Rahasia tidak masuk repositori | **Sebagian** | `.env` aman, **tetapi `elearning-portal.zip` di repo berisi `.env`** (B12). Belum ada `.env.example` |
 | NFR-05 | Kunci jawaban aman, penilaian di server | **Selesai** | Kunci tidak pernah dikirim ke siswa (daftar, mulai, kirim). Nilai dihitung di server; `score` dari klien diabaikan |
-| NFR-06 | Validasi masukan di server | **Sebagian** | POST materi divalidasi zod dengan pesan per field. Body bukan JSON dijawab 400 di semua POST. **POST kuis divalidasi zod** (langkah 5). Tugas menyusul (B7 bagian tugas) |
+| NFR-06 | Validasi masukan di server | **Selesai** | Semua endpoint yang menerima body divalidasi zod dengan pesan per field: POST materi, POST dan PATCH kuis, simpan jawaban dan kirim kuis, **POST tugas (langkah 10)**. Body bukan JSON 400. Teks berisi karakter NUL 400 (B27) |
 | NFR-07 | Waktu respons halaman dan API | **Belum** | Belum diukur |
 | NFR-08 | Waktu penilaian otomatis | **Selesai** | Kuis 50 soal: kirim sampai respons nilai 0,09 detik (build produksi lokal) |
 | NFR-09 | Antarmuka responsif | **Sebagian** | Lulus di 320 s.d. 1440 px untuk halaman yang ada. Lebar 1920 px, halaman orang tua, dan halaman admin belum diuji |
@@ -106,7 +106,7 @@ Gambaran singkat:
 | NFR-15 | HTTPS di produksi | **Belum** | Tergantung hosting |
 | NFR-16 | Batas unggah berkas | **Belum** | Fitur unggah belum ada |
 | NFR-17 | Perangkat pengguna | **Selesai** | Aplikasi web, cukup lewat browser |
-| NFR-18 | Pesan galat dapat dipahami | **Sebagian** | Pesan login dan pesan memuat sudah jelas. Form kuis menyebut penyebab 400/403 (langkah 5). Form tugas masih hanya menulis "Gagal menyimpan" |
+| NFR-18 | Pesan galat dapat dipahami | **Sebagian** | Pesan login dan pesan memuat sudah jelas. Form kuis menyebut penyebab 400/403 (langkah 5). Form tugas menampilkan penyebab 400 di bawah kolom yang salah dan 403 sebagai pesan form (langkah 10). Pesan field dari API masih berbahasa Inggris; form menerjemahkannya |
 
 ## 4. Daftar bug
 
@@ -120,7 +120,7 @@ Gambaran singkat:
 | B4 | API materi membalas 500 untuk orang yang tidak berhak | **Diperbaiki** | `fix/api-foundation` |
 | B5 | Dashboard admin terbuka untuk siapa pun | **Diperbaiki** | |
 | B6 | Halaman materi tanpa cek role di server | **Diperbaiki** | |
-| B7 | POST tugas dan kuis tanpa validasi dan cek kepemilikan | **Sebagian** (kuis diperbaiki di `feat/validasi-kuis-server`; tugas menunggu) | `fix/validasi-tugas` |
+| B7 | POST tugas dan kuis tanpa validasi dan cek kepemilikan | **Diperbaiki** (kuis di `feat/validasi-kuis-server`, tugas di `fix/validasi-tugas`) | |
 | B8 | Sesi 30 hari tanpa cek ulang status akun | **Diperbaiki** | `fix/sesi-isactive` |
 | B9 | Orang tua ditolak di semua API data | **Masih ada** | `feat/api-orang-tua` |
 | B10 | Server tidak membatasi tipe soal dan jumlah kunci | **Diperbaiki** | `feat/validasi-kuis-server` |
@@ -145,7 +145,7 @@ Gambaran singkat:
 | B24 | Rendah | **Diperbaiki** (`fix/api-foundation`). `fileUrl` materi tidak dibatasi ke http/https | `api/materials/route.ts:51,85` |
 | B25 | Rendah | **Diperbaiki** (`chore/seed-mts`). `prisma.config.ts` merujuk `prisma/seed.ts` yang tidak ada | `prisma.config.ts:10` |
 | B26 | Rendah | `npm run lint` ikut memeriksa `.kilo/worktrees` (22 dari 24 error berasal dari sana) | konfigurasi ESLint |
-| B27 | Sedang | **Diperbaiki** (`fix/materi-nul`). Teks berisi karakter NUL (`\u0000`) di judul, deskripsi, isi, atau URL materi, serta `subjectId` berisi NUL di POST materi, kuis, dan tugas, berakhir 500 karena PostgreSQL menolaknya. Kini teks seperti itu ditolak 400 dengan nama field (pemeriksaan bersama di `src/lib/schemas/text.ts`), dan `subjectId` yang bukan UUID dijawab 403 tanpa menyentuh basis data (`findWritableSubject`). Judul tugas berisi NUL masih 500 sampai validasi tugas dibuat di langkah 10 | `src/lib/schemas/material.ts`, `src/lib/ownership.ts` |
+| B27 | Sedang | **Diperbaiki** (`fix/materi-nul`). Teks berisi karakter NUL (`\u0000`) di judul, deskripsi, isi, atau URL materi, serta `subjectId` berisi NUL di POST materi, kuis, dan tugas, berakhir 500 karena PostgreSQL menolaknya. Kini teks seperti itu ditolak 400 dengan nama field (pemeriksaan bersama di `src/lib/schemas/text.ts`), dan `subjectId` yang bukan UUID dijawab 403 tanpa menyentuh basis data (`findWritableSubject`). Teks tugas berisi NUL ditolak 400 sejak langkah 10 | `src/lib/schemas/material.ts`, `src/lib/ownership.ts` |
 
 ## 5. Yang sedang berjalan
 
@@ -163,6 +163,7 @@ Gambaran singkat:
 | Hasil kuis per siswa untuk guru | `feat/hasil-kuis-guru` | **Selesai**, di-merge lewat PR #10 |
 | Ubah, nonaktifkan, dan hapus kuis | `feat/kelola-kuis` | **Selesai**, di-merge lewat PR #11 |
 | Teks berisi karakter NUL tidak lagi 500 (B27) | `fix/materi-nul` | **Selesai**, di-merge lewat PR #12 |
+| Validasi tugas di server dan pesan galat di form tugas | `fix/validasi-tugas` | **Selesai**, di-merge lewat PR #13 |
 
 ## 6. Rencana kerja
 
@@ -190,7 +191,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 7 | M1 Kuis | `feat/hasil-kuis-guru` | 1 | FR-GRU-07 | Selesai (PR #10) |
 | 8 | M1 Kuis | `feat/kelola-kuis` | 1 | FR-GRU-05 | Selesai (PR #11) |
 | 9 | M1 Kuis | `feat/timer-kuis` | 1 | FR-SIS-05 | Digabung ke langkah 6 |
-| 10 | M3 Tugas | `fix/validasi-tugas` | 0,5 | B7 (tugas), FR-GRU-04 | Belum mulai |
+| 10 | M3 Tugas | `fix/validasi-tugas` | 0,5 | B7 (tugas), FR-GRU-04 | Selesai (PR #13) |
 | 11 | M3 Tugas | `feat/pengumpulan-tugas-teks` | 1,5 | FR-SIS-03, FR-SIS-04 | Belum mulai |
 | 12 | M3 Tugas | `feat/penilaian-tugas` | 1,5 | FR-GRU-08, FR-SIS-08 | Belum mulai |
 | 13 | M3 Tugas | `feat/unggah-berkas` | 1 | FR-SIS-04, NFR-16, B24 | Belum mulai |
@@ -346,12 +347,14 @@ Digabung ke langkah 6, karena hitung mundur dan kirim otomatis (KT-20 a) dibutuh
 
 #### Langkah 10. `fix/validasi-tugas`
 
-- [ ] zod di POST `/api/assignments`: judul wajib, tenggat di masa depan, nilai maksimum bilangan bulat positif, jenis pengumpulan valid
-- [ ] Teks tugas berisi karakter NUL ditolak 400 dengan `hasNoNul` dari `src/lib/schemas/text.ts` (sisa B27)
-- [ ] Cek kepemilikan mapel, dengan kelas diambil dari mapel
-- [ ] Form menampilkan pesan galat sesuai penyebab, bukan "Gagal menyimpan"
+- [x] zod di POST `/api/assignments`: judul wajib, tenggat di masa depan, nilai maksimum bilangan bulat positif, jenis pengumpulan valid
+- [x] Teks tugas berisi karakter NUL ditolak 400 dengan `hasNoNul` dari `src/lib/schemas/text.ts` (sisa B27)
+- [x] Cek kepemilikan mapel, dengan kelas diambil dari mapel (sudah ada sejak langkah 1, diuji ulang)
+- [x] Form menampilkan pesan galat sesuai penyebab, bukan "Gagal menyimpan"
 
 Uji: UJ-26 s.d. UJ-29.
+
+Hasil: skema `createAssignmentSchema` (`src/lib/schemas/assignment.ts`) diuji 23 kasus. Lewat API di build produksi: UJ-26 tugas VII-A tersimpan 201 (judul, deskripsi, instruksi, nilai maksimal 100, jenis Teks) dan tampil di daftar student1; UJ-27 mapel guru lain 403, sedangkan `classId` kelas lain di body diabaikan dan tugas tetap masuk kelas mapelnya (VII-A); UJ-28 judul kosong dan judul tidak dikirim 400 "Title is required"; UJ-29 tenggat kemarin 400 "Deadline must be after the current time". Ditambah: tenggat tidak dikirim, berupa teks "besok", atau tanpa zona waktu 400; nilai maksimal -5, 2,5, 1001, dan teks 400 (tidak dikirim berarti 100); jenis pengumpulan selain FILE/TEXT/BOTH 400; judul berisi NUL 400; body kosong 400 dengan semua field wajib; body array dan JSON rusak 400; siswa dan orang tua 403; tanpa login 401. Di browser (1280 dan 360 px, bahasa Indonesia dan Inggris): form kosong menandai judul dan tenggat; tugas valid tersimpan dan muncul di daftar; instruksi berisi karakter NUL ditolak server dan pesannya tampil di bawah kolom Instruksi dengan fokus pindah ke kolom itu; jam perangkat dibuat mundur 3 hari sehingga form meloloskan tenggat yang menurut server sudah lewat, lalu pesan server tampil di bawah kolom Tenggat; mapel guru lain (permintaan diubah) menampilkan "Anda tidak mengampu mata pelajaran ini" di atas form dan form digulir ke pesan itu. Kolom judul, deskripsi, dan instruksi kini punya batas panjang yang sama dengan server. Tanpa scroll horizontal dan tanpa galat konsol.
 
 #### Langkah 11. `feat/pengumpulan-tugas-teks`
 

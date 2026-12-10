@@ -1,7 +1,7 @@
 'use client'
 
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
 import { DeadlineDate } from '@/components/deadline'
 import { SubjectSelect } from '@/components/subject-select'
@@ -13,6 +13,7 @@ import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { StatusText } from '@/components/ui/status'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { formatDateTime } from '@/lib/format'
+import { ASSIGNMENT_LIMITS } from '@/lib/schemas/limits'
 import { useFetch, useNow } from '@/lib/use-fetch'
 import type { SubmissionType, TeacherAssignment, TeacherOptions } from '@/types/api'
 
@@ -30,7 +31,18 @@ interface FormState {
   submissionType: SubmissionType
 }
 
-type FormErrors = Partial<Record<'title' | 'deadline' | 'maxScore' | 'form', string>>
+type FieldKey = 'title' | 'deadline' | 'maxScore' | 'description' | 'instructions'
+type FormErrors = Partial<Record<FieldKey | 'form', string>>
+
+/** Urutan field di form, untuk memindahkan fokus ke field pertama yang salah. */
+const fieldOrder: FieldKey[] = ['title', 'deadline', 'maxScore', 'description', 'instructions']
+const fieldId: Record<FieldKey, string> = {
+  title: 'a-title',
+  deadline: 'a-deadline',
+  maxScore: 'a-max',
+  description: 'a-description',
+  instructions: 'a-instructions',
+}
 
 const emptyForm: FormState = {
   title: '',
@@ -62,6 +74,11 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
   const [errors, setErrors] = useState<FormErrors>({})
   const [saving, setSaving] = useState(false)
   const [selected, setSelected] = useState<AssignmentDetail | null>(null)
+  // Pesan galat umum ada di atas form, sedangkan tombol simpan di bawah; gulir ke pesan supaya terlihat.
+  const formErrorRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (errors.form) formErrorRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [errors.form])
 
   const hasSubjects = (options.data?.subjects.length ?? 0) > 0
   // Bila daftar mapel baru selesai dimuat setelah dialog dibuka (mis. lewat "Muat ulang"), pakai mapel pertama.
@@ -89,20 +106,44 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
     if (!form.title.trim()) next.title = dict.assignments.titleRequired
     if (!form.deadline) next.deadline = dict.assignments.deadlineRequired
     else if (new Date(form.deadline).getTime() <= Date.now()) next.deadline = dict.assignments.deadlinePast
-    if (!Number.isInteger(form.maxScore) || form.maxScore < 1 || form.maxScore > 1000) {
+    if (
+      !Number.isInteger(form.maxScore) ||
+      form.maxScore < ASSIGNMENT_LIMITS.minMaxScore ||
+      form.maxScore > ASSIGNMENT_LIMITS.maxMaxScore
+    ) {
       next.maxScore = dict.assignments.maxScoreRange
     }
     return next
+  }
+
+  /** Tampilkan error dan arahkan fokus ke field pertama yang salah (atau tetap di form bila error umum). */
+  const showErrors = (found: FormErrors) => {
+    setErrors(found)
+    const first = fieldOrder.find((key) => found[key])
+    if (first) document.getElementById(fieldId[first])?.focus()
+  }
+
+  /**
+   * Penolakan 400 dari server diterjemahkan ke pesan per field dalam bahasa aktif. Form sudah memeriksa
+   * hal yang sama, jadi ini terutama menangkap karakter yang tidak bisa disimpan dan jam perangkat yang meleset.
+   */
+  const serverErrors = (fields: Record<string, string>): FormErrors => {
+    const t = dict.assignments
+    const found: FormErrors = {}
+    if (fields.title) found.title = form.title.trim() ? t.textInvalid : t.titleRequired
+    if (fields.deadline) found.deadline = form.deadline ? t.deadlinePast : t.deadlineRequired
+    if (fields.maxScore) found.maxScore = t.maxScoreRange
+    if (fields.description) found.description = t.textInvalid
+    if (fields.instructions) found.instructions = t.textInvalid
+    if (Object.keys(found).length === 0) found.form = t.errorInvalid
+    return found
   }
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     const found = validate()
     if (Object.keys(found).length > 0) {
-      setErrors(found)
-      // Arahkan fokus ke field pertama yang salah.
-      const firstId = found.title ? 'a-title' : found.deadline ? 'a-deadline' : 'a-max'
-      document.getElementById(firstId)?.focus()
+      showErrors(found)
       return
     }
     setSaving(true)
@@ -114,6 +155,15 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
         // Tenggat dikirim sebagai ISO (UTC) supaya jam yang dipilih guru tidak bergeser bila zona waktu server berbeda.
         body: JSON.stringify({ ...form, ...subjectChoice, deadline: new Date(form.deadline).toISOString() }),
       })
+      if (response.status === 400) {
+        const body = (await response.json().catch(() => ({}))) as { fields?: Record<string, string> }
+        showErrors(serverErrors(body.fields ?? {}))
+        return
+      }
+      if (response.status === 403) {
+        setErrors({ form: dict.assignments.errorForbidden })
+        return
+      }
       if (!response.ok) throw new Error(String(response.status))
       setOpen(false)
       list.reload()
@@ -256,11 +306,14 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
           <FormMessage tone="info">{dict.assignments.noSubjects}</FormMessage>
         ) : (
           <form id="assignment-form" onSubmit={handleSubmit} noValidate className="space-y-6">
-            {errors.form && <FormMessage>{errors.form}</FormMessage>}
+            <div ref={formErrorRef} className="empty:hidden">
+              {errors.form && <FormMessage>{errors.form}</FormMessage>}
+            </div>
             <Field id="a-title" label={dict.assignments.fieldTitle} required error={errors.title}>
               <input
                 id="a-title"
                 required
+                maxLength={ASSIGNMENT_LIMITS.title}
                 value={form.title}
                 {...invalidProps('a-title', errors.title)}
                 onChange={(e) => update('title', e.target.value, 'title')}
@@ -292,8 +345,8 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
                   id="a-max"
                   type="number"
                   inputMode="numeric"
-                  min={1}
-                  max={1000}
+                  min={ASSIGNMENT_LIMITS.minMaxScore}
+                  max={ASSIGNMENT_LIMITS.maxMaxScore}
                   required
                   value={form.maxScore}
                   {...invalidProps('a-max', errors.maxScore)}
@@ -314,21 +367,25 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
                 <option value="BOTH">{dict.assignments.typeBOTH}</option>
               </select>
             </Field>
-            <Field id="a-description" label={dict.assignments.fieldDescription}>
+            <Field id="a-description" label={dict.assignments.fieldDescription} error={errors.description}>
               <textarea
                 id="a-description"
                 rows={2}
+                maxLength={ASSIGNMENT_LIMITS.description}
                 value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                {...invalidProps('a-description', errors.description)}
+                onChange={(e) => update('description', e.target.value, 'description')}
                 className={textareaClass}
               />
             </Field>
-            <Field id="a-instructions" label={dict.assignments.fieldInstructions}>
+            <Field id="a-instructions" label={dict.assignments.fieldInstructions} error={errors.instructions}>
               <textarea
                 id="a-instructions"
                 rows={5}
+                maxLength={ASSIGNMENT_LIMITS.instructions}
                 value={form.instructions}
-                onChange={(e) => setForm({ ...form, instructions: e.target.value })}
+                {...invalidProps('a-instructions', errors.instructions)}
+                onChange={(e) => update('instructions', e.target.value, 'instructions')}
                 className={textareaClass}
               />
             </Field>
