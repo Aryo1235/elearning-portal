@@ -325,6 +325,10 @@ model Grade {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  // Satu baris rekap per siswa per tugas atau kuis (KT-14 a). Guru yang mengubah nilai tugas memperbarui
+  // baris yang sama, bukan menambah baris baru. NULL tidak dianggap sama, jadi baris kuis dan tugas tidak bentrok.
+  @@unique([studentId, assignmentId])
+  @@unique([studentId, quizId])
   @@index([studentId])
   @@index([subjectId])
   @@index([percentage])

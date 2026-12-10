@@ -375,7 +375,7 @@ Keterangan kolom:
 | Prakondisi | Ada pengumpulan untuk tugas milik guru |
 | Alur utama | 1) Buka detail tugas. 2) Pilih satu pengumpulan. 3) Isi nilai (0 sampai `maxScore`) dan umpan balik. 4) Simpan. 5) Sistem mengisi `Submission.score`, `feedback`, `gradedBy`, `gradedAt` dan membuat/memperbarui `Grade` |
 | Kriteria penerimaan | a) Nilai di luar 0..`maxScore` ditolak. b) Siswa melihat nilai dan umpan balik di halaman tugasnya. c) Nilai muncul di rekap nilai siswa dan orang tua. d) Guru hanya dapat menilai tugas miliknya. e) Pengumpulan terlambat ditandai |
-| Status | **Belum**. Field `feedback`, `gradedBy`, `gradedAt` ada di `Submission` (`prisma/schema.prisma:252-276`), tetapi tidak ada halaman, form, atau endpoint. Tidak ada kode yang menulis ke `Grade` selain seed |
+| Status | **Sebagian** (`feat/penilaian-tugas`). Halaman `/teacher/assignments/[id]` (hanya guru pemilik) mengelompokkan Perlu dinilai, Sudah dinilai, dan Belum mengumpulkan. PATCH `/api/submissions/[id]/grade` mengisi `score`, `feedback`, `gradedBy`, `gradedAt` dan membuat/memperbarui `Grade` dalam satu transaksi. Terpenuhi: a) nilai bilangan bulat 0..`maxScore`, di luar itu 400; b) siswa melihat nilai dan umpan balik; c) untuk siswa: nilai masuk rekap; d) guru lain 403; e) tanda Terlambat di daftar dan dialog. Nilai boleh diubah dan umpan balik opsional (keputusan pemilik repo, 10 Des 2026). Belum: rekap orang tua (kriteria c, FR-ORT-04) |
 
 ### 3.3 Siswa
 
@@ -481,7 +481,7 @@ Keterangan kolom:
 | Prakondisi | Siswa login |
 | Alur utama | Buka `/student/grades`; sistem menampilkan daftar nilai dan rata-rata |
 | Kriteria penerimaan | a) Nilai tugas (dari FR-GRU-08) dan kuis (dari FR-UMM-02) keduanya muncul. b) Rata-rata dihitung dari nilai yang tampil. c) Siswa hanya melihat nilainya sendiri |
-| Status | **Sebagian**. Halaman, rata-rata, dan dwibahasa berfungsi (`src/app/student/grades/client-page.tsx`; GET `/api/grades`). Nilai kuis kini masuk rekap begitu dikirim, dengan label "Dinilai otomatis", Tuntas/Belum tuntas, dan KKM per mapel. Nilai tugas masih dari seed sampai penilaian tugas oleh guru dibuat (FR-GRU-08, langkah 12) |
+| Status | **Selesai**. Halaman, rata-rata, dan dwibahasa berfungsi (`src/app/student/grades/client-page.tsx`; GET `/api/grades`). Nilai kuis masuk rekap begitu dikirim, dengan label "Dinilai otomatis", Tuntas/Belum tuntas, dan KKM per mapel. Nilai tugas masuk begitu guru menyimpan nilai (`feat/penilaian-tugas`); rekap memakai `Grade.percentage` (skala 0-100, sama dengan KKM) |
 
 ### 3.4 Orang Tua
 
@@ -595,9 +595,9 @@ Keterangan kolom:
 
 | Status | Jumlah | ID |
 |---|---|---|
-| Selesai | 14 | FR-ADM-01, FR-GRU-01, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-03, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-ORT-01, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
-| Sebagian | 7 | FR-GRU-02, FR-GRU-03, FR-GRU-04, FR-SIS-02, FR-SIS-04, FR-SIS-08, FR-UMM-03 |
-| Belum | 9 | FR-ADM-02 s.d. FR-ADM-06, FR-GRU-08, FR-ORT-02 s.d. FR-ORT-04 |
+| Selesai | 15 | FR-ADM-01, FR-GRU-01, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-03, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
+| Sebagian | 7 | FR-GRU-02, FR-GRU-03, FR-GRU-04, FR-GRU-08, FR-SIS-02, FR-SIS-04, FR-UMM-03 |
+| Belum | 8 | FR-ADM-02 s.d. FR-ADM-06, FR-ORT-02 s.d. FR-ORT-04 |
 
 ---
 
@@ -912,7 +912,7 @@ Constraint unik (`studentId`, `quizId`) sudah ada (`feat/validasi-kuis-server`, 
 | teacherId | String | Tidak | | FK User.id, Cascade | Guru pemberi nilai / pembuat kuis |
 | createdAt, updatedAt | DateTime | Tidak | | | |
 
-**[Sesuaikan]** Nilai tersimpan ganda di `Submission.score` dan `Grade`. Tetapkan `Grade` sebagai sumber rekap nilai (FR-SIS-08, FR-ORT-04) [Asumsi] (KT-14).
+Nilai tersimpan di `Submission.score` (detail) dan `Grade` (rekap, KT-14 a). Keduanya ditulis dalam satu transaksi, baik oleh penilaian otomatis kuis maupun penilaian tugas oleh guru. Constraint unik (`studentId`, `assignmentId`) dan (`studentId`, `quizId`) di `Grade` (`feat/penilaian-tugas`): satu baris rekap per siswa per tugas atau kuis; mengubah nilai tugas memperbarui baris yang sama.
 
 #### 5.1.16 QuizAnswer (jawaban siswa per soal)
 
@@ -996,15 +996,15 @@ Ketentuan umum: setiap halaman terproteksi menampilkan navigasi per role (`src/c
 | Guru | `/dashboard/teacher` | `src/app/dashboard/teacher/*` | Ringkasan, tautan cepat | Ada, angka statis | - |
 | Guru | `/teacher/materials` | `src/app/teacher/materials/page.tsx` | Daftar, tambah, ubah, hapus materi | Sebagian | FR-GRU-02 |
 | Guru | `/teacher/assignments` | `src/app/teacher/assignments/*` | Daftar, buat, ubah, hapus tugas | Sebagian | FR-GRU-03, 04 |
-| Guru | `/teacher/assignments/[id]` | [Usulan] | Daftar pengumpulan, beri nilai dan umpan balik | Belum | FR-GRU-08 |
+| Guru | `/teacher/assignments/[id]` | `src/app/teacher/assignments/[id]/*` | Daftar pengumpulan, beri dan ubah nilai serta umpan balik | Ada | FR-GRU-08 |
 | Guru | `/teacher/quizzes` | `src/app/teacher/quizzes/*` | Daftar, buat, ubah, nonaktifkan, dan hapus kuis; hasil per siswa | Ada | FR-GRU-05, 06, 07 |
 | Guru | `/teacher/quizzes/[id]` | `src/app/teacher/quizzes/[id]/*` | Hasil kuis per siswa | Ada | FR-GRU-07 |
-| Guru | `/teacher/grades` | `src/app/teacher/grades/*` | Rekap nilai kelas yang diampu | Ada (data seed) | FR-GRU-07, 08 |
+| Guru | `/teacher/grades` | `src/app/teacher/grades/*` | Rekap nilai kelas yang diampu | Ada | FR-GRU-07, 08 |
 | Siswa | `/dashboard/student` | `src/app/dashboard/student/*` | Ringkasan, tautan cepat | Ada, angka statis | - |
 | Siswa | `/student/materials` | `src/app/student/materials/page.tsx` | Daftar dan baca materi | Sebagian | FR-SIS-02 |
 | Siswa | `/student/assignments` | `src/app/student/assignments/*` | Daftar dan kumpulkan tugas | Sebagian (jawaban teks ada, unggah berkas belum) | FR-SIS-03, 04 |
 | Siswa | `/student/quizzes` | `src/app/student/quizzes/*` | Kerjakan, kirim, lihat nilai kuis | Sebagian (kirim belum) | FR-SIS-05, 06, 07 |
-| Siswa | `/student/grades` | `src/app/student/grades/*` | Rekap nilai | Ada (data seed) | FR-SIS-08 |
+| Siswa | `/student/grades` | `src/app/student/grades/*` | Rekap nilai | Ada | FR-SIS-08 |
 | Orang Tua | `/dashboard/parent` | [Usulan] | Daftar anak dan ringkasan | Belum | FR-ORT-01, 02 |
 | Orang Tua | `/parent/children` | [Usulan] | Daftar anak terhubung | Belum (tautan di `navigation.tsx:61`) | FR-ORT-02 |
 | Orang Tua | `/parent/progress` | [Usulan] | Ketuntasan tugas dan nilai per anak | Belum (tautan di `navigation.tsx:62`) | FR-ORT-03, 04 |
@@ -1025,6 +1025,8 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | GET | `/api/assignments` | TEACHER, STUDENT | Daftar tugas; untuk siswa beserta kiriman miliknya (jawaban, `isLate`, nilai, umpan balik), untuk guru beserta `isLate` tiap kiriman | |
 | POST | `/api/assignments` | TEACHER | Buat tugas | Divalidasi zod (`src/lib/schemas/assignment.ts`), 201 bila tersimpan, 400 dengan nama field, 403 untuk mapel yang tidak diampu; `classId` dari body diabaikan |
 | POST | `/api/assignments/[id]/submit` | STUDENT | Kumpulkan jawaban teks (FR-SIS-04). Body `{ submissionText }`, divalidasi zod (`submitAssignmentSchema`). `isLate` diisi dari waktu server; kirim ulang menimpa selama belum dinilai (KT-05 a, KT-06 a) | 201 kiriman pertama, 200 kirim ulang, 400 jawaban kosong/berisi NUL, 404 tugas tidak ada, nonaktif, kelas lain, atau id bukan UUID, 409 `graded`, 422 `file_required` untuk jenis FILE |
+| GET | `/api/assignments/[id]/submissions` | TEACHER | Pengumpulan satu tugas per siswa: jawaban, waktu kirim, `isLate`, nilai, umpan balik; siswa kelas yang belum mengumpulkan (FR-GRU-08) | 403 bila bukan pemilik tugas, 404 bila tugas tidak ada atau id bukan UUID |
+| PATCH | `/api/submissions/[id]/grade` | TEACHER | Beri atau ubah nilai dan umpan balik satu pengumpulan tugas. Body `{ score, feedback?, submittedAt? }`, divalidasi zod (`gradeSubmissionSchema`); `Submission` dan `Grade` ditulis dalam satu transaksi, `Grade.percentage` = nilai / `maxScore` x 100 (FR-GRU-08) | 400 nilai bukan bilangan bulat 0..`maxScore` atau umpan balik berisi NUL, 403 bukan pemilik, 404 pengumpulan tidak ada atau pengerjaan kuis, 409 `resubmitted` bila `submittedAt` tidak lagi sama karena siswa mengirim ulang |
 | GET | `/api/quizzes` | TEACHER, STUDENT | Daftar kuis; untuk siswa tanpa `isCorrect` | |
 | POST | `/api/quizzes` | TEACHER | Buat kuis + soal + opsi | Divalidasi zod (`src/lib/schemas/quiz.ts`), 201 bila tersimpan, 400 dengan nama field, 403 untuk mapel yang tidak diampu |
 | POST | `/api/quizzes/[id]/start` | STUDENT | Mulai kuis atau lanjutkan pengerjaan; mencatat `startedAt`, mengirim soal tanpa kunci, batas waktu, jam server, dan jawaban yang sudah tersimpan | 409 bila sudah dikirim atau waktu habis (pengerjaan yang habis waktunya langsung dinilai dari jawaban tersimpan), 422 bila kuis tidak bisa dinilai, 404 untuk kuis kelas lain |
@@ -1053,8 +1055,6 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | PATCH, DELETE | `/api/materials/[id]` | TEACHER | Ubah, hapus materi | FR-GRU-02 |
 | POST | `/api/upload` | TEACHER, STUDENT | Unggah berkas, mengembalikan `fileUrl` | FR-GRU-02, FR-SIS-04 |
 | PATCH, DELETE | `/api/assignments/[id]` | TEACHER | Ubah (termasuk deadline), hapus tugas | FR-GRU-03, 04 |
-| GET | `/api/assignments/[id]/submissions` | TEACHER | Daftar pengumpulan | FR-GRU-08 |
-| PATCH | `/api/submissions/[id]/grade` | TEACHER | Nilai dan umpan balik; tulis `Grade` | FR-GRU-08 |
 | GET | `/api/parent/children` | PARENT | Daftar anak terhubung | FR-ORT-02 |
 | GET | `/api/parent/children/[studentId]/progress` | PARENT | Ringkasan perkembangan | FR-ORT-02 |
 | GET | `/api/parent/children/[studentId]/assignments` | PARENT | Ketuntasan tugas | FR-ORT-03 |
@@ -1198,6 +1198,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 - **Lulus setelah `feat/kelola-kuis`**: UJ-34 (judul diubah dan tersimpan; kuis yang belum dikerjakan dihapus, hilang dari daftar siswa kelas VIII-A, dan memulainya dijawab 404). Ditambah: kuis yang sudah dimulai siswa menolak perubahan soal dan batas waktu serta penghapusan (409), guru lain 403.
 - **Lulus setelah `fix/validasi-tugas`**: UJ-27 (mapel guru lain ditolak 403; `classId` kelas lain di body diabaikan sehingga tugas tidak pernah masuk kelas yang tidak diampu), UJ-28 (judul kosong 400 "Title is required"; form menampilkan "Isi judul tugas."), UJ-29 (deadline kemarin 400; form menampilkan "Tenggat harus setelah waktu sekarang."). UJ-26 diuji ulang dan lulus.
 - **Lulus setelah `feat/pengumpulan-tugas-teks`**: UJ-47 (daftar tugas VII-A dengan deadline, sisa waktu, dan status termasuk Terlambat dan nilai), UJ-48 (jawaban teks tersimpan 201, `isLate = false`, tugas pindah ke Sudah dikumpulkan), UJ-49 (teks kosong 400; form menampilkan "Jawaban wajib diisi." dan tidak ada baris tersimpan), UJ-51 (KT-05 a: diterima 201, `isLate = true`, label Terlambat di siswa dan jumlah terlambat di dialog guru; tampilan orang tua menyusul di M2).
+- **Lulus setelah `feat/penilaian-tugas`**: UJ-41 (nilai 150 untuk `maxScore` 100 ditolak 400; form menampilkan "Nilai harus bilangan bulat 0 sampai 100."), UJ-42 (nilai -5 ditolak dengan pesan yang sama), UJ-58 (rekap siswa berisi nilai tugas IPA 80 dan kuis Matematika 30 per mapel, rata-rata 55). UJ-40 lulus sebagian: nilai 85 dan umpan balik "Bagus, lengkapi kesimpulan" tersimpan dan tampil di halaman tugas serta rekap siswa; tampilan orang tua menyusul di M2.
 - **Gagal karena cacat kode**: UJ-76 (500, B4). UJ-20, UJ-23 (B1, B2). UJ-60 (404).
 - **Sisanya** gagal karena fitur belum ada.
 
@@ -1220,7 +1221,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 | FR-GRU-05 | 3.2.2 (1.b.5), 1.6, 2.1.4 | `/teacher/quizzes`, `/teacher/quizzes/[id]`, `/api/quizzes`, `/api/quizzes/[id]` | UJ-31, 32, 33, 34 |
 | FR-GRU-06 | 3.2.2 (1.b.6), 2.1.4, 3.3 | `/teacher/quizzes`, `/api/quizzes`; `Answer.isCorrect` | UJ-35, 36, 37 |
 | FR-GRU-07 | 3.2.2 (1.b.7), 1.2, 1.6 | `/teacher/quizzes/[id]`, `/api/quizzes/[id]/results`; `/teacher/grades` | UJ-38, 39 |
-| FR-GRU-08 | 3.2.2 (1.b.8), 1.2, 1.6, 2.1.4, 3.3 | [Usulan] `/teacher/assignments/[id]`, `/api/assignments/[id]/submissions`, `/api/submissions/[id]/grade` | UJ-40, 41, 42 |
+| FR-GRU-08 | 3.2.2 (1.b.8), 1.2, 1.6, 2.1.4, 3.3 | `/teacher/assignments/[id]`, `/api/assignments/[id]/submissions`, `/api/submissions/[id]/grade` | UJ-40, 41, 42 |
 | FR-SIS-01 | 3.2.2 (1.c.1), 1.6 | `src/lib/auth.ts`, `/dashboard/student` | UJ-43, 44 |
 | FR-SIS-02 | 3.2.2 (1.c.2), 1.1, 1.6 | `/student/materials`, `/api/student/materials` | UJ-45, 46 |
 | FR-SIS-03 | 3.2.2 (1.c.3), 1.6 | `/student/assignments`, `/api/assignments` | UJ-47 |
