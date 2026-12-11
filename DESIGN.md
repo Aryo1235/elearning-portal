@@ -268,6 +268,7 @@ Bentuk pil (radius penuh) hanya untuk tombol. Input, kartu, dan blok tetap bersu
 - Field wajib ditandai teks "(wajib)" di label.
 - Input dan select: tinggi 48px, latar putih, garis 1px `control`, radius 8, teks 16px (mencegah zoom otomatis di iPhone). Fokus: garis `ink` 2px.
 - Error di bawah field: 14px `danger`, kalimat yang menjelaskan cara memperbaiki ("Tenggat harus setelah hari ini."). Field yang salah mendapat `aria-invalid` dan garis `danger`.
+- Pilihan berkas: tombol sekunder "Pilih berkas" (menjadi "Ganti berkas" setelah terisi) dengan nama dan ukuran berkas di atasnya dan link "Hapus berkas" di sebelahnya. Input bawaan browser disembunyikan secara visual karena teksnya tidak mengikuti bahasa portal. Saat mengunggah, label tombol kirim menampilkan persen.
 - Form pendek (buat tugas, buat kuis) dibuka di dialog. Tombol utama dialog di kanan bawah, "Batal" di kirinya.
 
 ### 5.6 Dialog

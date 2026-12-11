@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
 import { DeadlineDate } from '@/components/deadline'
+import { FileField, FileLink } from '@/components/file-field'
 import { SubjectSelect } from '@/components/subject-select'
 import { Button, buttonClasses } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -13,8 +14,10 @@ import { Row, RowList } from '@/components/ui/rows'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { StatusText } from '@/components/ui/status'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
+import { STORAGE_MAX_MB, fileProblem } from '@/lib/files'
 import { formatDateTime } from '@/lib/format'
 import { ASSIGNMENT_LIMITS } from '@/lib/schemas/limits'
+import { PickedFile, storeFile } from '@/lib/upload'
 import { useFetch, useNow } from '@/lib/use-fetch'
 import type { SubmissionType, TeacherAssignment, TeacherOptions } from '@/types/api'
 
@@ -32,17 +35,18 @@ interface FormState {
   submissionType: SubmissionType
 }
 
-type FieldKey = 'title' | 'deadline' | 'maxScore' | 'description' | 'instructions'
+type FieldKey = 'title' | 'deadline' | 'maxScore' | 'description' | 'instructions' | 'attachment'
 type FormErrors = Partial<Record<FieldKey | 'form', string>>
 
 /** Urutan field di form, untuk memindahkan fokus ke field pertama yang salah. */
-const fieldOrder: FieldKey[] = ['title', 'deadline', 'maxScore', 'description', 'instructions']
+const fieldOrder: FieldKey[] = ['title', 'deadline', 'maxScore', 'description', 'instructions', 'attachment']
 const fieldId: Record<FieldKey, string> = {
   title: 'a-title',
   deadline: 'a-deadline',
   maxScore: 'a-max',
   description: 'a-description',
   instructions: 'a-instructions',
+  attachment: 'a-attachment',
 }
 
 const emptyForm: FormState = {
@@ -74,6 +78,8 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
   const [form, setForm] = useState<FormState>(emptyForm)
   const [errors, setErrors] = useState<FormErrors>({})
   const [saving, setSaving] = useState(false)
+  const [attachment, setAttachment] = useState<PickedFile | null>(null)
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null)
   const [selected, setSelected] = useState<AssignmentDetail | null>(null)
   // Pesan galat umum ada di atas form, sedangkan tombol simpan di bawah; gulir ke pesan supaya terlihat.
   const formErrorRef = useRef<HTMLDivElement>(null)
@@ -92,8 +98,28 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
   const openForm = () => {
     const first = options.data?.subjects[0]
     setForm({ ...emptyForm, subjectId: first?.id ?? '', classId: first?.classId ?? '' })
+    setAttachment(null)
     setErrors({})
     setOpen(true)
+  }
+
+  // Selama menyimpan dialog tidak bisa ditutup, supaya unggahan lampiran tidak terputus tanpa disadari.
+  const closeForm = () => {
+    if (!saving) setOpen(false)
+  }
+
+  const selectAttachment = (file: File) => {
+    const problem = fileProblem(file)
+    if (!problem) setAttachment({ file })
+    setErrors((prev) => ({
+      ...prev,
+      attachment:
+        problem === 'empty'
+          ? dict.assignments.fileEmpty
+          : problem === 'tooLarge'
+            ? fill(dict.assignments.fileTooLarge, { n: STORAGE_MAX_MB })
+            : undefined,
+    }))
   }
 
   /** Ubah satu field dan hapus pesan error field itu, supaya pesan lama tidak tertinggal. */
@@ -121,7 +147,8 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
   const showErrors = (found: FormErrors) => {
     setErrors(found)
     const first = fieldOrder.find((key) => found[key])
-    if (first) document.getElementById(fieldId[first])?.focus()
+    // Ditunda satu frame: selama menyimpan, pilihan berkas dinonaktifkan sehingga belum bisa menerima fokus.
+    if (first) requestAnimationFrame(() => document.getElementById(fieldId[first])?.focus())
   }
 
   /**
@@ -136,12 +163,40 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
     if (fields.maxScore) found.maxScore = t.maxScoreRange
     if (fields.description) found.description = t.textInvalid
     if (fields.instructions) found.instructions = t.textInvalid
+    if (fields.attachmentPath) found.attachment = t.attachmentUploadError
     if (Object.keys(found).length === 0) found.form = t.errorInvalid
     return found
   }
 
+  /** Mengunggah lampiran. Mengembalikan alamatnya, atau null bila gagal (pesan sudah tampil). */
+  const uploadAttachment = async (picked: PickedFile) => {
+    const t = dict.assignments
+    if (picked.path) return picked.path
+    setUploadPercent(0)
+    try {
+      const result = await storeFile('/api/assignments/upload', picked.file, setUploadPercent)
+      if (result.status === 'ok') {
+        setAttachment({ file: picked.file, path: result.filePath })
+        return result.filePath
+      }
+      if (result.status === 'rejected') {
+        const { status } = result.response
+        if (status === 401 || status === 403) setErrors({ form: dict.errors.authSessionRequired })
+        else showErrors({ attachment: status === 503 ? t.fileUnavailable : t.attachmentUploadError })
+        return null
+      }
+      showErrors({
+        attachment: result.status === 'tooLarge' ? fill(t.fileTooLarge, { n: STORAGE_MAX_MB }) : t.attachmentUploadError,
+      })
+      return null
+    } finally {
+      setUploadPercent(null)
+    }
+  }
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (saving) return
     const found = validate()
     if (Object.keys(found).length > 0) {
       showErrors(found)
@@ -150,14 +205,27 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
     setSaving(true)
     setErrors({})
     try {
+      let attachmentPath: string | undefined
+      if (attachment) {
+        const uploaded = await uploadAttachment(attachment)
+        if (!uploaded) return
+        attachmentPath = uploaded
+      }
       const response = await fetch('/api/assignments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         // Tenggat dikirim sebagai ISO (UTC) supaya jam yang dipilih guru tidak bergeser bila zona waktu server berbeda.
-        body: JSON.stringify({ ...form, ...subjectChoice, deadline: new Date(form.deadline).toISOString() }),
+        body: JSON.stringify({
+          ...form,
+          ...subjectChoice,
+          deadline: new Date(form.deadline).toISOString(),
+          attachmentPath,
+        }),
       })
       if (response.status === 400) {
         const body = (await response.json().catch(() => ({}))) as { fields?: Record<string, string> }
+        // Lampiran tidak ditemukan di penyimpanan: lupakan alamat lama supaya diunggah lagi.
+        if (body.fields?.attachmentPath && attachment) setAttachment({ file: attachment.file })
         showErrors(serverErrors(body.fields ?? {}))
         return
       }
@@ -282,16 +350,22 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
 
       <Dialog
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={closeForm}
         title={dict.assignments.createTitle}
         footer={
           canCreate ? (
             <>
-              <Button variant="secondary" onClick={() => setOpen(false)}>
+              <Button variant="secondary" onClick={closeForm} disabled={saving}>
                 {dict.common.cancel}
               </Button>
               <Button type="submit" form="assignment-form" disabled={saving}>
-                {saving ? dict.common.saving : dict.assignments.save}
+                {uploadPercent !== null ? (
+                  <span className="tabular-nums">{fill(dict.assignments.fileUploading, { p: uploadPercent })}</span>
+                ) : saving ? (
+                  dict.common.saving
+                ) : (
+                  dict.assignments.save
+                )}
               </Button>
             </>
           ) : (
@@ -390,6 +464,19 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
                 className={textareaClass}
               />
             </Field>
+            <FileField
+              id="a-attachment"
+              label={dict.assignments.attachment}
+              hint={fill(dict.assignments.attachmentHint, { n: STORAGE_MAX_MB })}
+              error={errors.attachment}
+              disabled={saving}
+              file={attachment?.file ?? null}
+              onSelect={selectAttachment}
+              onRemove={() => {
+                setAttachment(null)
+                setErrors((prev) => ({ ...prev, attachment: undefined }))
+              }}
+            />
           </form>
         )}
       </Dialog>
@@ -449,6 +536,15 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
                   {dict.assignments.instructions}
                 </h3>
                 <p className="mt-2 text-base leading-[26px] whitespace-pre-wrap text-ink">{selected.instructions}</p>
+              </div>
+            )}
+
+            {selected.attachmentUrl && (
+              <div>
+                <h3 className="text-lg leading-[26px] font-medium tracking-[-0.01em] text-ink">
+                  {dict.assignments.attachment}
+                </h3>
+                <FileLink url={selected.attachmentUrl} className="mt-1" />
               </div>
             )}
 

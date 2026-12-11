@@ -245,7 +245,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Belum | Seed sudah memakai VII-A, VIII-A, IX-A (`gradeLevel` 7-9); halaman dan validasi belum ada |
 | FR-GRU-01 | Login Guru | M | Selesai | |
 | FR-GRU-02 | Kelola materi (dokumen/video/teks) | M | Sebagian | Daftar, lihat, dan buat materi berjalan (B1 diperbaiki di `fix/api-foundation`, masukan divalidasi zod). Tidak ada edit, hapus, maupun unggah file |
-| FR-GRU-03 | Buat dan kelola tugas | M | Sebagian | Buat dan lihat berjalan, divalidasi di server dan hanya untuk mapel yang diampu (`fix/validasi-tugas`). Belum ada ubah/hapus |
+| FR-GRU-03 | Buat dan kelola tugas | M | Sebagian | Buat dan lihat berjalan, divalidasi di server dan hanya untuk mapel yang diampu (`fix/validasi-tugas`). Belum ada ubah/hapus. Guru bisa melampirkan satu berkas saat membuat tugas (KT-24, `feat/unggah-berkas`) |
 | FR-GRU-04 | Tentukan deadline tugas | M | Sebagian | Deadline wajib dan harus setelah waktu sekarang, diperiksa di server (`fix/validasi-tugas`). Belum bisa diubah |
 | FR-GRU-05 | Buat dan kelola kuis pilihan ganda | M | Selesai | Buat kuis dengan 2-6 opsi per soal dan validasi server lengkap (`feat/validasi-kuis-server`). Ubah, nonaktifkan, dan hapus dari halaman kuis; soal, kunci, dan batas waktu terkunci serta kuis tidak bisa dihapus setelah ada siswa yang mulai mengerjakan (KT-21 a, `feat/kelola-kuis`) |
 | FR-GRU-06 | Tentukan kunci jawaban | M | Selesai | Radio kunci di form; server menolak soal tanpa tepat satu kunci (`feat/validasi-kuis-server`) |
@@ -254,7 +254,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-SIS-01 | Login Siswa | M | Selesai | |
 | FR-SIS-02 | Lihat dan akses materi | M | Sebagian | Materi teks dan tombol unduh berjalan. Tidak ada pemutar video. Halaman sudah dijaga di server |
 | FR-SIS-03 | Lihat tugas dari guru | M | Selesai | Daftar, sisa waktu, status (Terlambat, Belum dinilai, nilai), jawaban yang dikirim, dan umpan balik guru tampil (`feat/pengumpulan-tugas-teks`) |
-| FR-SIS-04 | Kumpulkan tugas | M | Sebagian | Jawaban teks lewat POST `/api/assignments/[id]/submit`: kirim ulang selama belum dinilai, kiriman setelah deadline ditandai terlambat (`feat/pengumpulan-tugas-teks`). Unggah berkas belum |
+| FR-SIS-04 | Kumpulkan tugas | M | Selesai | Jawaban teks dan/atau berkas lewat POST `/api/assignments/[id]/submit`: kirim ulang selama belum dinilai, kiriman setelah deadline ditandai terlambat (`feat/pengumpulan-tugas-teks`, `feat/unggah-berkas`) |
 | FR-SIS-05 | Kerjakan kuis pilihan ganda | M | Selesai | Mulai di server, navigasi soal, hitung mundur dan kirim otomatis, penanda soal yang belum dijawab (`feat/penilaian-otomatis-kuis`) |
 | FR-SIS-06 | Kirim jawaban kuis | M | Selesai | POST `/api/quizzes/[id]/submit`, satu transaksi, satu kali pengerjaan (`feat/penilaian-otomatis-kuis`) |
 | FR-SIS-07 | Nilai kuis langsung tampil | M | Selesai | Layar hasil "8 dari 10 soal benar", nilai, Tuntas/Belum tuntas, KKM |
@@ -272,7 +272,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 
 | Fitur | Prioritas | Status | Catatan |
 |---|---|---|---|
-| Unggah berkas sungguhan (materi dokumen dan tugas bertipe FILE/BOTH) ke penyimpanan server | M | Belum | Bagian dari kriteria FR-SIS-04 di SRS (tipe FILE wajib berkas, tipe/ukuran dibatasi NFR-16) dan FR-GRU-02. Seed sementara hanya membuat tugas TEXT dan BOTH sampai unggah berkas ada. Dokumen disimpan di folder lokal server, video cukup lewat tautan (KT-09). Dikerjakan di M3 dan M5 |
+| Unggah berkas sungguhan (materi dokumen dan tugas bertipe FILE/BOTH) ke penyimpanan server | M | Sebagian | Tugas selesai di `feat/unggah-berkas`: berkas disimpan di Supabase Storage (KT-09 b), tanpa batas jenis untuk saat ini, paling besar 50 MB (NFR-16). Seed punya satu tugas FILE. Unggah dokumen materi (FR-GRU-02) dikerjakan di M5 |
 | Statistik nyata di dashboard admin, guru, siswa | S | Belum | Semua angka saat ini `0` hardcode |
 | Timer hitung mundur kuis | M | Selesai | Hitung mundur dari jam server, kirim otomatis saat waktu habis, server menerima sampai 60 detik setelah batas (KT-20 a). Jawaban tersimpan di server setiap dipilih; bila waktu habis tanpa dikirim, jawaban tersimpan itu yang dinilai. Dikerjakan bersama penilaian otomatis (`feat/penilaian-otomatis-kuis`) |
 | Ekspor nilai ke CSV untuk guru | C | Belum | Tombol ada, tanpa fungsi |
@@ -440,7 +440,7 @@ Metrik dampak di sekolah, seperti waktu rekap nilai guru atau tingkat ketepatan 
 | R3 | Isi skripsi (Bab 3/4, diagram, LRS) berbeda dengan kode akhir | Penguji menemukan ketidaksesuaian | Bekukan schema setelah M1-M4, lalu sesuaikan ERD/LRS dan kamus data. Tambahkan tabel jawaban siswa ke LRS |
 | R4 | Role dan status akun disimpan di JWT selama 30 hari | Akun yang dinonaktifkan Admin masih bisa dipakai sampai token kedaluwarsa | **Ditangani** di `fix/sesi-isactive`: sesi maksimal 8 jam, `isActive` dan role dicek ke basis data setiap sesi dibaca |
 | R5 | Pengumpulan ganda (tidak ada unique constraint di `Submission`) | Nilai ganda di rekap | **Ditangani**: unik (`studentId`, `quizId`) di `feat/validasi-kuis-server` (KT-04) dan unik (`studentId`, `assignmentId`) di `feat/pengumpulan-tugas-teks` (KT-06) |
-| R6 | Unggah file butuh tempat penyimpanan | Fitur materi dan tugas berbentuk file tertunda | Simpan dokumen ke folder lokal `public/uploads` dengan batas tipe dan ukuran NFR-16, video cukup lewat tautan (KT-09) [Usulan] |
+| R6 | Unggah file butuh tempat penyimpanan | Fitur materi dan tugas berbentuk file tertunda | **Ditangani**: Supabase Storage, bucket `berkas` (KT-09 b). Kuota paket gratis 1 GB dan 50 MB per berkas. Bucket publik: berkas bisa dibuka siapa pun yang punya link-nya |
 | R7 | Nilai tersimpan di dua tempat (`Submission.score` dan `Grade`) | Rekap siswa dan orang tua bisa tidak sinkron | **Ditangani**: `Grade` sumber rekap (KT-14 a); kuis (`feat/penilaian-otomatis-kuis`) dan tugas (`feat/penilaian-tugas`) menulis keduanya dalam satu transaksi, unik per siswa per tugas/kuis. |
 | R8 | Celah akses (dashboard admin terbuka, status 500) | Skenario Black Box negatif gagal | Perbaiki di M4 dan M5 sebelum M6 |
 
@@ -468,7 +468,7 @@ Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-23). Tabel i
 | KT-06 | Pengumpulan ulang tugas | a) Boleh menimpa sebelum dinilai. b) Hanya satu kali | a) | M3, R5 **Diputuskan 10 Des 2026: a)** |
 | KT-07 | Tingkat kelas dan relasi siswa-kelas. Seed kini VII-IX (dulu 1-6) dengan relasi M:N, skripsi VII-IX | a) Validasi `gradeLevel` ∈ {7, 8, 9}. b) Enum `GradeLevel`. Untuk relasi: pertahankan M:N atau ubah ke N:1 | a), pertahankan M:N dengan aturan satu kelas aktif per siswa | US-ADM-06, M5, Asumsi 1 |
 | KT-08 | Model mata pelajaran. `Subject` terikat ke satu kelas, sehingga IPA di tiga tingkat menjadi tiga record | a) Pertahankan (mapel = mapel per kelas). b) Pisah master `Subject` dan tabel pengampu `ClassSubject` | a), jelaskan di kamus data | M4, Asumsi 4 |
-| KT-09 | Penyimpanan berkas dan batas unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video | 7.2, M3, M5, R6 |
+| KT-09 | Penyimpanan berkas dan batas unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video | 7.2, M3, M5, R6 **Diputuskan 11 Des 2026: b)**, video lewat tautan masih usulan |
 | KT-10 | Tipe materi `IMAGE` dan "refleksi materi" (tidak disebut skripsi) | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi. `IMAGE` boleh dipertahankan sebagai dokumen | M5 |
 | KT-11 | Bahasa default. Kode default `en`, sekolah berbahasa Indonesia | a) Default `id`. b) Default `en` | a) | Asumsi 7, M5 |
 | KT-12 | Atribut profil (NIP, NIS/NISN, telepon). Profil hanya berisi `userId` | a) Tambah atribut. b) Biarkan | Tergantung isi ERD di skripsi | M4 |

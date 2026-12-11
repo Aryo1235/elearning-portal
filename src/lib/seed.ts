@@ -383,7 +383,7 @@ type AssignmentSeed = {
   description: string
   instructions: string
   deadlineInDays: number
-  submissionType: 'TEXT' | 'BOTH'
+  submissionType: 'TEXT' | 'FILE' | 'BOTH'
   submissions: SubmissionSeed[]
 }
 
@@ -441,7 +441,7 @@ const ASSIGNMENTS: AssignmentSeed[] = [
     title: 'Pengamatan Gerak Sendi',
     description: 'Amati gerak empat sendi pada tubuhmu dan tentukan jenisnya.',
     instructions:
-      'Gerakkan siku, bahu, lutut, dan leher. Untuk tiap sendi, tuliskan arah gerak yang bisa dilakukan dan jenis sendinya. Foto pengamatan boleh dilampirkan setelah fitur unggah tersedia.',
+      'Gerakkan siku, bahu, lutut, dan leher. Untuk tiap sendi, tuliskan arah gerak yang bisa dilakukan dan jenis sendinya. Foto pengamatan boleh dilampirkan.',
     deadlineInDays: 5,
     submissionType: 'BOTH',
     submissions: [
@@ -484,9 +484,9 @@ const ASSIGNMENTS: AssignmentSeed[] = [
     classKey: 'VII',
     title: 'Latihan Soal Bilangan Bulat',
     description: 'Kerjakan sepuluh soal operasi bilangan bulat di buku paket.',
-    instructions: 'Kerjakan latihan halaman 24 nomor 1 sampai 10. Tulis cara pengerjaan, bukan hanya jawabannya.',
+    instructions: 'Kerjakan latihan halaman 24 nomor 1 sampai 10. Tulis cara pengerjaan, bukan hanya jawabannya, lalu unggah fotonya.',
     deadlineInDays: 10,
-    submissionType: 'TEXT',
+    submissionType: 'FILE',
     submissions: [],
   },
 ]

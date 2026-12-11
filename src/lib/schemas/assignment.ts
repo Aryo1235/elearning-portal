@@ -9,6 +9,8 @@ const blankToUndefined = (value: unknown) =>
 const optionalText = (max: number) =>
   z.preprocess(blankToUndefined, z.string().trim().max(max).refine(hasNoNul, NO_NUL_MESSAGE).optional())
 
+const filePathSchema = z.string({ error: 'File path must be text' }).min(1).max(500).refine(hasNoNul, NO_NUL_MESSAGE)
+
 const INVALID_DEADLINE = 'Deadline must be a date and time with a time zone'
 
 /**
@@ -43,18 +45,29 @@ export const createAssignmentSchema = z.object({
       .max(ASSIGNMENT_LIMITS.maxMaxScore, `Max score can be at most ${ASSIGNMENT_LIMITS.maxMaxScore}`),
   ),
   submissionType: z.enum(['FILE', 'TEXT', 'BOTH'], { error: 'Submission type must be FILE, TEXT, or BOTH' }),
+  /** Alamat lampiran yang sudah diunggah lewat POST /api/assignments/upload. Boleh kosong. */
+  attachmentPath: filePathSchema.nullish(),
 })
 
 export type CreateAssignmentInput = z.infer<typeof createAssignmentSchema>
 
-/** Jawaban teks siswa (FR-SIS-04). Jawaban kosong ditolak (kriteria a, UJ-49). */
-export const submitAssignmentSchema = z.object({
-  submissionText: z
-    .string({ error: 'Answer is required' })
+/** Nama berkas yang akan diunggah siswa (jawaban) atau guru (lampiran). Jenis dan ukurannya tidak dibatasi (KT-09). */
+export const uploadRequestSchema = z.object({
+  fileName: z
+    .string({ error: 'File name is required' })
     .trim()
-    .min(1, 'Answer is required')
-    .max(ASSIGNMENT_LIMITS.answerText)
+    .min(1, 'File name is required')
+    .max(ASSIGNMENT_LIMITS.fileName)
     .refine(hasNoNul, NO_NUL_MESSAGE),
+})
+
+/**
+ * Jawaban siswa (FR-SIS-04). Isian yang wajib bergantung pada jenis tugas, jadi diperiksa di route (kriteria a
+ * dan b, UJ-49). `filePath`: tidak dikirim berarti berkas lama dipertahankan, null berarti berkas lama dihapus.
+ */
+export const submitAssignmentSchema = z.object({
+  submissionText: optionalText(ASSIGNMENT_LIMITS.answerText),
+  filePath: filePathSchema.nullish(),
 })
 
 /** Pesan rentang nilai, dipakai skema ini dan route penilaian yang tahu nilai maksimal tugas (UJ-41, UJ-42). */

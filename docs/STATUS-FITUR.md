@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 12 (`feat/penilaian-tugas`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 13 (`feat/unggah-berkas`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -15,17 +15,18 @@ Arti status:
 
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
-| Kebutuhan fungsional (FR) | 15 | 7 | 0 | 8 | 30 |
-| Kebutuhan nonfungsional (NFR) | 8 | 6 | 0 | 4 | 18 |
+| Kebutuhan fungsional (FR) | 16 | 6 | 0 | 8 | 30 |
+| Kebutuhan nonfungsional (NFR) | 8 | 7 | 0 | 3 | 18 |
 | Bug lama B1 s.d. B10 | 7 diperbaiki | 2 | 1 masih ada | | 10 |
 | Bug baru B11 s.d. B27 | 14 diperbaiki | | 3 terbuka | | 17 |
-| Skenario uji black box (UJ) | 53 lulus | 2 lulus sebagian | | 24 gagal atau belum bisa diuji | 79 |
+| Skenario uji black box (UJ) | 53 lulus | 3 lulus sebagian | | 23 gagal atau belum bisa diuji | 79 |
 
 Gambaran singkat:
 
 - **Yang sudah jalan:** login dan logout keempat role, dwibahasa (termasuk halaman 404 dan galat), tampilan baru (sidebar dan header), daftar materi, tugas, kuis, serta nilai untuk guru dan siswa, dan guru membuat materi. Semua API membalas 401/403/400 dengan benar. Orang tua masuk ke dashboard sementara, tidak lagi 404.
 - **Inti skripsi sudah jalan (langkah 6):** siswa mengerjakan kuis dengan hitung mundur, mengirim, dan langsung melihat nilai otomatis beserta Tuntas/Belum tuntas.
-- **Pengumpulan tugas (langkah 11):** siswa mengirim jawaban teks, boleh mengubahnya selama belum dinilai, dan kiriman setelah tenggat ditandai Terlambat. Unggah berkas menyusul di langkah 13.
+- **Pengumpulan tugas (langkah 11):** siswa mengirim jawaban teks, boleh mengubahnya selama belum dinilai, dan kiriman setelah tenggat ditandai Terlambat.
+- **Unggah berkas tugas (langkah 13):** siswa mengumpulkan satu berkas untuk tugas jenis Berkas, atau teks dan/atau berkas untuk Teks+Berkas. Berkas disimpan di Supabase Storage dan dibuka guru dari dialog penilaian. Guru juga bisa melampirkan satu berkas (misalnya lembar soal) saat membuat tugas.
 - **Penilaian tugas (langkah 12):** guru membuka daftar pengumpulan per tugas, membaca jawaban, lalu memberi atau mengubah nilai dan umpan balik. Nilai langsung tampil di halaman tugas siswa dan di rekap nilai dengan angka yang sama.
 - **Yang belum ada sama sekali:** halaman orang tua, dan semua halaman kelola data admin.
 - **Validasi server:** materi, kuis, dan tugas sudah divalidasi zod (tugas sejak langkah 10, B7 selesai). Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
@@ -49,12 +50,12 @@ Gambaran singkat:
 |---|---|---|---|---|
 | FR-GRU-01 | Login guru | **Selesai** | Login TEACHER masuk ke `/dashboard/teacher`, role salah ditolak, halaman dijaga | Tidak ada |
 | FR-GRU-02 | Kelola materi | **Sebagian** | Daftar materi (Draf/Terbit) dan dialog isi. **Buat materi berfungsi** (B1 diperbaiki): hanya untuk mapel yang diampu, kelas diambil dari mapel, judul/status/jenis/URL divalidasi | Belum ada unggah berkas PDF dan input URL video di form (B2). Belum ada ubah dan hapus |
-| FR-GRU-03 | Buat dan kelola tugas | **Sebagian** | Daftar tugas (berjalan/lewat tenggat), form lengkap dengan validasi di browser, tugas tersimpan dan tampil di siswa, jumlah pengumpulan per tugas | Belum ada ubah dan hapus (langkah 14). Validasi server dan cek mapel yang diampu sudah ada sejak langkah 10 |
+| FR-GRU-03 | Buat dan kelola tugas | **Sebagian** | Daftar tugas (berjalan/lewat tenggat), form lengkap dengan validasi di browser, tugas tersimpan dan tampil di siswa, jumlah pengumpulan per tugas. Guru bisa melampirkan satu berkas saat membuat tugas (KT-24) | Belum ada ubah dan hapus (langkah 14). Validasi server dan cek mapel yang diampu sudah ada sejak langkah 10 |
 | FR-GRU-04 | Tentukan tenggat tugas | **Sebagian** | Input tenggat wajib, siswa melihat tenggat. **Server menolak tenggat kosong, bukan tanggal, atau yang sudah lewat (400) dengan pesan di bawah kolom Tenggat** | Tenggat tidak bisa diubah (langkah 14) |
 | FR-GRU-05 | Buat dan kelola kuis pilihan ganda | **Selesai** | Daftar kuis aktif/nonaktif, form soal dengan 2-6 opsi dan kunci, batas waktu opsional, kuis tampil di siswa kelas itu. Server menolak kuis tanpa soal, soal kurang dari 2 opsi, opsi kembar, dan tipe selain pilihan ganda (400); hanya mapel yang diampu (403). **Di halaman kuis guru bisa Ubah kuis (termasuk mengubah satu soal), Nonaktifkan/Aktifkan, dan Hapus kuis dengan konfirmasi.** Setelah ada siswa yang mulai, soal, kunci, dan batas waktu terkunci dan kuis hanya bisa dinonaktifkan (KT-21 a) | Tidak ada |
 | FR-GRU-06 | Tentukan kunci jawaban | **Selesai** | Radio memilih tepat satu kunci. Server menolak soal tanpa kunci atau dengan dua kunci (400). Kunci tidak dikirim ke siswa | Tidak ada |
 | FR-GRU-07 | Lihat hasil kuis siswa | **Selesai** | Tautan "Lihat hasil" di daftar kuis membuka `/teacher/quizzes/[id]`: siswa yang sudah mengerjakan (waktu kirim, jumlah benar, nilai, Tuntas/Belum tuntas), yang sedang mengerjakan, dan yang belum mengerjakan; rata-rata kelas di kepala halaman. Hanya guru pemilik kuis | Tidak ada |
-| FR-GRU-08 | Nilai tugas dan beri umpan balik | **Sebagian** | Halaman `/teacher/assignments/[id]` (hanya guru pemilik): Perlu dinilai, Sudah dinilai, Belum mengumpulkan, dengan tanda Terlambat. Dialog penilaian berisi jawaban siswa, nilai 0 sampai nilai maksimal (di luar itu 400), dan umpan balik opsional; nilai boleh diubah. `Submission` dan `Grade` ditulis dalam satu transaksi | Orang tua belum bisa melihat nilai (kriteria c, menunggu halaman orang tua di M2) |
+| FR-GRU-08 | Nilai tugas dan beri umpan balik | **Sebagian** | Halaman `/teacher/assignments/[id]` (hanya guru pemilik): Perlu dinilai, Sudah dinilai, Belum mengumpulkan, dengan tanda Terlambat. Dialog penilaian berisi jawaban siswa (teks dan link berkas), nilai 0 sampai nilai maksimal (di luar itu 400), dan umpan balik opsional; nilai boleh diubah. `Submission` dan `Grade` ditulis dalam satu transaksi | Orang tua belum bisa melihat nilai (kriteria c, menunggu halaman orang tua di M2) |
 
 ### 2.3 Siswa
 
@@ -63,7 +64,7 @@ Gambaran singkat:
 | FR-SIS-01 | Login siswa | **Selesai** | Login STUDENT masuk ke `/dashboard/student`, role salah dan akun nonaktif ditolak | Tidak ada |
 | FR-SIS-02 | Lihat dan akses materi | **Sebagian** | Hanya materi Terbit dari kelas sendiri yang tampil, dikelompokkan per mapel, dengan tombol Unduh bila ada berkas | Belum ada pemutar video. Seed tidak punya berkas, jadi unduh belum terbukti. API membalas 500 untuk orang yang tidak berhak (B4) |
 | FR-SIS-03 | Lihat tugas | **Selesai** | Tugas kelas sendiri dikelompokkan Perlu dikerjakan, Lewat tenggat, dan Sudah dikumpulkan, lengkap dengan tenggat dan sisa waktu. Status Belum dinilai, Terlambat, dan nilai tampil di daftar; dialog menampilkan jawaban yang dikirim, nilai, dan umpan balik guru | Tidak ada |
-| FR-SIS-04 | Kumpulkan tugas | **Sebagian** | `POST /api/assignments/[id]/submit`: hanya siswa kelas tugas itu, jawaban kosong 400, satu kiriman per siswa per tugas (unik di database), kirim ulang menimpa selama belum dinilai (409 bila sudah dinilai), kiriman setelah tenggat diterima dan ditandai Terlambat. Form jawaban teks di dialog tugas untuk jenis Teks dan Teks+Berkas | Unggah berkas (jenis Berkas, dan berkas untuk Teks+Berkas) menyusul di langkah 13. Tugas jenis Berkas sementara menampilkan keterangan tanpa tombol kirim |
+| FR-SIS-04 | Kumpulkan tugas | **Selesai** | `POST /api/assignments/[id]/submit`: hanya siswa kelas tugas itu, satu kiriman per siswa per tugas (unik di database), kirim ulang menimpa selama belum dinilai (409 bila sudah dinilai), kiriman setelah tenggat diterima dan ditandai Terlambat. Teks wajib untuk jenis Teks, berkas wajib untuk jenis Berkas, minimal salah satu untuk Teks+Berkas. Berkas diunggah lewat `POST /api/assignments/[id]/upload` ke Supabase Storage | Jenis berkas belum dibatasi (NFR-16, keputusan pemilik repo). Berkas bisa dibuka siapa pun yang punya link-nya |
 | FR-SIS-05 | Kerjakan kuis | **Selesai** | Kuis dimulai di server (waktu mulai tercatat, soal tanpa kunci). Navigasi antarsoal, satu pilihan per soal, setiap pilihan langsung tersimpan di server (cadangan di perangkat bila koneksi putus), pengerjaan yang waktunya habis tanpa dikirim dinilai dari jawaban tersimpan, penghitung soal terjawab, hitung mundur dari jam server dan kirim otomatis saat waktu habis, konfirmasi yang menyebut nomor soal kosong | Tidak ada |
 | FR-SIS-06 | Kirim jawaban kuis | **Selesai** | POST `/api/quizzes/[id]/submit`: jawaban per soal, `Submission`, dan `Grade` dalam satu transaksi. Satu kali pengerjaan (409 untuk kiriman kedua). Kiriman lewat batas waktu + 60 detik ditolak | Tidak ada |
 | FR-SIS-07 | Lihat nilai kuis langsung | **Selesai** | Layar hasil langsung setelah kirim: nilai, "8 dari 10 soal benar", Tuntas/Belum tuntas, KKM. Nilai sama di daftar kuis, rekap siswa, dan rekap guru | Tidak ada |
@@ -106,7 +107,7 @@ Gambaran singkat:
 | NFR-13 | Kompatibilitas browser | **Belum** | Belum diuji di Firefox, Edge, dan Safari |
 | NFR-14 | Portabilitas OS | **Sebagian** | Jalan di Linux. Windows dan macOS belum diuji |
 | NFR-15 | HTTPS di produksi | **Belum** | Tergantung hosting |
-| NFR-16 | Batas unggah berkas | **Belum** | Fitur unggah belum ada |
+| NFR-16 | Batas unggah berkas | **Sebagian** | Ukuran paling besar 50 MB (batas paket gratis Supabase), diperiksa di form dan ditolak penyimpanan. Jenis berkas tidak dibatasi untuk saat ini (KT-09, 11 Des 2026) |
 | NFR-17 | Perangkat pengguna | **Selesai** | Aplikasi web, cukup lewat browser |
 | NFR-18 | Pesan galat dapat dipahami | **Sebagian** | Pesan login dan pesan memuat sudah jelas. Form kuis menyebut penyebab 400/403 (langkah 5). Form tugas menampilkan penyebab 400 di bawah kolom yang salah dan 403 sebagai pesan form (langkah 10). Pesan field dari API masih berbahasa Inggris; form menerjemahkannya |
 
@@ -198,7 +199,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 10 | M3 Tugas | `fix/validasi-tugas` | 0,5 | B7 (tugas), FR-GRU-04 | Selesai (PR #13) |
 | 11 | M3 Tugas | `feat/pengumpulan-tugas-teks` | 1,5 | FR-SIS-03, FR-SIS-04 | Selesai (PR #14) |
 | 12 | M3 Tugas | `feat/penilaian-tugas` | 1,5 | FR-GRU-08, FR-SIS-08 | Selesai (PR #15) |
-| 13 | M3 Tugas | `feat/unggah-berkas` | 1 | FR-SIS-04, NFR-16, B24 | Belum mulai |
+| 13 | M3 Tugas | `feat/unggah-berkas` | 1 | FR-SIS-04, FR-GRU-03, NFR-16, B24 | Selesai (PR #16) |
 | 14 | M3 Tugas | `feat/kelola-tugas` | 1 | FR-GRU-03, FR-GRU-04 | Belum mulai |
 | 15 | M2 Orang tua | `feat/api-orang-tua` | 1 | B9 | Belum mulai |
 | 16 | M2 Orang tua | `feat/dashboard-orang-tua` | 1 | FR-ORT-01, FR-ORT-02 | Belum mulai |
@@ -391,16 +392,27 @@ Hasil: lewat API di build produksi: UJ-40 nilai 85 dengan umpan balik "Bagus, le
 
 Butuh: KT-09. KT-19 sudah diputuskan (a: teks atau berkas, minimal salah satu).
 
-- [ ] Helper unggah: tipe yang diizinkan (PDF, DOC/DOCX, JPG/PNG), batas ukuran, nama berkas aman, disimpan di luar `public/`
-- [ ] Route unduh yang memeriksa sesi
-- [ ] Input berkas untuk tugas berjenis Berkas dan Teks+Berkas
-- [ ] `fileUrl` hanya boleh berisi http/https (B24)
+Keputusan pemilik repo (11 Des 2026): berkas di satu bucket Supabase `berkas` yang publik, tanpa batas jenis dan ukuran dari portal untuk saat ini. Batas 50 MB per berkas berasal dari paket gratis Supabase.
+
+- [x] `src/lib/storage.ts` dan `src/lib/files.ts`: alamat unggah, cek berkas, hapus berkas, nama berkas aman. Berkas masuk folder `tugas/<tugas>/<siswa>/<acak>/<nama>`
+- [x] `POST /api/assignments/[id]/upload` memberi alamat unggah sekali pakai; browser mengunggah langsung ke penyimpanan karena Vercel menolak body lebih dari 4,5 MB
+- [x] Input berkas untuk tugas berjenis Berkas dan Teks+Berkas, dengan persen kemajuan; link berkas di dialog siswa dan dialog penilaian guru
+- [x] `Submission.fileUrl` hanya dibentuk server dari berkas di folder siswa itu sendiri; `fileUrl` materi hanya http/https (B24, langkah 1)
+- [x] Berkas lama dihapus dari penyimpanan saat diganti atau dihapus siswa
+- Tidak dikerjakan: route unduh yang memeriksa sesi, karena bucket publik. Siapa pun yang punya link berkas bisa membukanya
+- [x] Lampiran guru (KT-24): kolom `Assignment.attachmentUrl`, `POST /api/assignments/upload`, isian Lampiran di form Buat tugas, link lampiran di dialog tugas guru dan siswa. Mengganti dan menghapus lampiran dikerjakan di langkah 14
+- Diperbaiki juga: tombol "Ubah jawaban" langsung mengirim ulang jawaban lama alih-alih membuka form (ada sejak langkah 11)
 
 Uji: UJ-50.
+
+Hasil: 56 uji API di build produksi lulus: tanpa login 401, guru dan orang tua 403, siswa kelas lain 404; nama berkas kosong, bukan teks, berisi NUL, atau lebih dari 500 karakter 400; tugas Teks menolak berkas 422; jenis Berkas tanpa berkas 400; berkas milik siswa lain, alamat dengan `..`, berkas yang belum terunggah, dan berkas 0 byte 400; berkas tersimpan 201 dan isinya sama saat dibuka; kirim ulang menimpa baris yang sama dan berkas lama terhapus; Teks+Berkas menerima salah satu atau keduanya, kosong keduanya 400; setelah dinilai 409 dan berkas yang dinilai tidak ikut terhapus; 5 kiriman bersamaan menghasilkan satu baris dan satu berkas. Penyimpanan: 49 MB diterima, 51 MB ditolak. Di browser (1280 dan 360 px, Indonesia dan Inggris): kirim kosong, berkas kosong, berkas di atas 50 MB, unggahan putus, dan penyimpanan tidak tersedia masing-masing menampilkan pesan yang sesuai dan berkas tetap terpilih; pengiriman yang diulang tidak mengunggah dua kali; pemilih berkas bisa dibuka dengan keyboard; tanpa scroll horizontal. UJ-50 lulus sebagian: berkas melebihi batas ditolak dengan pesan, sedangkan `.exe` diterima sesuai keputusan di atas. Catatan: berkas yang sudah terunggah tetapi tidak jadi dikumpulkan (misalnya halaman ditutup) tetap tertinggal di penyimpanan.
+
+Hasil lampiran guru: 25 uji API lulus: tanpa login 401, siswa dan orang tua 403; lampiran boleh kosong; lampiran milik guru lain, alamat web, alamat dengan `..`, berkas yang belum terunggah, dan berkas 0 byte 400 tanpa membuat tugas; `attachmentUrl` yang dikirim langsung di body diabaikan; lampiran terlihat oleh guru dan siswa kelas tujuan, tidak oleh kelas lain. Di browser (1280 px Indonesia dan 360 px Inggris): persen kemajuan tampil, unggahan putus dan penyimpanan tidak tersedia menampilkan pesan dengan isian form tetap ada, simpan ulang tidak mengunggah dua kali, dan siswa bisa membuka lampiran. Uji lama diulang dan tetap lulus. Kolom `attachmentUrl` sudah ditambahkan ke database Supabase pada 11 Des 2026.
 
 #### Langkah 14. `feat/kelola-tugas`
 
 - [ ] PATCH dan DELETE `/api/assignments/[id]` dengan cek pemilik
+- [ ] Ganti dan hapus lampiran tugas; hapus berkas di penyimpanan saat tugas dihapus (pastikan lampiran tidak dipakai tugas lain)
 - [ ] Ubah tenggat. Tugas yang sudah ada kirimannya hanya bisa dinonaktifkan
 
 Uji: UJ-30.
@@ -515,6 +527,8 @@ Bisa dikerjakan kapan saja.
 | 9 Des 2026 | KT-03 nilai disimpan bulat di `score`, 2 desimal di `Grade.percentage` dan itu yang ditampilkan. KT-04 kuis hanya sekali dikerjakan. KT-14 `Grade` untuk rekap, `Submission` untuk detail. KT-20 hitung mundur dan kirim otomatis, toleransi server 60 detik; jawaban tersimpan di server setiap dipilih dan dinilai bila waktu habis tanpa dikirim. KT-21 kuis yang sudah dikerjakan terkunci, hanya bisa dinonaktifkan |
 | 10 Des 2026 | Penilaian tugas: guru boleh mengubah nilai dan umpan balik yang sudah diberi (rekap ikut berubah). Umpan balik opsional, nilai wajib |
 | 10 Des 2026 | KT-05 tugas yang dikirim setelah tenggat tetap diterima dan ditandai Terlambat. KT-06 siswa boleh mengirim ulang (menimpa jawaban lama) selama tugas belum dinilai. KT-19 tugas Teks+Berkas cukup diisi salah satu; langkah 11 hanya teks, berkas menyusul di langkah 13 |
+| 11 Des 2026 | KT-09 berkas disimpan di Supabase Storage, satu bucket publik `berkas` untuk tugas dan materi. Untuk saat ini tanpa batas jenis dan ukuran dari portal (paket gratis Supabase membatasi 50 MB per berkas). Materi juga menerima PPT dan dokumen sejenis |
+| 11 Des 2026 | KT-24 guru bisa melampirkan satu berkas pada tugas (tidak diatur skripsi, tambahan atas permintaan pemilik repo) |
 | 9 Des 2026 | KT-13 KKM dipakai, disimpan per mapel. Belum ada angka nasional (KKM/KKTP ditetapkan tiap sekolah), jadi semua mapel diisi 75 sebagai angka sementara sampai MTs Persis 1 Bogor memberi angka resmi. Nilai huruf A/B/C/D tidak dipakai |
 
 ### 7.2 Masih ditunggu
@@ -523,7 +537,8 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 
 | Dibutuhkan sebelum | Keputusan |
 |---|---|
-| M3 Tugas | KT-09 penyimpanan berkas. Hapus tugas yang sudah ada kirimannya |
+| M3 Tugas | Hapus tugas yang sudah ada kirimannya |
+| M5 Materi | Video materi lewat link saja (usulan, bagian dari KT-09) |
 | M2 Orang tua | KT-23 satu orang tua banyak anak |
 | M4 Admin | KT-18 kelas wajib saat buat siswa. KT-22 akun dibuat admin. Usulan baru: hapus atau hanya nonaktifkan akun, kelas, dan mapel. Usulan baru: admin boleh mengganti password akun lain |
 | Kapan saja | B12: rotasi `NEXTAUTH_SECRET` dan password DB, lalu hapus `elearning-portal.zip` dari repo |
@@ -555,5 +570,5 @@ Dari 79 skenario di SRS bagian 8:
   - UJ-73 s.d. 76: kontrol akses halaman dan API.
   - UJ-77: orang tua ditolak di API.
   - UJ-78, 79: logout dari dashboard mana pun, tombol Back setelah logout.
-- **Lulus sebagian (2):** UJ-32 (kuis tanpa soal ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris, bukan "Minimal satu soal") dan UJ-40 (nilai 85 dan umpan balik tersimpan dan dilihat siswa; orang tua belum punya halaman nilai).
-- **Gagal atau belum bisa diuji (24):** semua skenario admin kelola data, unggah berkas tugas (UJ-50), ubah tugas (UJ-30), dan orang tua. Penyebabnya fitur belum ada atau bug di bagian 4.
+- **Lulus sebagian (3):** UJ-50 (berkas di atas 50 MB ditolak dengan pesan ukuran; `.exe` diterima karena jenis berkas tidak dibatasi, KT-09), UJ-32 (kuis tanpa soal ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris, bukan "Minimal satu soal") dan UJ-40 (nilai 85 dan umpan balik tersimpan dan dilihat siswa; orang tua belum punya halaman nilai).
+- **Gagal atau belum bisa diuji (23):** semua skenario admin kelola data, ubah tugas (UJ-30), dan orang tua. Penyebabnya fitur belum ada atau bug di bagian 4.

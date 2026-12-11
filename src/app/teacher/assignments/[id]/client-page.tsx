@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
+import { FileLink } from '@/components/file-field'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field, FormMessage, controlClass, textareaClass } from '@/components/ui/field'
@@ -314,9 +315,12 @@ export default function AssignmentSubmissionsClient({ user, assignmentId }: { us
 
             <div>
               <h3 className="text-lg leading-[26px] font-medium tracking-[-0.01em] text-ink">{t.studentAnswer}</h3>
-              <p className="mt-2 text-base leading-[26px] whitespace-pre-wrap text-ink">
-                {submission.submissionText ?? t.noAnswerText}
-              </p>
+              {(submission.submissionText || !submission.fileUrl) && (
+                <p className="mt-2 text-base leading-[26px] whitespace-pre-wrap text-ink">
+                  {submission.submissionText ?? t.noAnswerText}
+                </p>
+              )}
+              {submission.fileUrl && <FileLink url={submission.fileUrl} className="mt-2" />}
             </div>
 
             <form id="grade-form" onSubmit={saveGrade} noValidate className="space-y-6 border-t border-rule pt-5">
