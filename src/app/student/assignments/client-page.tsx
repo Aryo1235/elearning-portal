@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Check } from 'lucide-react'
 import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
 import { DeadlineDate, DeadlineStatus, useDeadlineStatus } from '@/components/deadline'
+import { FileField, FileLink } from '@/components/file-field'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field, FormMessage, textareaClass } from '@/components/ui/field'
@@ -12,12 +13,17 @@ import { Score } from '@/components/ui/score'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { StatusText } from '@/components/ui/status'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
+import { STORAGE_MAX_MB, fileProblem } from '@/lib/files'
 import { formatDateTime } from '@/lib/format'
 import { ASSIGNMENT_LIMITS } from '@/lib/schemas/limits'
+import { PickedFile, storeFile } from '@/lib/upload'
 import { useFetch, useNow } from '@/lib/use-fetch'
 import type { StudentAssignment } from '@/types/api'
 
 type OwnSubmission = StudentAssignment['submissions'][number]
+
+/** Perubahan berkas yang belum dikirim: berkas baru, atau 'removed' bila berkas lama akan dihapus. */
+type FileDraft = PickedFile | 'removed'
 
 interface Entry {
   assignment: StudentAssignment
@@ -43,9 +49,12 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
   const [selectedId, setSelectedId] = useState<string | null>(null)
   // Jawaban yang sedang ditulis per tugas; tetap ada bila dialog ditutup lalu dibuka lagi.
   const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const [fileDrafts, setFileDrafts] = useState<Record<string, FileDraft>>({})
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null)
   const [answerError, setAnswerError] = useState('')
+  const [fileError, setFileError] = useState('')
   const [formError, setFormError] = useState('')
   const [savedNotice, setSavedNotice] = useState(false)
   // Respons kirim terakhir per tugas. Dipakai sampai daftar selesai dimuat ulang, supaya jawaban yang baru
@@ -98,25 +107,35 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
     ? deadlineStatus(selected.deadline, now, selectedSubmission?.submittedAt)
     : null
   const graded = selectedSubmission ? selectedSubmission.score !== null : false
-  // Jenis Berkas menunggu unggah berkas (langkah 13). Teks dan Berkas+teks cukup dengan teks (KT-19 a).
   const acceptsText = selected ? selected.submissionType !== 'FILE' : false
-  const showForm = acceptsText && (!selectedSubmission || (editing && !graded))
+  const acceptsFile = selected ? selected.submissionType !== 'TEXT' : false
+  const showForm = !selectedSubmission || (editing && !graded)
   const answer = selected ? (drafts[selected.id] ?? (editing ? (selectedSubmission?.submissionText ?? '') : '')) : ''
+  const fileDraft = selected ? fileDrafts[selected.id] : undefined
+  const newFile = fileDraft && fileDraft !== 'removed' ? fileDraft : null
+  const keptFileUrl = fileDraft ? null : (selectedSubmission?.fileUrl ?? null)
 
   const openAssignment = (assignment: StudentAssignment) => {
     setSelectedId(assignment.id)
     setEditing(false)
     setAnswerError('')
+    setFileError('')
     setFormError('')
     setSavedNotice(false)
   }
 
-  const dropDraft = (id: string) =>
+  const dropDraft = (id: string) => {
     setDrafts((prev) => {
       const next = { ...prev }
       delete next[id]
       return next
     })
+    setFileDrafts((prev) => {
+      const next = { ...prev }
+      delete next[id]
+      return next
+    })
+  }
 
   const setAnswer = (value: string) => {
     if (!selected) return
@@ -124,66 +143,136 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
     setAnswerError('')
   }
 
+  const selectFile = (file: File) => {
+    if (!selected) return
+    setFormError('')
+    const problem = fileProblem(file)
+    if (problem) {
+      setFileError(problem === 'empty' ? dict.assignments.fileEmpty : fill(dict.assignments.fileTooLarge, { n: STORAGE_MAX_MB }))
+      return
+    }
+    setFileDrafts((prev) => ({ ...prev, [selected.id]: { file } }))
+    setFileError('')
+    setAnswerError('')
+  }
+
+  const removeFile = () => {
+    if (!selected) return
+    setFileDrafts((prev) => ({ ...prev, [selected.id]: 'removed' }))
+    setFileError('')
+  }
+
+  // Ditunda satu frame: selama mengirim, isian dinonaktifkan sehingga belum bisa menerima fokus.
+  const focusField = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus())
+  const focusForm = () => focusField(acceptsText ? 's-answer' : 's-file')
+
   const startEdit = () => {
     setEditing(true)
     setSavedNotice(false)
     setFormError('')
-    requestAnimationFrame(() => document.getElementById('s-answer')?.focus())
+    focusForm()
   }
 
   const cancelEdit = () => {
     if (selected) dropDraft(selected.id)
     setEditing(false)
     setAnswerError('')
+    setFileError('')
     setFormError('')
     requestAnimationFrame(() => document.getElementById('s-edit')?.focus())
   }
 
+  /** Menampilkan penolakan server dari langkah unggah maupun kirim. */
+  const showRejection = async (response: Response) => {
+    const t = dict.assignments
+    const body = (await response.json().catch(() => ({}))) as { code?: string; fields?: Record<string, string> }
+    if (response.status === 400 && body.fields?.filePath && selected) {
+      // Berkasnya tidak ditemukan di penyimpanan: lupakan alamat lama supaya diunggah lagi.
+      if (newFile) setFileDrafts((prev) => ({ ...prev, [selected.id]: { file: newFile.file } }))
+      setFileError(newFile ? t.fileUploadError : t.fileRequired)
+      focusField('s-file')
+    } else if (response.status === 400 && body.fields?.submissionText) {
+      setAnswerError(answer.trim() ? t.textInvalid : acceptsFile ? t.answerOrFileRequired : t.answerRequired)
+      focusField('s-answer')
+    } else if (response.status === 401 || response.status === 403) {
+      setFormError(dict.errors.authSessionRequired)
+    } else if (response.status === 404) {
+      setFormError(t.errorGone)
+    } else if (response.status === 409 && body.code === 'graded') {
+      setFormError(t.errorGraded)
+      setEditing(false)
+      reload()
+    } else if (response.status === 503) {
+      setFormError(t.fileUnavailable)
+    } else {
+      setFormError(newFile && !newFile.path ? t.fileUploadError : t.submitError)
+    }
+  }
+
+  /** Mengunggah berkas baru ke penyimpanan. Mengembalikan alamatnya, atau null bila gagal (pesan sudah tampil). */
+  const uploadDraft = async (assignmentId: string, draft: PickedFile) => {
+    const t = dict.assignments
+    if (draft.path) return draft.path
+    setUploadPercent(0)
+    try {
+      const result = await storeFile(`/api/assignments/${assignmentId}/upload`, draft.file, setUploadPercent)
+      if (result.status === 'rejected') {
+        await showRejection(result.response)
+        return null
+      }
+      if (result.status !== 'ok') {
+        setFileError(result.status === 'tooLarge' ? fill(t.fileTooLarge, { n: STORAGE_MAX_MB }) : t.fileUploadError)
+        focusField('s-file')
+        return null
+      }
+      setFileDrafts((prev) => ({ ...prev, [assignmentId]: { file: draft.file, path: result.filePath } }))
+      return result.filePath
+    } finally {
+      setUploadPercent(null)
+    }
+  }
+
   const submitAnswer = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (!selected) return
+    if (!selected || saving) return
     const t = dict.assignments
-    if (!answer.trim()) {
-      setAnswerError(t.answerRequired)
-      document.getElementById('s-answer')?.focus()
+    const hasText = acceptsText && answer.trim() !== ''
+    const hasFile = acceptsFile && (newFile !== null || keptFileUrl !== null)
+    if (!hasText && !hasFile) {
+      if (acceptsText) setAnswerError(acceptsFile ? t.answerOrFileRequired : t.answerRequired)
+      else setFileError(t.fileRequired)
+      focusForm()
       return
     }
     setSaving(true)
+    setAnswerError('')
+    setFileError('')
     setFormError('')
     try {
+      // Tidak dikirim = berkas lama dipertahankan, null = berkas lama dihapus.
+      let filePath: string | null | undefined = fileDraft === 'removed' ? null : undefined
+      if (newFile) {
+        const uploaded = await uploadDraft(selected.id, newFile)
+        if (!uploaded) return
+        filePath = uploaded
+      }
       const response = await fetch(`/api/assignments/${selected.id}/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ submissionText: answer }),
+        body: JSON.stringify({ submissionText: acceptsText ? answer : undefined, filePath }),
       })
-      if (response.ok) {
-        const submission = (await response.json()) as OwnSubmission
-        setJustSaved((prev) => ({ ...prev, [selected.id]: submission }))
-        dropDraft(selected.id)
-        setEditing(false)
-        setSavedNotice(true)
-        reload()
+      if (!response.ok) {
+        await showRejection(response)
         return
       }
-      const body = (await response.json().catch(() => ({}))) as { code?: string; fields?: Record<string, string> }
-      if (response.status === 400 && body.fields?.submissionText) {
-        setAnswerError(answer.trim() ? t.textInvalid : t.answerRequired)
-        document.getElementById('s-answer')?.focus()
-      } else if (response.status === 401 || response.status === 403) {
-        setFormError(dict.errors.authSessionRequired)
-      } else if (response.status === 404) {
-        setFormError(t.errorGone)
-      } else if (response.status === 409 && body.code === 'graded') {
-        setFormError(t.errorGraded)
-        setEditing(false)
-        reload()
-      } else if (response.status === 422) {
-        setFormError(t.fileNotice)
-      } else {
-        setFormError(t.submitError)
-      }
+      const submission = (await response.json()) as OwnSubmission
+      setJustSaved((prev) => ({ ...prev, [selected.id]: submission }))
+      dropDraft(selected.id)
+      setEditing(false)
+      setSavedNotice(true)
+      reload()
     } catch {
-      setFormError(dict.assignments.submitError)
+      setFormError(newFile ? t.fileUploadError : t.submitError)
     } finally {
       setSaving(false)
     }
@@ -265,8 +354,12 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
               <Button variant="secondary" onClick={editing ? cancelEdit : closeDialog} disabled={saving}>
                 {editing ? dict.assignments.cancelEdit : dict.common.close}
               </Button>
-              <Button type="submit" form="answer-form" disabled={saving}>
-                {saving ? dict.assignments.submitting : editing ? dict.assignments.resubmit : dict.assignments.submitAnswer}
+              {/* `key` berbeda dari tombol ubah: tanpa itu React memakai elemen yang sama, dan klik "Ubah jawaban"
+                  yang sedang berlangsung ikut mengirim form. */}
+              <Button key="submit" type="submit" form="answer-form" disabled={saving}>
+                {uploadPercent !== null ? (
+                  <span className="tabular-nums">{fill(dict.assignments.fileUploading, { p: uploadPercent })}</span>
+                ) : saving ? dict.assignments.submitting : editing ? dict.assignments.resubmit : dict.assignments.submitAnswer}
               </Button>
             </>
           ) : (
@@ -274,8 +367,8 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
               <Button variant="secondary" onClick={closeDialog}>
                 {dict.common.close}
               </Button>
-              {selectedSubmission && acceptsText && !graded && (
-                <Button id="s-edit" variant="secondary" onClick={startEdit}>
+              {selectedSubmission && !graded && (
+                <Button key="edit" id="s-edit" variant="secondary" onClick={startEdit}>
                   {dict.assignments.editAnswer}
                 </Button>
               )}
@@ -323,32 +416,58 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
               </div>
             )}
 
+            {selected.attachmentUrl && (
+              <div>
+                <h3 className="text-lg leading-[26px] font-medium tracking-[-0.01em] text-ink">
+                  {dict.assignments.attachment}
+                </h3>
+                <FileLink url={selected.attachmentUrl} className="mt-1" />
+              </div>
+            )}
+
             {showForm ? (
               <form id="answer-form" onSubmit={submitAnswer} noValidate className="space-y-4 border-t border-rule pt-5">
                 {new Date(selected.deadline).getTime() < now && (
                   <FormMessage tone="info">{dict.assignments.lateNotice}</FormMessage>
                 )}
-                <Field
-                  id="s-answer"
-                  label={dict.assignments.answerLabel}
-                  required
-                  error={answerError || undefined}
-                  hint={dict.assignments.answerHint}
-                >
-                  <textarea
+                {acceptsText && (
+                  <Field
                     id="s-answer"
-                    rows={8}
-                    maxLength={ASSIGNMENT_LIMITS.answerText}
-                    value={answer}
-                    aria-invalid={answerError ? true : undefined}
-                    aria-describedby={answerError ? 's-answer-error' : 's-answer-hint'}
-                    onChange={(e) => setAnswer(e.target.value)}
-                    className={textareaClass}
+                    label={dict.assignments.answerLabel}
+                    required={!acceptsFile}
+                    error={answerError || undefined}
+                    hint={dict.assignments.answerHint}
+                  >
+                    <textarea
+                      id="s-answer"
+                      rows={acceptsFile ? 5 : 8}
+                      maxLength={ASSIGNMENT_LIMITS.answerText}
+                      value={answer}
+                      disabled={saving}
+                      aria-invalid={answerError ? true : undefined}
+                      aria-describedby={answerError ? 's-answer-error' : 's-answer-hint'}
+                      onChange={(e) => setAnswer(e.target.value)}
+                      className={textareaClass}
+                    />
+                  </Field>
+                )}
+                {acceptsFile && (
+                  <FileField
+                    id="s-file"
+                    label={dict.assignments.fileLabel}
+                    required={!acceptsText}
+                    hint={fill(acceptsText ? dict.assignments.fileHintBoth : dict.assignments.fileHint, { n: STORAGE_MAX_MB })}
+                    error={fileError || undefined}
+                    disabled={saving}
+                    file={newFile?.file ?? null}
+                    currentUrl={keptFileUrl}
+                    onSelect={selectFile}
+                    onRemove={removeFile}
                   />
-                </Field>
+                )}
                 {formError && <FormMessage>{formError}</FormMessage>}
               </form>
-            ) : selectedSubmission ? (
+            ) : (
               <div id="s-submission" tabIndex={-1} className="space-y-5 border-t border-rule pt-5 outline-none">
                 <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <StateLabel status={selectedStatus} />
@@ -361,9 +480,12 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
                   <h3 className="text-lg leading-[26px] font-medium tracking-[-0.01em] text-ink">
                     {dict.assignments.answerLabel}
                   </h3>
-                  <p className="mt-2 text-base leading-[26px] whitespace-pre-wrap text-ink">
-                    {selectedSubmission.submissionText ?? dict.assignments.noAnswerText}
-                  </p>
+                  {(selectedSubmission.submissionText || !selectedSubmission.fileUrl) && (
+                    <p className="mt-2 text-base leading-[26px] whitespace-pre-wrap text-ink">
+                      {selectedSubmission.submissionText ?? dict.assignments.noAnswerText}
+                    </p>
+                  )}
+                  {selectedSubmission.fileUrl && <FileLink url={selectedSubmission.fileUrl} className="mt-2" />}
                 </div>
 
                 <div>
@@ -375,7 +497,7 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
                       <p className="text-base leading-[26px] text-ink">{dict.assignments.notGraded}</p>
                     )}
                   </div>
-                  {!graded && acceptsText && (
+                  {!graded && (
                     <p className="mt-2 text-sm leading-[22px] text-muted">{dict.assignments.answerHint}</p>
                   )}
                 </div>
@@ -391,9 +513,6 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
                   </div>
                 )}
               </div>
-            ) : (
-              // TODO(FR-SIS-04, langkah 13): ganti dengan unggah berkas.
-              <p className="border-t border-rule pt-5 text-base leading-[26px] text-ink">{dict.assignments.fileNotice}</p>
             )}
           </div>
         )}

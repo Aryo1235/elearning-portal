@@ -178,7 +178,7 @@ Versi yang dipakai kode saat ini (`package.json`): Next.js 16.1.1, React 19.2.3,
 2. Akun pengguna dibuat oleh Admin; tidak ada pendaftaran mandiri. [Asumsi] (KT-22)
 3. Satu siswa berada di tepat satu kelas aktif per tahun ajaran, walaupun skema mengizinkan relasi banyak-ke-banyak. [Asumsi] (KT-07)
 4. Satu orang tua dapat terhubung ke lebih dari satu anak, dan satu anak dapat memiliki lebih dari satu akun orang tua. Skema `ParentStudent` mendukung hal ini. [Asumsi] (KT-23)
-5. Materi video disediakan sebagai tautan (misalnya YouTube) atau berkas unggahan. Mekanisme penyimpanan berkas belum ditetapkan. [Asumsi] (KT-09)
+5. Materi video disediakan sebagai tautan (misalnya YouTube) atau berkas unggahan. Berkas disimpan di Supabase Storage (KT-09 b, diputuskan 11 Des 2026).
 6. Ketersediaan sistem bergantung pada koneksi internet pengguna dan server.
 
 ---
@@ -310,7 +310,7 @@ Keterangan kolom:
 | Prakondisi | Guru login dan mengampu mapel |
 | Alur utama | 1) Buka `/teacher/assignments`. 2) Klik buat tugas. 3) Isi judul, deskripsi, mapel, kelas, deadline (FR-GRU-04), jenis pengumpulan. 4) Simpan |
 | Kriteria penerimaan | a) Tugas tampil di daftar guru dan di halaman tugas siswa kelas tujuan. b) Field wajib kosong ditolak (400). c) Guru tidak dapat membuat tugas untuk kelas/mapel yang tidak diampu (403). d) Tugas dapat diubah dan dihapus. e) Daftar guru menampilkan jumlah pengumpulan per tugas |
-| Status | **Sebagian**. Buat dan daftar berfungsi (`src/app/teacher/assignments/client-page.tsx`, POST/GET `/api/assignments`) dengan input nilai maksimal dan instruksi. Sejak `fix/validasi-tugas` POST divalidasi zod (`src/lib/schemas/assignment.ts`): judul wajib, tenggat di masa depan, nilai maksimal bilangan bulat 1-1000 (default 100), jenis pengumpulan FILE/TEXT/BOTH, teks tanpa karakter NUL; ditolak 400 dengan nama field (kriteria b). Hanya mapel yang diampu (403), kelas diambil dari mapel (kriteria c). Form menampilkan penyebab penolakan di kolom terkait. Belum ada ubah/hapus (kriteria d, langkah 14) |
+| Status | **Sebagian**. Buat dan daftar berfungsi (`src/app/teacher/assignments/client-page.tsx`, POST/GET `/api/assignments`) dengan input nilai maksimal dan instruksi. Sejak `fix/validasi-tugas` POST divalidasi zod (`src/lib/schemas/assignment.ts`): judul wajib, tenggat di masa depan, nilai maksimal bilangan bulat 1-1000 (default 100), jenis pengumpulan FILE/TEXT/BOTH, teks tanpa karakter NUL; ditolak 400 dengan nama field (kriteria b). Hanya mapel yang diampu (403), kelas diambil dari mapel (kriteria c). Form menampilkan penyebab penolakan di kolom terkait. Guru bisa melampirkan satu berkas saat membuat tugas (KT-24, `feat/unggah-berkas`): diunggah lewat POST `/api/assignments/upload`, disimpan di `Assignment.attachmentUrl`, dan dibuka siswa dari dialog tugas. Belum ada ubah/hapus (kriteria d, langkah 14) |
 
 #### FR-GRU-04 Tentukan Batas Waktu (Deadline) Tugas
 
@@ -428,8 +428,8 @@ Keterangan kolom:
 | Sumber | Bab 3.2.2 butir 1.c.4; Bab 1.6; Bab 1.4 butir a |
 | Prakondisi | Siswa login; tugas aktif untuk kelasnya |
 | Alur utama | 1) Buka tugas. 2) Tulis jawaban dan/atau pilih berkas. 3) Klik kirim. 4) Sistem menyimpan `Submission` dengan `submittedAt` dan `isLate`. 5) Status tugas berubah menjadi Sudah dikumpulkan |
-| Kriteria penerimaan | a) Pengumpulan kosong ditolak. b) Jenis isian mengikuti `submissionType` (FILE wajib berkas, TEXT wajib teks, BOTH minimal salah satu [Asumsi] (KT-19)). c) Berkas di luar tipe/ukuran yang diizinkan ditolak (NFR-16). d) Pengumpulan setelah deadline mengikuti KT-05. e) Satu siswa satu pengumpulan per tugas; pengiriman ulang sebelum dinilai menimpa pengumpulan lama [Asumsi] (KT-06). f) Siswa tidak dapat mengumpulkan untuk tugas kelas lain |
-| Status | **Sebagian** (`feat/pengumpulan-tugas-teks`). POST `/api/assignments/[id]/submit` dan form jawaban teks di dialog tugas. Terpenuhi: a) jawaban kosong 400 "Answer is required"; b) untuk TEXT dan BOTH (teks), jenis FILE dijawab 422 `file_required`; d) KT-05 a: kiriman setelah deadline diterima, `isLate = true`, label Terlambat di siswa dan guru; e) KT-06 a: unik (`studentId`, `assignmentId`), kirim ulang menimpa selama `score` masih kosong, 409 `graded` bila sudah dinilai; f) tugas kelas lain atau nonaktif 404. Belum: unggah berkas untuk FILE dan BOTH serta kriteria c (langkah `feat/unggah-berkas`) |
+| Kriteria penerimaan | a) Pengumpulan kosong ditolak. b) Jenis isian mengikuti `submissionType` (FILE wajib berkas, TEXT wajib teks, BOTH minimal salah satu [Asumsi] (KT-19)). c) Berkas di luar batas NFR-16 ditolak (untuk saat ini hanya batas ukuran, KT-09). d) Pengumpulan setelah deadline mengikuti KT-05. e) Satu siswa satu pengumpulan per tugas; pengiriman ulang sebelum dinilai menimpa pengumpulan lama [Asumsi] (KT-06). f) Siswa tidak dapat mengumpulkan untuk tugas kelas lain |
+| Status | **Selesai** (`feat/pengumpulan-tugas-teks`, `feat/unggah-berkas`). POST `/api/assignments/[id]/submit` dan form di dialog tugas. a) jawaban kosong 400; b) TEXT wajib teks, FILE wajib berkas, BOTH minimal salah satu (KT-19 a); c) ukuran paling besar 50 MB (batas penyimpanan), jenis berkas tidak dibatasi untuk saat ini (KT-09); d) KT-05 a: kiriman setelah deadline diterima, `isLate = true`, label Terlambat di siswa dan guru; e) KT-06 a: unik (`studentId`, `assignmentId`), kirim ulang menimpa selama `score` masih kosong, 409 `graded` bila sudah dinilai, berkas lama dihapus dari penyimpanan; f) tugas kelas lain atau nonaktif 404. Berkas diunggah browser langsung ke Supabase Storage lewat alamat sekali pakai dari POST `/api/assignments/[id]/upload`, lalu server memeriksa berkas itu ada, tidak kosong, dan milik siswa tersebut |
 
 #### FR-SIS-05 Kerjakan Kuis Pilihan Ganda
 
@@ -595,8 +595,8 @@ Keterangan kolom:
 
 | Status | Jumlah | ID |
 |---|---|---|
-| Selesai | 15 | FR-ADM-01, FR-GRU-01, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-03, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
-| Sebagian | 7 | FR-GRU-02, FR-GRU-03, FR-GRU-04, FR-GRU-08, FR-SIS-02, FR-SIS-04, FR-UMM-03 |
+| Selesai | 16 | FR-ADM-01, FR-GRU-01, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-03, FR-SIS-04, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
+| Sebagian | 6 | FR-GRU-02, FR-GRU-03, FR-GRU-04, FR-GRU-08, FR-SIS-02, FR-UMM-03 |
 | Belum | 8 | FR-ADM-02 s.d. FR-ADM-06, FR-ORT-02 s.d. FR-ORT-04 |
 
 ---
@@ -830,6 +830,7 @@ Tabel ini tidak tertulis di `schema.prisma` tetapi ada di basis data dan harus m
 | maxScore | Int | Tidak | 100 | | Nilai maksimum tugas |
 | submissionType | SubmissionType | Tidak | | | FILE, TEXT, BOTH |
 | instructions | String | Ya | | | |
+| attachmentUrl | String | Ya | | | Alamat lampiran guru di penyimpanan (KT-24) |
 | isActive | Boolean | Tidak | true | | |
 | createdAt, updatedAt | DateTime | Tidak | | | |
 
@@ -1023,8 +1024,10 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | POST | `/api/materials` | TEACHER, ADMIN | Buat materi | Gagal untuk guru (B1, B2) |
 | GET | `/api/student/materials` | STUDENT | Materi Terbit kelas siswa | 500 bila tanpa sesi (B4) |
 | GET | `/api/assignments` | TEACHER, STUDENT | Daftar tugas; untuk siswa beserta kiriman miliknya (jawaban, `isLate`, nilai, umpan balik), untuk guru beserta `isLate` tiap kiriman | |
-| POST | `/api/assignments` | TEACHER | Buat tugas | Divalidasi zod (`src/lib/schemas/assignment.ts`), 201 bila tersimpan, 400 dengan nama field, 403 untuk mapel yang tidak diampu; `classId` dari body diabaikan |
-| POST | `/api/assignments/[id]/submit` | STUDENT | Kumpulkan jawaban teks (FR-SIS-04). Body `{ submissionText }`, divalidasi zod (`submitAssignmentSchema`). `isLate` diisi dari waktu server; kirim ulang menimpa selama belum dinilai (KT-05 a, KT-06 a) | 201 kiriman pertama, 200 kirim ulang, 400 jawaban kosong/berisi NUL, 404 tugas tidak ada, nonaktif, kelas lain, atau id bukan UUID, 409 `graded`, 422 `file_required` untuk jenis FILE |
+| POST | `/api/assignments/upload` | TEACHER | Meminta alamat unggah lampiran tugas (FR-GRU-03, KT-24). Body `{ fileName }`; balasan `{ uploadUrl, filePath }` | 201, 400 nama tidak valid, 503 `storage_unavailable` |
+| POST | `/api/assignments` | TEACHER | Buat tugas | Divalidasi zod (`src/lib/schemas/assignment.ts`), 201 bila tersimpan, 400 dengan nama field, 403 untuk mapel yang tidak diampu; `classId` dari body diabaikan; `attachmentPath` opsional, harus berkas yang diunggah guru itu sendiri |
+| POST | `/api/assignments/[id]/upload` | STUDENT | Meminta alamat unggah berkas tugas (FR-SIS-04). Body `{ fileName }`; balasan `{ uploadUrl, filePath }`. Browser mengirim berkas ke `uploadUrl` dengan PUT | 201, 400 nama tidak valid, 404 tugas kelas lain, 409 `graded`, 422 `text_only`, 503 `storage_unavailable` |
+| POST | `/api/assignments/[id]/submit` | STUDENT | Kumpulkan jawaban teks dan/atau berkas (FR-SIS-04). Body `{ submissionText?, filePath? }` (`filePath` tidak dikirim: berkas lama tetap; null: berkas lama dihapus), divalidasi zod (`submitAssignmentSchema`). `isLate` diisi dari waktu server; kirim ulang menimpa selama belum dinilai (KT-05 a, KT-06 a) | 201 kiriman pertama, 200 kirim ulang, 400 jawaban kosong/berisi NUL, 404 tugas tidak ada, nonaktif, kelas lain, atau id bukan UUID, 409 `graded`, 422 `text_only` bila tugas Teks diberi berkas, 503 `storage_unavailable` |
 | GET | `/api/assignments/[id]/submissions` | TEACHER | Pengumpulan satu tugas per siswa: jawaban, waktu kirim, `isLate`, nilai, umpan balik; siswa kelas yang belum mengumpulkan (FR-GRU-08) | 403 bila bukan pemilik tugas, 404 bila tugas tidak ada atau id bukan UUID |
 | PATCH | `/api/submissions/[id]/grade` | TEACHER | Beri atau ubah nilai dan umpan balik satu pengumpulan tugas. Body `{ score, feedback?, submittedAt? }`, divalidasi zod (`gradeSubmissionSchema`); `Submission` dan `Grade` ditulis dalam satu transaksi, `Grade.percentage` = nilai / `maxScore` x 100 (FR-GRU-08) | 400 nilai bukan bilangan bulat 0..`maxScore` atau umpan balik berisi NUL, 403 bukan pemilik, 404 pengumpulan tidak ada atau pengerjaan kuis, 409 `resubmitted` bila `submittedAt` tidak lagi sama karena siswa mengirim ulang |
 | GET | `/api/quizzes` | TEACHER, STUDENT | Daftar kuis; untuk siswa tanpa `isCorrect` | |
@@ -1053,7 +1056,7 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | PATCH, DELETE | `/api/admin/classes/[id]` | ADMIN | Ubah, hapus kelas | FR-ADM-06 |
 | GET | `/api/admin/stats` | ADMIN | Angka dashboard | - |
 | PATCH, DELETE | `/api/materials/[id]` | TEACHER | Ubah, hapus materi | FR-GRU-02 |
-| POST | `/api/upload` | TEACHER, STUDENT | Unggah berkas, mengembalikan `fileUrl` | FR-GRU-02, FR-SIS-04 |
+| POST | `/api/materials/upload` | TEACHER | Alamat unggah berkas materi (memakai `src/lib/storage.ts`) | FR-GRU-02 |
 | PATCH, DELETE | `/api/assignments/[id]` | TEACHER | Ubah (termasuk deadline), hapus tugas | FR-GRU-03, 04 |
 | GET | `/api/parent/children` | PARENT | Daftar anak terhubung | FR-ORT-02 |
 | GET | `/api/parent/children/[studentId]/progress` | PARENT | Ringkasan perkembangan | FR-ORT-02 |
@@ -1094,7 +1097,7 @@ Aplikasi mengakses PostgreSQL hanya melalui Prisma Client (`src/lib/prisma.ts`, 
 | NFR-13 | Kompatibilitas | Browser modern | Berfungsi pada dua versi terbaru Chrome, Firefox, Edge, dan Safari (desktop dan mobile) [Asumsi untuk daftar browser] (KT-17) | Bab 3.2.2 butir 2.b.7 ("browser modern") | Belum diuji |
 | NFR-14 | Portabilitas | Dapat dijalankan di OS yang mendukung Node.js dan PostgreSQL | Aplikasi berjalan dengan `npm install`, `npm run db:push`, `npm run build`, `npm start` pada Linux, Windows, macOS [Asumsi untuk daftar OS] (KT-17); DB dapat dijalankan via `docker-compose.yml` | Bab 3.2.2 butir 2.b.1 ("sistem operasi yang mendukung proses pengembangan aplikasi"); Node.js: Turunan (Bagian 2.4) | Sebagian (belum diuji lintas OS) |
 | NFR-15 | Keamanan | HTTPS di produksi | Seluruh akses produksi melalui HTTPS; `NEXTAUTH_URL` memakai `https://` | Turunan | Belum (tergantung hosting) |
-| NFR-16 | Keamanan | Batas unggah berkas | Tipe yang diizinkan: PDF, DOC/DOCX, JPG/PNG, MP4 [Asumsi]; ukuran maksimum 10 MB dokumen, 100 MB video [Asumsi] (KT-09) | Turunan | Belum (fitur unggah belum ada) |
+| NFR-16 | Keamanan | Batas unggah berkas | Diputuskan 11 Des 2026 (KT-09): jenis berkas tidak dibatasi untuk saat ini; ukuran paling besar 50 MB, yaitu batas paket gratis Supabase. Usulan awal bila nanti dibatasi: PDF, DOC/DOCX, PPT/PPTX, JPG/PNG | Turunan | Sebagian (`feat/unggah-berkas`) |
 | NFR-17 | Lingkungan | Perangkat keras pengguna | Dapat dipakai pada komputer, laptop, atau perangkat dengan browser dan koneksi internet | Bab 3.2.2 butir 2.a | Selesai (aplikasi web) |
 | NFR-18 | Usability | Pesan galat dapat dipahami | Setiap penolakan (validasi, akses, deadline) menampilkan pesan dalam bahasa aktif yang menyebut penyebabnya | Turunan | Sebagian (validasi di form dan keadaan error tiap halaman sudah dwibahasa dan menyebut penyebab; form kuis menampilkan penyebab 400/403 sejak `feat/validasi-kuis-server`; form tugas menampilkan penyebab 400/403 di kolom terkait sejak `fix/validasi-tugas`; pesan field dari API masih berbahasa Inggris dan diterjemahkan oleh form) |
 
@@ -1199,6 +1202,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 - **Lulus setelah `fix/validasi-tugas`**: UJ-27 (mapel guru lain ditolak 403; `classId` kelas lain di body diabaikan sehingga tugas tidak pernah masuk kelas yang tidak diampu), UJ-28 (judul kosong 400 "Title is required"; form menampilkan "Isi judul tugas."), UJ-29 (deadline kemarin 400; form menampilkan "Tenggat harus setelah waktu sekarang."). UJ-26 diuji ulang dan lulus.
 - **Lulus setelah `feat/pengumpulan-tugas-teks`**: UJ-47 (daftar tugas VII-A dengan deadline, sisa waktu, dan status termasuk Terlambat dan nilai), UJ-48 (jawaban teks tersimpan 201, `isLate = false`, tugas pindah ke Sudah dikumpulkan), UJ-49 (teks kosong 400; form menampilkan "Jawaban wajib diisi." dan tidak ada baris tersimpan), UJ-51 (KT-05 a: diterima 201, `isLate = true`, label Terlambat di siswa dan jumlah terlambat di dialog guru; tampilan orang tua menyusul di M2).
 - **Lulus setelah `feat/penilaian-tugas`**: UJ-41 (nilai 150 untuk `maxScore` 100 ditolak 400; form menampilkan "Nilai harus bilangan bulat 0 sampai 100."), UJ-42 (nilai -5 ditolak dengan pesan yang sama), UJ-58 (rekap siswa berisi nilai tugas IPA 80 dan kuis Matematika 30 per mapel, rata-rata 55). UJ-40 lulus sebagian: nilai 85 dan umpan balik "Bagus, lengkapi kesimpulan" tersimpan dan tampil di halaman tugas serta rekap siswa; tampilan orang tua menyusul di M2.
+- **Setelah `feat/unggah-berkas`**: UJ-50 lulus sebagian: berkas di atas 50 MB ditolak dengan pesan ukuran, sedangkan `.exe` diterima karena jenis berkas tidak dibatasi untuk saat ini (KT-09).
 - **Gagal karena cacat kode**: UJ-76 (500, B4). UJ-20, UJ-23 (B1, B2). UJ-60 (404).
 - **Sisanya** gagal karena fitur belum ada.
 
@@ -1225,7 +1229,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 | FR-SIS-01 | 3.2.2 (1.c.1), 1.6 | `src/lib/auth.ts`, `/dashboard/student` | UJ-43, 44 |
 | FR-SIS-02 | 3.2.2 (1.c.2), 1.1, 1.6 | `/student/materials`, `/api/student/materials` | UJ-45, 46 |
 | FR-SIS-03 | 3.2.2 (1.c.3), 1.6 | `/student/assignments`, `/api/assignments` | UJ-47 |
-| FR-SIS-04 | 3.2.2 (1.c.4), 1.4 (a), 1.6 | `/student/assignments`, `/api/assignments/[id]/submit`, [Usulan] `/api/upload` | UJ-48, 49, 50, 51 |
+| FR-SIS-04 | 3.2.2 (1.c.4), 1.4 (a), 1.6 | `/student/assignments`, `/api/assignments/[id]/submit`, `/api/assignments/[id]/upload` | UJ-48, 49, 50, 51 |
 | FR-SIS-05 | 3.2.2 (1.c.5), 1.1, 1.6 | `/student/quizzes`, `/api/quizzes`, `/api/quizzes/[id]/start` | UJ-52, 53 |
 | FR-SIS-06 | 3.2.2 (1.c.6), 2.1.4, 3.3 | `/student/quizzes`, `/api/quizzes/[id]/submit`, tabel `QuizAnswer` | UJ-54, 55, 56 |
 | FR-SIS-07 | 3.2.2 (1.c.7), 2.1.4, 3.3 | `/student/quizzes`, `/api/quizzes/[id]/submit` | UJ-57 |
@@ -1255,7 +1259,7 @@ Keterlacakan NFR ke uji: NFR-01 (diperiksa langsung di tabel `User`), NFR-02 (UJ
 | KT-06 | Pengumpulan ulang tugas | Skripsi tidak mengatur | a) Boleh menimpa sebelum dinilai. b) Hanya satu kali | a) **Diputuskan 10 Des 2026: a)** |
 | KT-07 | Tingkat kelas dan relasi siswa-kelas | Skripsi: VII/VIII/IX. Kode: 1-6, relasi M:N | a) Validasi `gradeLevel` ∈ {7, 8, 9}. b) Enum `GradeLevel`. Untuk relasi: pertahankan M:N atau ubah ke N:1 | a) dan pertahankan M:N dengan aturan satu kelas aktif per siswa **Diputuskan 9 Des 2026: a)** |
 | KT-08 | Model mata pelajaran | `Subject` terikat ke satu kelas, sehingga IPA di tiga tingkat menjadi tiga record | a) Pertahankan (mapel = mapel per kelas). b) Pisah master `Subject` dan tabel pengampu `ClassSubject` | a) untuk menghemat perubahan; jelaskan di kamus data **Diputuskan 9 Des 2026: a)** |
-| KT-09 | Penyimpanan berkas dan batas unggah | Tidak ada mekanisme unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video |
+| KT-09 | Penyimpanan berkas dan batas unggah | Tidak ada mekanisme unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video. **Diputuskan 11 Des 2026: b)** Supabase Storage, satu bucket publik `berkas` (folder `tugas/` dan `materi/`), tanpa batas jenis dan ukuran dari portal untuk saat ini. Video lewat tautan masih usulan, dipastikan di `feat/materi-video-dokumen` |
 | KT-10 | Tipe materi IMAGE dan "refleksi materi" | Tidak disebut skripsi | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi; IMAGE boleh dipertahankan sebagai dokumen **Diputuskan 9 Des 2026: a)** Diterapkan di `chore/seed-mts`: kolom `Submission.materialId` dihapus |
 | KT-11 | Bahasa default | Kode default `en`; sekolah berbahasa Indonesia | a) Default `id`. b) Default `en` | a) |
 | KT-12 | Atribut profil (NIP, NIS/NISN, telepon) | Profil hanya `userId` | a) Tambah atribut. b) Biarkan | Tergantung isi ERD di skripsi |
@@ -1265,11 +1269,12 @@ Keterlacakan NFR ke uji: NFR-01 (diperiksa langsung di tabel `User`), NFR-02 (UJ
 | KT-16 | Masa berlaku sesi (NFR-03) | Skripsi tidak mengatur. Kode: JWT 30 hari tanpa cek ulang status akun | a) Maksimal 8 jam dan cek `isActive` setiap permintaan. b) Pertahankan 30 hari, cek `isActive` saja | a) **Diputuskan 9 Des 2026: a)** |
 | KT-17 | Target kinerja dan kompatibilitas (NFR-07, NFR-08, NFR-13, NFR-14) | Skripsi hanya menyebut "browser modern" dan "sistem operasi yang mendukung proses pengembangan aplikasi" tanpa angka | a) Pakai target di Bagian 7 (halaman < 3 detik, API < 1 detik, penilaian < 2 detik; empat browser; Linux/Windows/macOS). b) Sesuaikan dengan perangkat yang tersedia di sekolah | a), lalu disesuaikan setelah uji di lingkungan sekolah |
 | KT-18 | Penempatan kelas saat membuat akun siswa (FR-ADM-03 c, UJ-09) | Skripsi tidak mengatur | a) Kelas wajib dipilih saat membuat siswa. b) Siswa boleh dibuat tanpa kelas lalu ditempatkan kemudian | a) |
-| KT-19 | Isian tugas jenis BOTH (FR-SIS-04 b) | Skripsi tidak mengatur | a) Minimal salah satu (teks atau berkas). b) Keduanya wajib | a) **Diputuskan 10 Des 2026: a)** Teks di `feat/pengumpulan-tugas-teks`, berkas menyusul di `feat/unggah-berkas` |
+| KT-19 | Isian tugas jenis BOTH (FR-SIS-04 b) | Skripsi tidak mengatur | a) Minimal salah satu (teks atau berkas). b) Keduanya wajib | a) **Diputuskan 10 Des 2026: a)** Teks di `feat/pengumpulan-tugas-teks`, berkas di `feat/unggah-berkas` |
 | KT-20 | Batas waktu pengerjaan kuis (FR-SIS-05 c, Bagian 4.6) | Skripsi tidak mengatur. Skema memiliki `Quiz.timeLimit` | a) Hitung mundur, kirim otomatis saat habis, server menerima toleransi 60 detik; jawaban tersimpan di server setiap dipilih dan dinilai bila waktu habis tanpa dikirim. b) Tanpa batas waktu; hapus `timeLimit` dari form | a) **Diputuskan 9 Des 2026: a)** |
 | KT-21 | Kuis tidak valid dan perubahan kuis (FR-GRU-05 e, Bagian 4.6) | Skripsi tidak mengatur | a) Kuis yang sudah dikerjakan tidak dapat diubah soal/kuncinya, hanya dinonaktifkan; kuis tanpa soal atau dengan soal tanpa tepat satu kunci tidak dapat dikerjakan dan pengirimannya ditolak 422. b) Kuis boleh diubah dan nilai lama dihitung ulang | a) **Diputuskan 9 Des 2026: a)** |
 | KT-22 | Pendaftaran akun (Bagian 2.6 butir 2) | Skripsi tidak menyebut pendaftaran mandiri | a) Semua akun dibuat Admin. b) Pendaftaran mandiri dengan persetujuan Admin | a) |
 | KT-23 | Relasi orang tua-siswa (Bagian 2.6 butir 4) | Skripsi menyebut akun orang tua "terhubung dengan akun siswa" tanpa kardinalitas | a) Banyak ke banyak (skema `ParentStudent` saat ini). b) Satu orang tua satu anak | a) |
+| KT-24 | Lampiran berkas dari guru pada tugas (FR-GRU-03) | Skripsi tidak mengatur | a) Satu berkas, opsional. b) Hanya teks instruksi | a) **Diputuskan 11 Des 2026: a)** Dibuat di `feat/unggah-berkas` |
 
 Catatan untuk PRD: tabel pertanyaan terbuka di PRD Bagian 11.3 (Q1 s.d. Q5) adalah ringkasan dari daftar ini dengan padanan Q1 = KT-01, Q2 = KT-02, Q3 = KT-07, Q4 = KT-04, Q5 = KT-05. Daftar di lampiran ini yang menjadi acuan.
 

@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
+import { attachmentFolder } from '@/lib/assignment-submission'
 import { findWritableSubject } from '@/lib/ownership'
 import { createAssignmentSchema } from '@/lib/schemas/assignment'
+import { StorageNotConfigured, checkUploadedFile } from '@/lib/storage'
 
 export async function GET() {
   const { user, response } = await requireApiRole(['TEACHER', 'STUDENT'])
@@ -80,6 +82,7 @@ export async function GET() {
               submittedAt: true,
               isLate: true,
               submissionText: true,
+              fileUrl: true,
               score: true,
               feedback: true
             }
@@ -116,11 +119,19 @@ export async function POST(request: Request) {
       return jsonError(403, 'You do not have permission to create assignments for this subject')
     }
 
+    let attachmentUrl: string | null = null
+    if (input.attachmentPath) {
+      const checked = await checkUploadedFile(input.attachmentPath, attachmentFolder(user.id))
+      if ('error' in checked) return jsonError(400, 'Validation failed', { fields: { attachmentPath: checked.error } })
+      attachmentUrl = checked.url
+    }
+
     const assignment = await prisma.assignment.create({
       data: {
         title: input.title,
         description: input.description,
         instructions: input.instructions,
+        attachmentUrl,
         subjectId: subject.id,
         classId: subject.classId,
         teacherId: user.id,
@@ -134,6 +145,9 @@ export async function POST(request: Request) {
     return NextResponse.json(assignment, { status: 201 })
   } catch (error) {
     console.error('Error creating assignment:', error)
+    if (error instanceof StorageNotConfigured) {
+      return jsonError(503, 'File storage is not configured', { code: 'storage_unavailable' })
+    }
     return jsonError(500, 'Internal Server Error')
   }
 }

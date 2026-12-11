@@ -180,6 +180,8 @@ model Assignment {
   maxScore       Int               @default(100)
   submissionType SubmissionType
   instructions   String?
+  // Berkas dari guru, mis. lembar soal (KT-24). Alamat di Supabase Storage, dibentuk server.
+  attachmentUrl  String?
   isActive       Boolean           @default(true)
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt

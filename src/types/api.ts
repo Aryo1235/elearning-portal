@@ -7,6 +7,7 @@ export interface StudentAssignment {
   title: string
   description: string | null
   instructions: string | null
+  attachmentUrl: string | null
   deadline: string
   maxScore: number
   submissionType: SubmissionType
@@ -18,6 +19,7 @@ export interface StudentAssignment {
     submittedAt: string
     isLate: boolean
     submissionText: string | null
+    fileUrl: string | null
     score: number | null
     feedback: string | null
   }[]
@@ -30,6 +32,7 @@ export interface TeacherAssignment {
   deadline: string
   maxScore: number
   submissionType: SubmissionType
+  attachmentUrl: string | null
   isActive: boolean
   subject: { name: string }
   class: { name: string; gradeLevel: number }
@@ -214,6 +217,7 @@ export interface AssignmentStudentRow {
     submittedAt: string
     isLate: boolean
     submissionText: string | null
+    fileUrl: string | null
     score: number | null
     feedback: string | null
     gradedAt: string | null

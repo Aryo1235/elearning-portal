@@ -26,6 +26,8 @@ export const ASSIGNMENT_LIMITS = {
   maxMaxScore: 1000,
   /** Jawaban teks siswa saat mengumpulkan tugas (FR-SIS-04). */
   answerText: 20000,
+  /** Nama berkas dari perangkat pengguna, sebelum dirapikan. */
+  fileName: 500,
   /** Umpan balik guru saat menilai tugas (FR-GRU-08). */
   feedback: 5000,
 } as const
