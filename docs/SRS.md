@@ -177,7 +177,7 @@ Versi yang dipakai kode saat ini (`package.json`): Next.js 16.1.1, React 19.2.3,
 1. Sekolah menyediakan server atau layanan hosting yang dapat menjalankan Node.js dan PostgreSQL. [Asumsi]
 2. Akun pengguna dibuat oleh Admin; tidak ada pendaftaran mandiri. [Asumsi] (KT-22)
 3. Satu siswa berada di tepat satu kelas aktif per tahun ajaran, walaupun skema mengizinkan relasi banyak-ke-banyak. [Asumsi] (KT-07)
-4. Satu orang tua dapat terhubung ke lebih dari satu anak, dan satu anak dapat memiliki lebih dari satu akun orang tua. Skema `ParentStudent` mendukung hal ini. [Asumsi] (KT-23)
+4. Satu orang tua dapat terhubung ke lebih dari satu anak, dan satu anak dapat memiliki lebih dari satu akun orang tua. Skema `ParentStudent` mendukung hal ini. Diputuskan 12 Des 2026 (KT-23 a)
 5. Materi video disediakan sebagai tautan (misalnya YouTube) atau berkas unggahan. Berkas disimpan di Supabase Storage (KT-09 b, diputuskan 11 Des 2026).
 6. Ketersediaan sistem bergantung pada koneksi internet pengguna dan server.
 
@@ -509,7 +509,7 @@ Keterangan kolom:
 | Prakondisi | Orang tua login; minimal satu anak terhubung (FR-ADM-04) |
 | Alur utama | 1) Buka dashboard orang tua. 2) Pilih anak. 3) Sistem menampilkan ringkasan |
 | Kriteria penerimaan | a) Hanya anak yang terhubung yang tampil. b) Akses ke data siswa lain melalui URL atau API ditolak (403). c) Orang tua tanpa anak terhubung melihat pesan "Belum ada anak terhubung, hubungi admin". d) Data bersifat baca saja |
-| Status | **Belum**. Tidak ada folder `src/app/parent` maupun `/dashboard/parent`. `requireParent` didefinisikan tetapi tidak dipakai (B9) |
+| Status | **Sebagian** (`feat/api-orang-tua`). GET `/api/parent/children` mengembalikan anak yang tertaut lewat `ParentStudent` (daftar kosong bila belum ada, dasar pesan UJ-64). GET `/api/parent/children/[studentId]/progress` mengembalikan kelas, jumlah materi Terbit, kuis sudah/belum dikerjakan, ketuntasan tugas, jumlah nilai, dan rata-rata (rumus yang sama dengan rekap siswa, `src/lib/progress.ts`). Anak yang tidak tertaut, id yang tidak ada, atau id tidak valid dijawab 403 (UJ-63). Kuis yang waktunya habis dinilai dulu sebelum dihitung (KT-20 a). Halaman orang tua belum ada (langkah 16) |
 
 #### FR-ORT-03 Pantau Ketuntasan Pengumpulan Tugas Anak
 
@@ -522,7 +522,7 @@ Keterangan kolom:
 | Prakondisi | Seperti FR-ORT-02 |
 | Alur utama | Pilih anak, buka tab Tugas |
 | Kriteria penerimaan | a) Ketuntasan = jumlah tugas dikumpulkan / jumlah tugas kelas anak x 100%. b) Tugas melewati deadline yang belum dikumpulkan ditandai jelas. c) Status sama dengan yang dilihat siswa |
-| Status | **Belum**. GET `/api/assignments` mengembalikan 403 untuk PARENT |
+| Status | **Sebagian** (`feat/api-orang-tua`). GET `/api/parent/children/[studentId]/assignments` mengembalikan tugas aktif di kelas anak dengan status `graded`, `late`, `onTime`, `overdue` (lewat tenggat, belum dikumpulkan), atau `pending`, serta ringkasan `total`, `submitted`, dan `completion` (dua desimal; `null` bila kelas belum punya tugas). Terpenuhi a) dan c): 3 dari 4 tugas menghasilkan 75 (UJ-65), urutan dan status sama dengan GET `/api/assignments` milik siswa. Isi jawaban dan berkas siswa tidak dikirim. GET `/api/assignments` tetap 403 untuk PARENT (UJ-77). Tampilan b) menyusul di langkah 17 |
 
 #### FR-ORT-04 Lihat Perolehan Nilai Anak
 
@@ -535,7 +535,7 @@ Keterangan kolom:
 | Prakondisi | Seperti FR-ORT-02 |
 | Alur utama | Pilih anak, buka tab Nilai |
 | Kriteria penerimaan | a) Nilai sama dengan rekap siswa (FR-SIS-08). b) Hanya anak terhubung. c) Baca saja |
-| Status | **Belum**. GET `/api/grades` mengembalikan 403 untuk PARENT |
+| Status | **Sebagian** (`feat/api-orang-tua`). GET `/api/parent/children/[studentId]/grades` mengembalikan nilai yang sama dengan GET `/api/grades` milik siswa itu (id, skor, persentase, mapel, KKM, judul, guru), ditambah umpan balik guru pada nilai tugas (UJ-66). Hanya GET (baca saja; metode lain 405) dan hanya anak tertaut. Halaman menyusul di langkah 17 |
 
 ### 3.5 Umum
 
@@ -576,7 +576,7 @@ Keterangan kolom:
 | Prakondisi | Tidak ada |
 | Alur utama | 1) Permintaan masuk. 2) Server membaca sesi. 3) Tanpa sesi: halaman dialihkan ke login, API mengembalikan 401. 4) Role tidak sesuai: halaman dialihkan ke dashboard role sendiri, API mengembalikan 403. 5) Data dibatasi pada kepemilikan (guru: mapel/kelas yang diampu; siswa: dirinya; orang tua: anak terhubung) |
 | Kriteria penerimaan | a) Semua route `/admin/*`, `/dashboard/admin` hanya untuk ADMIN; `/teacher/*` hanya TEACHER; `/student/*` hanya STUDENT; `/parent/*`, `/dashboard/parent` hanya PARENT. b) API mengembalikan 401/403, bukan 500. c) Guru tidak dapat membuat konten untuk mapel/kelas yang tidak diampu. d) Akun yang dinonaktifkan kehilangan akses paling lambat pada permintaan berikutnya [Asumsi] (NFR-03) |
-| Status | **Sebagian**. `requireX()` dipakai di semua `page.tsx` yang ada (`src/lib/auth-utils.ts`); B5 dan B6 diperbaiki. Semua route API memakai `requireApiRole()` (`src/lib/api-guard.ts`): tanpa sesi 401, role salah 403 (B4 dan B14 diperbaiki di `fix/api-foundation`). Pembuatan materi, tugas, dan kuis hanya untuk mapel yang diampu. Celah tersisa: B7 bagian tugas (validasi field tugas; kuis sudah divalidasi sejak `feat/validasi-kuis-server`) dan B9. B8 diperbaiki di `fix/sesi-isactive`; orang tua kini punya halaman sendiri. Tidak ada `middleware.ts` |
+| Status | **Sebagian**. `requireX()` dipakai di semua `page.tsx` yang ada (`src/lib/auth-utils.ts`); B5 dan B6 diperbaiki. Semua route API memakai `requireApiRole()` (`src/lib/api-guard.ts`): tanpa sesi 401, role salah 403 (B4 dan B14 diperbaiki di `fix/api-foundation`). Pembuatan materi, tugas, dan kuis hanya untuk mapel yang diampu. Celah tersisa: B7 bagian tugas (validasi field tugas; kuis sudah divalidasi sejak `feat/validasi-kuis-server`). B9 diperbaiki di `feat/api-orang-tua`: orang tua membaca data anak lewat `/api/parent/*`, tetap 403 di API siswa. B8 diperbaiki di `fix/sesi-isactive`; orang tua kini punya halaman sendiri. Tidak ada `middleware.ts` |
 
 #### FR-UMM-04 Logout
 
@@ -596,8 +596,8 @@ Keterangan kolom:
 | Status | Jumlah | ID |
 |---|---|---|
 | Selesai | 18 | FR-ADM-01, FR-GRU-01, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-03, FR-SIS-04, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
-| Sebagian | 4 | FR-GRU-02, FR-GRU-08, FR-SIS-02, FR-UMM-03 |
-| Belum | 8 | FR-ADM-02 s.d. FR-ADM-06, FR-ORT-02 s.d. FR-ORT-04 |
+| Sebagian | 7 | FR-GRU-02, FR-GRU-08, FR-SIS-02, FR-ORT-02, FR-ORT-03, FR-ORT-04, FR-UMM-03 |
+| Belum | 5 | FR-ADM-02 s.d. FR-ADM-06 |
 
 ---
 
@@ -1043,6 +1043,10 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | GET | `/api/quizzes/[id]/results` | TEACHER | Hasil kuis per siswa: status, waktu kirim, jumlah benar, jumlah soal, nilai, ketuntasan; siswa kelas yang belum mengerjakan (FR-GRU-07) | 403 bila bukan pemilik kuis, 404 bila kuis tidak ada atau id bukan UUID |
 | GET | `/api/grades` | TEACHER, STUDENT | Daftar nilai (dengan KKM mapel); lebih dulu menilai pengerjaan kuis yang waktunya habis tanpa dikirim | |
 | GET | `/api/teacher/data` | TEACHER | Mapel dan kelas yang diampu | |
+| GET | `/api/parent/children` | PARENT | Anak yang tertaut lewat `ParentStudent`: id, nama, kelas (FR-ORT-02, KT-23 a) | Daftar kosong bila belum ada anak |
+| GET | `/api/parent/children/[studentId]/progress` | PARENT | Ringkasan: kelas, jumlah materi Terbit, kuis sudah/belum, ketuntasan tugas, jumlah dan rata-rata nilai (FR-ORT-02) | 403 bila anak tidak tertaut, id tidak ada, atau id tidak valid (UJ-63) |
+| GET | `/api/parent/children/[studentId]/assignments` | PARENT | Tugas aktif di kelas anak dengan status dan ketuntasan, tanpa isi jawaban (FR-ORT-03) | 403 seperti di atas |
+| GET | `/api/parent/children/[studentId]/grades` | PARENT | Nilai anak, sama dengan GET `/api/grades` milik siswa itu, ditambah umpan balik tugas (FR-ORT-04) | 403 seperti di atas |
 
 #### 6.2.2 Endpoint yang Dibutuhkan [Usulan]
 
@@ -1059,10 +1063,6 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | GET | `/api/admin/stats` | ADMIN | Angka dashboard | - |
 | PATCH, DELETE | `/api/materials/[id]` | TEACHER | Ubah, hapus materi | FR-GRU-02 |
 | POST | `/api/materials/upload` | TEACHER | Alamat unggah berkas materi (memakai `src/lib/storage.ts`) | FR-GRU-02 |
-| GET | `/api/parent/children` | PARENT | Daftar anak terhubung | FR-ORT-02 |
-| GET | `/api/parent/children/[studentId]/progress` | PARENT | Ringkasan perkembangan | FR-ORT-02 |
-| GET | `/api/parent/children/[studentId]/assignments` | PARENT | Ketuntasan tugas | FR-ORT-03 |
-| GET | `/api/parent/children/[studentId]/grades` | PARENT | Nilai anak | FR-ORT-04 |
 
 Endpoint orang tua wajib memverifikasi bahwa `studentId` terhubung ke orang tua yang login melalui `ParentStudent`.
 
@@ -1084,7 +1084,7 @@ Aplikasi mengakses PostgreSQL hanya melalui Prisma Client (`src/lib/prisma.ts`, 
 | ID | Kategori | Kebutuhan | Kriteria terukur | Sumber | Status |
 |---|---|---|---|---|---|
 | NFR-01 | Keamanan | Password disimpan sebagai hash bcrypt | Kolom `User.password` tidak pernah berisi teks asli; cost factor minimal 10 | Turunan | Selesai (`bcryptjs`, seed cost 12, `src/lib/auth.ts`) |
-| NFR-02 | Keamanan | Kontrol akses berbasis role diperiksa di server untuk setiap halaman dan endpoint | 100% route di Bagian 6.1 dan 6.2 memanggil pemeriksaan sesi dan role; uji UJ-37, UJ-39, UJ-46, UJ-59, UJ-63, dan UJ-73 s.d. UJ-77 lulus | Turunan (FR-UMM-03) | Sebagian (B4, B7, B8, dan B14 diperbaiki; tersisa B9) |
+| NFR-02 | Keamanan | Kontrol akses berbasis role diperiksa di server untuk setiap halaman dan endpoint | 100% route di Bagian 6.1 dan 6.2 memanggil pemeriksaan sesi dan role; uji UJ-37, UJ-39, UJ-46, UJ-59, UJ-63, dan UJ-73 s.d. UJ-77 lulus | Turunan (FR-UMM-03) | Sebagian (B4, B7, B8, B9, dan B14 diperbaiki) |
 | NFR-03 | Keamanan | Sesi berbasis JWT dengan masa berlaku terbatas; perubahan status/role berlaku cepat | Masa sesi maksimal 8 jam [Asumsi] (KT-16); akun yang dinonaktifkan ditolak pada permintaan berikutnya (cek `isActive` ke DB pada callback `jwt` atau di `requireAuth`) | Turunan | Selesai (`fix/sesi-isactive`: sesi maksimal 8 jam sejak login, `isActive` dan role dicek ke DB di callback `jwt` setiap sesi dibaca, `src/lib/auth.ts`) |
 | NFR-04 | Keamanan | Rahasia disimpan di `.env` dan tidak masuk repositori | `.env*` ada di `.gitignore`; `NEXTAUTH_SECRET` minimal 32 karakter acak di produksi; tidak ada kredensial di kode | Turunan | Selesai untuk `.gitignore`. Kredensial DB di `docker-compose.yml` hanya untuk pengembangan |
 | NFR-05 | Keamanan | Kunci jawaban tidak terekspos ke siswa; penilaian di server | Respons API untuk STUDENT tidak memuat `isCorrect`; skor dihitung hanya di server | Turunan (Bab 2.1.4) | Selesai (GET dan POST start tanpa `isCorrect`; nilai dihitung di server, `score` dari klien diabaikan) |
@@ -1205,6 +1205,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 - **Lulus setelah `feat/penilaian-tugas`**: UJ-41 (nilai 150 untuk `maxScore` 100 ditolak 400; form menampilkan "Nilai harus bilangan bulat 0 sampai 100."), UJ-42 (nilai -5 ditolak dengan pesan yang sama), UJ-58 (rekap siswa berisi nilai tugas IPA 80 dan kuis Matematika 30 per mapel, rata-rata 55). UJ-40 lulus sebagian: nilai 85 dan umpan balik "Bagus, lengkapi kesimpulan" tersimpan dan tampil di halaman tugas serta rekap siswa; tampilan orang tua menyusul di M2.
 - **Setelah `feat/unggah-berkas`**: UJ-50 lulus sebagian: berkas di atas 50 MB ditolak dengan pesan ukuran, sedangkan `.exe` diterima karena jenis berkas tidak dibatasi untuk saat ini (KT-09).
 - **Lulus setelah `feat/kelola-tugas`**: UJ-30 (deadline dimundurkan 2 hari; GET `/api/assignments` sebagai siswa langsung berisi deadline baru).
+- **Lulus setelah `feat/api-orang-tua`** (lewat API; halamannya di langkah 16 dan 17): UJ-63 (`parent1` membuka data `student2` lewat ketiga endpoint per anak: 403), UJ-65 (3 dari 4 tugas dikumpulkan: `completion` 75, satu tugas berstatus belum dikumpulkan), UJ-66 (nilai sama dengan GET `/api/grades` milik `student1`, umpan balik tugas ikut), UJ-77 (orang tua tetap 403 di `/api/assignments`, `/api/grades`, `/api/quizzes`, `/api/student/materials`). Untuk UJ-64, GET `/api/parent/children` mengembalikan daftar kosong.
 - **Gagal karena cacat kode**: UJ-76 (500, B4). UJ-20, UJ-23 (B1, B2). UJ-60 (404).
 - **Sisanya** gagal karena fitur belum ada.
 
@@ -1237,9 +1238,9 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 | FR-SIS-07 | 3.2.2 (1.c.7), 2.1.4, 3.3 | `/student/quizzes`, `/api/quizzes/[id]/submit` | UJ-57 |
 | FR-SIS-08 | 3.2.2 (1.c.8), 1.2, 1.6 | `/student/grades`, `/api/grades` | UJ-58, 59 |
 | FR-ORT-01 | 3.2.2 (1.d.1), 1.6 | `src/lib/auth.ts`, `src/app/page.tsx`, [Usulan] `/dashboard/parent` | UJ-60, 61 |
-| FR-ORT-02 | 3.2.2 (1.d.2), 1.2, 1.4 (c), 1.6 | [Usulan] `/dashboard/parent`, `/parent/children`, `/api/parent/children`, `/api/parent/children/[studentId]/progress` | UJ-62, 63, 64 |
-| FR-ORT-03 | 3.2.2 (1.d.3), 1.2, 1.6 | [Usulan] `/parent/progress`, `/api/parent/children/[studentId]/assignments` | UJ-65 |
-| FR-ORT-04 | 3.2.2 (1.d.4), 1.4 (c), 1.6 | [Usulan] `/parent/progress`, `/api/parent/children/[studentId]/grades` | UJ-66 |
+| FR-ORT-02 | 3.2.2 (1.d.2), 1.2, 1.4 (c), 1.6 | `/api/parent/children`, `/api/parent/children/[studentId]/progress`, [Usulan] `/dashboard/parent`, `/parent/children` | UJ-62, 63, 64 |
+| FR-ORT-03 | 3.2.2 (1.d.3), 1.2, 1.6 | `/api/parent/children/[studentId]/assignments`, [Usulan] `/parent/progress` | UJ-65 |
+| FR-ORT-04 | 3.2.2 (1.d.4), 1.4 (c), 1.6 | `/api/parent/children/[studentId]/grades`, [Usulan] `/parent/progress` | UJ-66 |
 | FR-UMM-01 | 1.6 | `src/contexts/LanguageContext.tsx`, `src/components/ui/language-switcher/`, `src/lib/dictionaries/` | UJ-67, 68 |
 | FR-UMM-02 | 1.4 (b), 1.6, 2.1.4, 3.3 | `src/lib/grading.ts`, `/api/quizzes/[id]/submit`; tabel `Submission`, `Grade`, `QuizAnswer` | UJ-57, 69, 70, 71, 72 |
 | FR-UMM-03 | Turunan (1.6, 3.2.2 butir 1 dan 3) | `src/lib/auth-utils.ts`, semua `page.tsx` dan `route.ts`, [Usulan] `middleware.ts` | UJ-37, 39, 46, 59, 63, 73, 74, 75, 76, 77 |
@@ -1275,7 +1276,7 @@ Keterlacakan NFR ke uji: NFR-01 (diperiksa langsung di tabel `User`), NFR-02 (UJ
 | KT-20 | Batas waktu pengerjaan kuis (FR-SIS-05 c, Bagian 4.6) | Skripsi tidak mengatur. Skema memiliki `Quiz.timeLimit` | a) Hitung mundur, kirim otomatis saat habis, server menerima toleransi 60 detik; jawaban tersimpan di server setiap dipilih dan dinilai bila waktu habis tanpa dikirim. b) Tanpa batas waktu; hapus `timeLimit` dari form | a) **Diputuskan 9 Des 2026: a)** |
 | KT-21 | Kuis tidak valid dan perubahan kuis (FR-GRU-05 e, Bagian 4.6) | Skripsi tidak mengatur | a) Kuis yang sudah dikerjakan tidak dapat diubah soal/kuncinya, hanya dinonaktifkan; kuis tanpa soal atau dengan soal tanpa tepat satu kunci tidak dapat dikerjakan dan pengirimannya ditolak 422. b) Kuis boleh diubah dan nilai lama dihitung ulang | a) **Diputuskan 9 Des 2026: a)** |
 | KT-22 | Pendaftaran akun (Bagian 2.6 butir 2) | Skripsi tidak menyebut pendaftaran mandiri | a) Semua akun dibuat Admin. b) Pendaftaran mandiri dengan persetujuan Admin | a) |
-| KT-23 | Relasi orang tua-siswa (Bagian 2.6 butir 4) | Skripsi menyebut akun orang tua "terhubung dengan akun siswa" tanpa kardinalitas | a) Banyak ke banyak (skema `ParentStudent` saat ini). b) Satu orang tua satu anak | a) |
+| KT-23 | Relasi orang tua-siswa (Bagian 2.6 butir 4) | Skripsi menyebut akun orang tua "terhubung dengan akun siswa" tanpa kardinalitas | a) Banyak ke banyak (skema `ParentStudent` saat ini). b) Satu orang tua satu anak | a) **Diputuskan 12 Des 2026: a)** |
 | KT-24 | Lampiran berkas dari guru pada tugas (FR-GRU-03) | Skripsi tidak mengatur | a) Satu berkas, opsional. b) Hanya teks instruksi | a) **Diputuskan 11 Des 2026: a)** Dibuat di `feat/unggah-berkas` |
 | KT-25 | Mengubah dan menghapus tugas yang sudah dikumpulkan siswa (FR-GRU-03 d, FR-GRU-04 e) | Skripsi tidak mengatur | a) Tidak bisa dihapus, hanya dinonaktifkan. Nilai maksimal dan jenis pengumpulan terkunci. Deadline yang dimundurkan menghapus tanda Terlambat dari kiriman yang kini tepat waktu; deadline yang dimajukan tidak membuat kiriman tepat waktu menjadi terlambat. b) Semua boleh diubah dan dihapus beserta jawaban dan nilainya. c) Seperti a), tetapi nilai maksimal dan jenis pengumpulan tetap bisa diubah | **Diputuskan 12 Des 2026: c)** Tugas yang sudah dikumpulkan hanya bisa dinonaktifkan (11 Des). Nilai maksimal boleh diubah asal tidak di bawah nilai tertinggi yang sudah diberikan; angka nilai tetap, persentasenya dihitung ulang. Jenis pengumpulan boleh diubah; jawaban yang sudah masuk tetap sah, jenis baru berlaku untuk kiriman berikutnya (kiriman ulang ke tugas Teks tidak lagi membawa berkas lama). Aturan tanda Terlambat seperti a) |
 
@@ -1293,5 +1294,5 @@ Catatan untuk PRD: tabel pertanyaan terbuka di PRD Bagian 11.3 (Q1 s.d. Q5) adal
 | B6 | **Diperbaiki** (`feat/redesign-ui`): `page.tsx` menjadi server component yang memanggil `requireTeacher()` / `requireStudent()`. Dulu: halaman materi adalah client component tanpa pemeriksaan role di server | `src/app/teacher/materials/page.tsx`, `src/app/student/materials/page.tsx` |
 | B7 | **Diperbaiki**. Kuis di `feat/validasi-kuis-server` (zod: judul, minimal 1 soal, 2-6 opsi, tepat 1 kunci, hanya pilihan ganda, batas waktu 1-300 menit; kepemilikan mapel dicek). Tugas di `fix/validasi-tugas` (zod: judul wajib, tenggat di masa depan, nilai maksimal 1-1000, jenis pengumpulan valid; field kosong kini 400, bukan 500) | `src/app/api/assignments/route.ts` |
 | B8 | **Diperbaiki** (`fix/sesi-isactive`). Dulu: role dan status akun disimpan di JWT 30 hari tanpa pengecekan ulang ke basis data | `src/lib/auth.ts` |
-| B9 | Role PARENT ditolak di semua endpoint data; `requireParent` tidak dipakai; ADMIN hanya punya akses materi | `src/lib/auth-utils.ts`, `src/app/api/*` |
+| B9 | **Diperbaiki** (`feat/api-orang-tua`): orang tua membaca data anak tertaut lewat `/api/parent/children` dan `/api/parent/children/[studentId]/progress`, `/assignments`, `/grades` (`src/lib/parent.ts`); anak lain 403. Akses ADMIN ke data dibangun di langkah admin. Dulu: role PARENT ditolak di semua endpoint data | `src/lib/auth-utils.ts`, `src/app/api/*` |
 | B10 | **Diperbaiki** (`feat/validasi-kuis-server`). Dulu: server tidak membatasi `questionType` dan tidak memastikan tepat satu kunci per soal | `src/lib/schemas/quiz.ts` |
