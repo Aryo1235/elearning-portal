@@ -197,6 +197,7 @@ export interface AssignmentSubmissions {
     title: string
     description: string | null
     instructions: string | null
+    attachmentUrl: string | null
     deadline: string
     maxScore: number
     submissionType: SubmissionType

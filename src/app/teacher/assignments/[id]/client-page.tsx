@@ -1,10 +1,12 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
 import { FileLink } from '@/components/file-field'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Dialog } from '@/components/ui/dialog'
 import { Field, FormMessage, controlClass, textareaClass } from '@/components/ui/field'
 import { MonoDate } from '@/components/ui/mono-date'
@@ -13,11 +15,12 @@ import { Score } from '@/components/ui/score'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { StatusText } from '@/components/ui/status'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
-import { dayAndMonth, formatDateTime } from '@/lib/format'
+import { dayAndMonth, formatDateTime, toDateTimeInput } from '@/lib/format'
 import { ASSIGNMENT_LIMITS } from '@/lib/schemas/limits'
 import { useFetch, useNow } from '@/lib/use-fetch'
 import { cn } from '@/lib/utils'
 import type { AssignmentStudentRow, AssignmentSubmissions } from '@/types/api'
+import { AssignmentFormDialog } from '../assignment-form'
 
 type Submission = NonNullable<AssignmentStudentRow['submission']>
 type GradeErrors = { score?: string; feedback?: string; form?: string }
@@ -39,6 +42,7 @@ export default function AssignmentSubmissionsClient({ user, assignmentId }: { us
   const { dict, locale } = useLanguage()
   const t = dict.assignments
   const now = useNow()
+  const router = useRouter()
   const { data, loading, error, reload } = useFetch<AssignmentSubmissions>(`/api/assignments/${assignmentId}/submissions`)
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -48,6 +52,13 @@ export default function AssignmentSubmissionsClient({ user, assignmentId }: { us
   const [saving, setSaving] = useState(false)
   const [savedNotice, setSavedNotice] = useState(false)
   const [graded, setGraded] = useState<Record<string, Graded>>({})
+
+  const [editOpen, setEditOpen] = useState(false)
+  const [confirm, setConfirm] = useState<'deactivate' | 'delete' | null>(null)
+  const [busy, setBusy] = useState<'active' | 'delete' | null>(null)
+  // Galat di dialog konfirmasi, dan galat "Aktifkan tugas" (tanpa dialog) di bawah judul halaman.
+  const [confirmError, setConfirmError] = useState('')
+  const [pageError, setPageError] = useState('')
 
   useEffect(() => {
     if (savedNotice) document.getElementById('g-saved')?.focus()
@@ -192,8 +203,94 @@ export default function AssignmentSubmissionsClient({ user, assignmentId }: { us
         max: assignment.maxScore,
       })}
       {toGrade.length > 0 && <> {fill(t.teacherLeadUngraded, { n: toGrade.length })}</>}
-      {!assignment.isActive && <span className="mt-2 block text-base leading-[26px] text-muted">{t.inactive}</span>}
+      {!assignment.isActive && <span className="mt-2 block text-base leading-[26px] text-muted">{t.inactiveNote}</span>}
     </>
+  )
+
+  // Tugas yang sudah dikumpulkan siswa tidak bisa dihapus (KT-25); server tetap memeriksa ulang.
+  const hasSubmissions = rows.length > missing.length
+
+  const openConfirm = (kind: 'deactivate' | 'delete') => {
+    setConfirmError('')
+    setConfirm(kind)
+  }
+
+  const actionError = async (response: Response) => {
+    if (response.ok) return null
+    const messages: Record<number, string> = {
+      401: dict.errors.authSessionRequired,
+      403: t.errorNotOwner,
+      404: t.errorTeacherGone,
+      409: t.errorHasSubmissions,
+    }
+    return messages[response.status] ?? t.actionError
+  }
+
+  const setActive = async (isActive: boolean) => {
+    const showError = isActive ? setPageError : setConfirmError
+    setBusy('active')
+    setPageError('')
+    setConfirmError('')
+    try {
+      const response = await fetch(`/api/assignments/${assignmentId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive }),
+      })
+      const message = await actionError(response)
+      if (message) {
+        showError(message)
+        return
+      }
+      setConfirm(null)
+      reload()
+    } catch {
+      showError(t.actionError)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const deleteAssignment = async () => {
+    setBusy('delete')
+    setConfirmError('')
+    try {
+      const response = await fetch(`/api/assignments/${assignmentId}`, { method: 'DELETE' })
+      const message = await actionError(response)
+      if (!message) {
+        // Status sibuk dibiarkan sampai halaman berpindah, supaya tombol Hapus tidak bisa ditekan lagi.
+        router.push('/teacher/assignments')
+        return
+      }
+      setConfirmError(message)
+      // Ada siswa yang baru mengumpulkan: muat ulang supaya tombol Hapus diganti catatan.
+      if (response.status === 409) reload()
+    } catch {
+      setConfirmError(t.actionError)
+    }
+    setBusy(null)
+  }
+
+  const actions = assignment && !error && (
+    <div role="group" aria-label={t.actions} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap md:justify-end">
+      <Button variant="secondary" onClick={() => setEditOpen(true)}>
+        {t.edit}
+      </Button>
+      {assignment.isActive ? (
+        <Button variant="secondary" onClick={() => openConfirm('deactivate')}>
+          {t.deactivate}
+        </Button>
+      ) : (
+        <Button variant="secondary" onClick={() => setActive(true)} disabled={busy === 'active'}>
+          {busy === 'active' ? t.activating : t.activate}
+        </Button>
+      )}
+      {!hasSubmissions && (
+        <Button variant="danger" onClick={() => openConfirm('delete')}>
+          {t.delete}
+        </Button>
+      )}
+    </div>
   )
 
   const isGraded = submission ? submission.score !== null : false
@@ -206,8 +303,13 @@ export default function AssignmentSubmissionsClient({ user, assignmentId }: { us
         </Link>
       </p>
       <div className="-mt-6 sm:-mt-9">
-        <PageHeader title={assignment?.title ?? t.title} lead={lead} />
+        <PageHeader title={assignment?.title ?? t.title} lead={lead} action={actions} />
       </div>
+      {pageError && (
+        <div className="-mt-2 mb-8">
+          <FormMessage>{pageError}</FormMessage>
+        </div>
+      )}
 
       {loading && !data ? (
         <ListSkeleton rows={5} />
@@ -283,6 +385,74 @@ export default function AssignmentSubmissionsClient({ user, assignmentId }: { us
           )}
         </div>
       )}
+
+      {assignment && !error && hasSubmissions && (
+        <p className="mt-10 max-w-2xl border-t border-rule pt-5 text-sm leading-[22px] text-muted">{t.deleteBlocked}</p>
+      )}
+
+      {editOpen && assignment && (
+        <AssignmentFormDialog
+          onClose={() => setEditOpen(false)}
+          title={t.edit}
+          saveLabel={t.saveChanges}
+          initial={{
+            title: assignment.title,
+            description: assignment.description ?? '',
+            instructions: assignment.instructions ?? '',
+            deadline: toDateTimeInput(assignment.deadline),
+            maxScore: assignment.maxScore,
+            submissionType: assignment.submissionType,
+          }}
+          attachmentUrl={assignment.attachmentUrl}
+          hasSubmissions={hasSubmissions}
+          highestScore={Math.max(0, ...rows.map((r) => r.submission?.score ?? 0))}
+          onStale={reload}
+          subjectField={
+            // Kelas dan mapel tidak bisa dipindah, jadi ditampilkan sebagai teks, bukan kotak isian.
+            <div>
+              <p className="mb-2 text-[13px] leading-[18px] font-medium text-ink">{t.fieldClassSubject}</p>
+              <p className="text-base leading-[26px] text-ink">
+                {assignment.class.name} · {assignment.subject.name}
+              </p>
+            </div>
+          }
+          send={(payload) =>
+            fetch(`/api/assignments/${assignmentId}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            })
+          }
+          onSaved={() => {
+            setEditOpen(false)
+            reload()
+          }}
+        />
+      )}
+
+      <ConfirmDialog
+        open={confirm === 'deactivate'}
+        title={t.deactivateTitle}
+        body={t.deactivateBody}
+        confirmLabel={t.deactivate}
+        busyLabel={t.deactivating}
+        busy={busy === 'active'}
+        error={confirmError}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => setActive(false)}
+      />
+      <ConfirmDialog
+        open={confirm === 'delete'}
+        title={t.deleteTitle}
+        body={fill(t.deleteBody, { title: assignment?.title ?? '' })}
+        confirmLabel={t.delete}
+        busyLabel={t.deleting}
+        busy={busy === 'delete'}
+        error={confirmError}
+        danger
+        onCancel={() => setConfirm(null)}
+        onConfirm={deleteAssignment}
+      />
 
       <Dialog
         open={selected !== null && submission !== null}
