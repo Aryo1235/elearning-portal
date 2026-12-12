@@ -1,10 +1,16 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
+import { holdAssignment, scorePercentage } from '@/lib/assignment-submission'
 import { isUuid } from '@/lib/ids'
 import { gradeSubmissionSchema, scoreRangeMessage } from '@/lib/schemas/assignment'
 
 class Resubmitted extends Error {}
+class ScoreAboveMax extends Error {
+  constructor(readonly maxScore: number) {
+    super('Score is above the max score')
+  }
+}
 
 /**
  * Guru pemilik tugas memberi atau mengubah nilai dan umpan balik satu pengumpulan (FR-GRU-08).
@@ -44,10 +50,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
 
     const gradedAt = new Date()
-    const percentage = Math.round((score / assignment.maxScore) * 10000) / 100
-    const grade = { score, maxScore: assignment.maxScore, percentage, subjectId: assignment.subjectId, teacherId: user.id }
 
-    const saved = await prisma.$transaction(async (tx) => {
+    const { saved, percentage } = await prisma.$transaction(async (tx) => {
+      // Nilai maksimal dibaca ulang sambil menahan tugas, karena guru bisa mengubahnya bersamaan (KT-25).
+      const held = await holdAssignment(tx, assignment.id)
+      const maxScore = held?.maxScore ?? assignment.maxScore
+      if (score > maxScore) throw new ScoreAboveMax(maxScore)
+      const percentage = scorePercentage(score, maxScore)
+      const grade = { score, maxScore, percentage, subjectId: assignment.subjectId, teacherId: user.id }
       // Syarat waktu kirim ada di perintah UPDATE itu sendiri. Kiriman ulang siswa hanya berlaku selama
       // nilai masih kosong, jadi salah satu dari keduanya yang menang, tidak pernah tercampur.
       const updated = await tx.submission.updateMany({
@@ -62,14 +72,18 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         create: { ...key, ...grade },
         update: grade,
       })
-      return tx.submission.findUniqueOrThrow({
+      const saved = await tx.submission.findUniqueOrThrow({
         where: { id },
         select: { id: true, submittedAt: true, isLate: true, score: true, feedback: true, gradedAt: true },
       })
+      return { saved, percentage }
     })
 
     return NextResponse.json({ ...saved, percentage })
   } catch (error) {
+    if (error instanceof ScoreAboveMax) {
+      return jsonError(400, 'Validation failed', { fields: { score: scoreRangeMessage(error.maxScore) } })
+    }
     if (error instanceof Resubmitted) {
       return jsonError(409, 'The student sent a new answer. Read it before grading', { code: 'resubmitted' })
     }

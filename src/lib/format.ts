@@ -36,6 +36,13 @@ export function formatDateTime(value: string | Date, locale: string) {
   })
 }
 
+/** Nilai untuk input `datetime-local` dalam zona waktu perangkat, mis. "2026-12-20T10:00". */
+export function toDateTimeInput(value: string | Date) {
+  const date = new Date(value)
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}T${two(date.getHours())}:${two(date.getMinutes())}`
+}
+
 export function dayAndMonth(value: string | Date, locale: string) {
   const date = new Date(value)
   return {
