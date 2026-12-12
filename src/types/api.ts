@@ -1,5 +1,7 @@
 /** Bentuk respons API yang dipakai halaman. Mengikuti `include`/`select` di src/app/api. */
 
+import type { ChildAssignmentStatus } from '@/lib/progress'
+
 export type SubmissionType = 'TEXT' | 'FILE' | 'BOTH'
 
 export interface StudentAssignment {
@@ -223,4 +225,61 @@ export interface AssignmentStudentRow {
     feedback: string | null
     gradedAt: string | null
   } | null
+}
+
+/** Kelas anak di API orang tua. */
+export interface ChildClass {
+  id: string
+  name: string
+  gradeLevel: number
+}
+
+/** GET /api/parent/children: anak yang tertaut ke orang tua (KT-23 a: boleh lebih dari satu). */
+export interface ParentChild {
+  id: string
+  name: string
+  classes: ChildClass[]
+}
+
+/** GET /api/parent/children/[studentId]/progress (FR-ORT-02). */
+export interface ChildProgress {
+  child: ParentChild
+  materials: { published: number }
+  quizzes: { total: number; done: number; notDone: number }
+  assignments: ChildAssignmentSummary
+  /** average: rata-rata persentase dibulatkan, null bila belum ada nilai. */
+  grades: { count: number; average: number | null }
+}
+
+/** completion: dikumpulkan / total x 100 (dua desimal), null bila belum ada tugas (FR-ORT-03). */
+export interface ChildAssignmentSummary {
+  total: number
+  submitted: number
+  completion: number | null
+}
+
+export type { ChildAssignmentStatus }
+
+/** GET /api/parent/children/[studentId]/assignments (FR-ORT-03). Tanpa isi jawaban siswa. */
+export interface ChildAssignments {
+  child: ParentChild
+  summary: ChildAssignmentSummary
+  assignments: {
+    id: string
+    title: string
+    deadline: string
+    maxScore: number
+    subject: { name: string }
+    teacher: { name: string }
+    status: ChildAssignmentStatus
+    submittedAt: string | null
+    score: number | null
+    feedback: string | null
+  }[]
+}
+
+/** GET /api/parent/children/[studentId]/grades (FR-ORT-04): nilai siswa ditambah umpan balik tugas. */
+export interface ChildGrades {
+  child: ParentChild
+  grades: (StudentGrade & { feedback: string | null })[]
 }

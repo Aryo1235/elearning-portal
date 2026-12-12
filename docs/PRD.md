@@ -260,9 +260,9 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-SIS-07 | Nilai kuis langsung tampil | M | Selesai | Layar hasil "8 dari 10 soal benar", nilai, Tuntas/Belum tuntas, KKM |
 | FR-SIS-08 | Hasil dan rekap nilai | M | Selesai | Nilai kuis masuk rekap otomatis dengan label ketuntasan, nilai tugas masuk begitu guru menilai (`feat/penilaian-tugas`) |
 | FR-ORT-01 | Login Orang Tua | M | Selesai | Login berhasil dan masuk ke `/dashboard/parent` (halaman sementara dengan menu dan tombol Keluar, `fix/halaman-galat`). Isi dashboard menyusul di FR-ORT-02 s.d. 04 |
-| FR-ORT-02 | Lihat perkembangan belajar anak | M | Belum | Tidak ada halaman maupun endpoint untuk orang tua |
-| FR-ORT-03 | Pantau ketuntasan tugas anak | M | Belum | Sama seperti di atas |
-| FR-ORT-04 | Lihat nilai anak | M | Belum | Sama seperti di atas |
+| FR-ORT-02 | Lihat perkembangan belajar anak | M | Sebagian | API selesai (`feat/api-orang-tua`): daftar anak tertaut dan ringkasan kelas, materi, kuis sudah/belum, ketuntasan tugas, rata-rata nilai; anak lain 403 (UJ-63). Halaman menyusul (langkah 16) |
+| FR-ORT-03 | Pantau ketuntasan tugas anak | M | Sebagian | API selesai: status per tugas dan ketuntasan (3 dari 4 = 75%, UJ-65). Halaman menyusul (langkah 17) |
+| FR-ORT-04 | Lihat nilai anak | M | Sebagian | API selesai: nilai sama dengan rekap siswa, ditambah umpan balik tugas (UJ-66). Halaman menyusul (langkah 17) |
 | FR-UMM-01 | Dwibahasa ID/EN | M | Selesai | Semua halaman yang ada memakai kamus `id`/`en`, default Indonesia, pilihan tersimpan (diuji di `feat/redesign-ui`) |
 | FR-UMM-02 | Penilaian otomatis kuis PG | M | Selesai | `src/lib/grading.ts`: `nilai = benar / total x 100`, diuji dengan tabel SRS 4.5 (`feat/penilaian-otomatis-kuis`) |
 | FR-UMM-03 | Kontrol akses berbasis role [Turunan] | M | Sebagian | Semua halaman yang ada memakai `requireX()` (dashboard admin dan dua halaman materi diperbaiki di `feat/redesign-ui`). Semua route API kini membalas 401 tanpa sesi dan 403 untuk role salah (`fix/api-foundation`). Celah tersisa: validasi field tugas (B7 bagian tugas), orang tua belum punya halaman data, tanpa middleware. Sesi dicek ulang sejak `fix/sesi-isactive`; validasi kuis sejak `feat/validasi-kuis-server` |

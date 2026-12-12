@@ -7,13 +7,13 @@ import { GradeScore } from '@/components/grade-score'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { dayAndMonth, formatDate } from '@/lib/format'
+import { averagePercentage } from '@/lib/progress'
 import { useFetch } from '@/lib/use-fetch'
 import type { StudentGrade } from '@/types/api'
 
-/** Rata-rata persentase, dibulatkan. Dipakai untuk lead dan rata-rata per mata pelajaran. */
+/** Rata-rata persentase, dibulatkan (rumus yang sama dengan ringkasan orang tua). Dipakai untuk lead dan per mata pelajaran. */
 function averageOf(grades: StudentGrade[]) {
-  if (grades.length === 0) return 0
-  return Math.round(grades.reduce((sum, g) => sum + g.percentage, 0) / grades.length)
+  return averagePercentage(grades) ?? 0
 }
 
 /** Kelompok per mata pelajaran (urut abjad); urutan di dalam kelompok tetap terbaru di atas dari API. */

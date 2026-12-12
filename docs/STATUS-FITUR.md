@@ -76,9 +76,9 @@ Gambaran singkat:
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
 | FR-ORT-01 | Login orang tua | **Selesai** | Login PARENT masuk ke `/dashboard/parent` (halaman sementara dengan menu dan tombol Keluar). Role salah dan password salah ditolak | Isi dashboard (perkembangan, tugas, nilai anak) menyusul di FR-ORT-02 s.d. 04 |
-| FR-ORT-02 | Lihat perkembangan anak | **Belum** | Data tautan orang tua-anak ada di seed | Halaman, pemilih anak, API ringkasan, dan pesan "belum ada anak terhubung" belum ada |
-| FR-ORT-03 | Pantau ketuntasan tugas anak | **Belum** | | Halaman dan akses data tugas anak belum ada (B9) |
-| FR-ORT-04 | Lihat nilai anak | **Belum** | | Halaman dan akses data nilai anak belum ada (B9) |
+| FR-ORT-02 | Lihat perkembangan anak | **Sebagian** | API `/api/parent/children` dan `/api/parent/children/[id]/progress`: anak tertaut (boleh lebih dari satu, KT-23 a), kelas, jumlah materi, kuis sudah/belum, ketuntasan tugas, rata-rata nilai. Anak orang lain 403 | Halaman, pemilih anak, dan pesan "belum ada anak terhubung" (langkah 16) |
+| FR-ORT-03 | Pantau ketuntasan tugas anak | **Sebagian** | API `/api/parent/children/[id]/assignments`: status per tugas (dinilai, terlambat, tepat waktu, lewat tenggat, belum) dan ketuntasan 3 dari 4 = 75% | Halaman (langkah 17) |
+| FR-ORT-04 | Lihat nilai anak | **Sebagian** | API `/api/parent/children/[id]/grades`: nilai sama dengan rekap siswa, ditambah umpan balik tugas | Halaman (langkah 17) |
 
 ### 2.5 Umum
 
@@ -86,7 +86,7 @@ Gambaran singkat:
 |---|---|---|---|---|
 | FR-UMM-01 | Dwibahasa Indonesia/Inggris | **Selesai** (halaman yang ada) | Tombol bahasa di login, header, dan halaman galat. Kamus `id`/`en` punya kunci yang sama. Default Indonesia, pilihan tersimpan. Halaman 404, galat, dan galat login dwibahasa. Deskripsi halaman ikut bahasa aktif | Halaman admin kelola data dan halaman detail orang tua belum ada, nanti memakai kamus yang sama |
 | FR-UMM-02 | Penilaian otomatis kuis | **Selesai** | `src/lib/grading.ts`: `Skor = benar / total x 100`, soal kosong dan opsi soal lain dihitung salah. Dipakai POST kirim kuis. Lulus semua baris tabel SRS 4.5 | Tidak ada |
-| FR-UMM-03 | Kontrol akses berbasis role | **Sebagian** | Semua halaman yang ada dijaga di server. Role salah dialihkan ke dashboard sendiri. **Semua API membalas 401 tanpa login dan 403 untuk role salah** (B4, B14 diperbaiki). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu, dengan isian divalidasi di server | Orang tua masih ditolak di API data (B9). Sesi kini dibatasi 8 jam dan status akun dicek setiap akses (B8 diperbaiki) |
+| FR-UMM-03 | Kontrol akses berbasis role | **Sebagian** | Semua halaman yang ada dijaga di server. Role salah dialihkan ke dashboard sendiri. **Semua API membalas 401 tanpa login dan 403 untuk role salah** (B4, B14 diperbaiki). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu, dengan isian divalidasi di server | Orang tua membaca data anak tertaut lewat `/api/parent/*` dan tetap 403 di API siswa (B9 diperbaiki). Sesi kini dibatasi 8 jam dan status akun dicek setiap akses (B8 diperbaiki) |
 | FR-UMM-04 | Logout | **Selesai** | Tombol Keluar di sidebar, menu akun, dan halaman galat, untuk keempat role. Setelah logout diarahkan ke login. Tombol Back setelah logout tidak membuka halaman lama | Tidak ada |
 
 ## 3. Status kebutuhan nonfungsional
@@ -94,7 +94,7 @@ Gambaran singkat:
 | ID | Kebutuhan | Status | Catatan |
 |---|---|---|---|
 | NFR-01 | Password di-hash bcrypt | **Selesai** | 31 dari 31 akun berawalan `$2b$12$` |
-| NFR-02 | Kontrol akses di server | **Sebagian** | B4, B7, B8, dan B14 diperbaiki. Tersisa B9. Belum ada `middleware.ts` |
+| NFR-02 | Kontrol akses di server | **Sebagian** | B4, B7, B8, B9, dan B14 diperbaiki. Belum ada `middleware.ts` |
 | NFR-03 | Sesi terbatas, status akun dicek ulang | **Selesai** | Sesi paling lama 8 jam sejak login (KT-16). Status dan role akun dicek ke database setiap kali sesi dibaca: akun yang dinonaktifkan atau diubah role-nya langsung kehilangan akses |
 | NFR-04 | Rahasia tidak masuk repositori | **Sebagian** | `.env` aman, **tetapi `elearning-portal.zip` di repo berisi `.env`** (B12). Belum ada `.env.example` |
 | NFR-05 | Kunci jawaban aman, penilaian di server | **Selesai** | Kunci tidak pernah dikirim ke siswa (daftar, mulai, kirim). Nilai dihitung di server; `score` dari klien diabaikan |
@@ -126,7 +126,7 @@ Gambaran singkat:
 | B6 | Halaman materi tanpa cek role di server | **Diperbaiki** | |
 | B7 | POST tugas dan kuis tanpa validasi dan cek kepemilikan | **Diperbaiki** (kuis di `feat/validasi-kuis-server`, tugas di `fix/validasi-tugas`) | |
 | B8 | Sesi 30 hari tanpa cek ulang status akun | **Diperbaiki** | `fix/sesi-isactive` |
-| B9 | Orang tua ditolak di semua API data | **Masih ada** | `feat/api-orang-tua` |
+| B9 | Orang tua ditolak di semua API data | **Diperbaiki** (orang tua membaca data anak lewat `/api/parent/*`, tetap 403 di API siswa) | `feat/api-orang-tua` |
 | B10 | Server tidak membatasi tipe soal dan jumlah kunci | **Diperbaiki** | `feat/validasi-kuis-server` |
 
 ### 4.2 Bug baru dari pemeriksaan ini (belum masuk SRS)
@@ -202,7 +202,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 12 | M3 Tugas | `feat/penilaian-tugas` | 1,5 | FR-GRU-08, FR-SIS-08 | Selesai (PR #15) |
 | 13 | M3 Tugas | `feat/unggah-berkas` | 1 | FR-SIS-04, FR-GRU-03, NFR-16, B24 | Selesai (PR #16) |
 | 14 | M3 Tugas | `feat/kelola-tugas` | 1 | FR-GRU-03, FR-GRU-04 | Selesai (PR #17) |
-| 15 | M2 Orang tua | `feat/api-orang-tua` | 1 | B9 | Belum mulai |
+| 15 | M2 Orang tua | `feat/api-orang-tua` | 1 | B9 | Selesai (PR #18) |
 | 16 | M2 Orang tua | `feat/dashboard-orang-tua` | 1 | FR-ORT-01, FR-ORT-02 | Belum mulai |
 | 17 | M2 Orang tua | `feat/orang-tua-tugas-nilai` | 1 | FR-ORT-03, FR-ORT-04 | Belum mulai |
 | 18 | M4 Admin | `fix/cascade-hapus` | 0,5 | B13 | Belum mulai |
@@ -424,12 +424,15 @@ Hasil: 74 uji API di build produksi lulus: tanpa login 401; siswa, orang tua, ad
 
 #### Langkah 15. `feat/api-orang-tua`
 
-Butuh: KT-23.
+Butuh: KT-23 (sudah diputuskan).
 
-- [ ] Helper cek `ParentStudent`: data anak orang lain 403
-- [ ] Endpoint `/api/parent/children`, beserta `/progress`, `/assignments`, dan `/grades` per anak
+- [x] Helper cek `ParentStudent` (`src/lib/parent.ts`): data anak orang lain, id yang tidak ada, dan id tidak valid 403
+- [x] Endpoint `/api/parent/children`, beserta `/progress`, `/assignments`, dan `/grades` per anak. Rumus rata-rata dan ketuntasan di `src/lib/progress.ts`, dipakai juga oleh rekap nilai siswa
+- [x] KT-23 diputuskan 12 Des 2026: satu orang tua boleh punya banyak anak, satu anak boleh punya beberapa akun orang tua (tanpa ubah skema)
 
 Uji: UJ-63.
+
+Hasil: 122 uji API di build produksi lulus: tanpa login 401; siswa, guru, dan admin 403; orang tua tetap 403 di `/api/assignments`, `/api/grades`, `/api/quizzes`, dan `/api/student/materials` (UJ-77); `parent1` melihat `student1` dan `student8`; data `student2`, `student10`, id acak, dan id tidak valid 403 (UJ-63); POST dan DELETE 405. Jumlah materi, kuis sudah/belum, daftar dan status tugas, nilai, serta rata-rata sama persis dengan yang dilihat `student1` sendiri, dicek tiga kali (awal, setelah data tugas diubah, setelah kuis habis waktu). 3 dari 4 tugas dikumpulkan menghasilkan ketuntasan 75 dengan satu tugas belum dikumpulkan dan tugas nonaktif tidak dihitung (UJ-65). Umpan balik tugas sama dengan yang tersimpan (UJ-66). Kuis yang waktunya habis langsung dinilai dan terhitung sudah dikerjakan. `parent2` yang ditautkan ke `student1` ikut bisa melihat, dan langsung 403 setelah tautan dicabut. Orang tua tanpa anak mendapat daftar kosong (dasar UJ-64). Kelas tanpa tugas dan anak tanpa nilai menghasilkan `null`, bukan 0.
 
 #### Langkah 16. `feat/dashboard-orang-tua`
 
@@ -535,6 +538,7 @@ Bisa dikerjakan kapan saja.
 | 11 Des 2026 | KT-09 berkas disimpan di Supabase Storage, satu bucket publik `berkas` untuk tugas dan materi. Untuk saat ini tanpa batas jenis dan ukuran dari portal (paket gratis Supabase membatasi 50 MB per berkas). Materi juga menerima PPT dan dokumen sejenis |
 | 11 Des 2026 | KT-24 guru bisa melampirkan satu berkas pada tugas (tidak diatur skripsi, tambahan atas permintaan pemilik repo) |
 | 11 Des 2026 | KT-25 tugas yang sudah dikumpulkan siswa tidak bisa dihapus, hanya dinonaktifkan |
+| 12 Des 2026 | KT-23 satu orang tua boleh terhubung ke banyak anak, dan satu anak boleh punya beberapa akun orang tua. Skema `ParentStudent` tidak berubah |
 | 12 Des 2026 | KT-25 nilai maksimal dan cara pengumpulan tetap bisa diubah setelah ada pengumpulan. Angka nilai yang sudah diberikan tetap dan persentasenya dihitung ulang; nilai maksimal tidak boleh di bawah nilai tertinggi yang sudah diberikan. Jawaban yang sudah masuk tetap sah. Tenggat yang dimundurkan menghapus tanda Terlambat, tenggat yang dimajukan tidak menambahnya |
 | 9 Des 2026 | KT-13 KKM dipakai, disimpan per mapel. Belum ada angka nasional (KKM/KKTP ditetapkan tiap sekolah), jadi semua mapel diisi 75 sebagai angka sementara sampai MTs Persis 1 Bogor memberi angka resmi. Nilai huruf A/B/C/D tidak dipakai |
 
@@ -545,7 +549,6 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 | Dibutuhkan sebelum | Keputusan |
 |---|---|
 | M5 Materi | Video materi lewat link saja (usulan, bagian dari KT-09) |
-| M2 Orang tua | KT-23 satu orang tua banyak anak |
 | M4 Admin | KT-18 kelas wajib saat buat siswa. KT-22 akun dibuat admin. Usulan baru: hapus atau hanya nonaktifkan akun, kelas, dan mapel. Usulan baru: admin boleh mengganti password akun lain |
 | Kapan saja | B12: rotasi `NEXTAUTH_SECRET` dan password DB, lalu hapus `elearning-portal.zip` dari repo |
 
