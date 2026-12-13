@@ -15,7 +15,7 @@ Arti status:
 
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
-| Kebutuhan fungsional (FR) | 18 | 4 | 0 | 8 | 30 |
+| Kebutuhan fungsional (FR) | 19 | 6 | 0 | 5 | 30 |
 | Kebutuhan nonfungsional (NFR) | 8 | 7 | 0 | 3 | 18 |
 | Bug lama B1 s.d. B10 | 7 diperbaiki | 2 | 1 masih ada | | 10 |
 | Bug baru B11 s.d. B27 | 14 diperbaiki | | 3 terbuka | | 17 |
@@ -23,13 +23,13 @@ Arti status:
 
 Gambaran singkat:
 
-- **Yang sudah jalan:** login dan logout keempat role, dwibahasa (termasuk halaman 404 dan galat), tampilan baru (sidebar dan header), daftar materi, tugas, kuis, serta nilai untuk guru dan siswa, dan guru membuat materi. Semua API membalas 401/403/400 dengan benar. Orang tua masuk ke dashboard sementara, tidak lagi 404.
+- **Yang sudah jalan:** login dan logout keempat role, dwibahasa (termasuk halaman 404 dan galat), tampilan baru (sidebar dan header), daftar materi, tugas, kuis, serta nilai untuk guru dan siswa, dan guru membuat materi. Semua API membalas 401/403/400 dengan benar. Orang tua masuk ke dashboard berisi daftar anak dan ringkasan perkembangan (langkah 16).
 - **Inti skripsi sudah jalan (langkah 6):** siswa mengerjakan kuis dengan hitung mundur, mengirim, dan langsung melihat nilai otomatis beserta Tuntas/Belum tuntas.
 - **Pengumpulan tugas (langkah 11):** siswa mengirim jawaban teks, boleh mengubahnya selama belum dinilai, dan kiriman setelah tenggat ditandai Terlambat.
 - **Unggah berkas tugas (langkah 13):** siswa mengumpulkan satu berkas untuk tugas jenis Berkas, atau teks dan/atau berkas untuk Teks+Berkas. Berkas disimpan di Supabase Storage dan dibuka guru dari dialog penilaian. Guru juga bisa melampirkan satu berkas (misalnya lembar soal) saat membuat tugas.
 - **Penilaian tugas (langkah 12):** guru membuka daftar pengumpulan per tugas, membaca jawaban, lalu memberi atau mengubah nilai dan umpan balik. Nilai langsung tampil di halaman tugas siswa dan di rekap nilai dengan angka yang sama.
 - **Kelola tugas (langkah 14):** guru mengubah tugas (termasuk tenggat dan lampiran), menonaktifkan, dan menghapusnya. Tugas yang sudah dikumpulkan siswa hanya bisa dinonaktifkan.
-- **Yang belum ada sama sekali:** halaman orang tua, dan semua halaman kelola data admin.
+- **Yang belum ada sama sekali:** halaman tugas dan nilai anak untuk orang tua (langkah 17), dan semua halaman kelola data admin.
 - **Validasi server:** materi, kuis, dan tugas sudah divalidasi zod (tugas sejak langkah 10, B7 selesai). Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
@@ -75,8 +75,8 @@ Gambaran singkat:
 
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
-| FR-ORT-01 | Login orang tua | **Selesai** | Login PARENT masuk ke `/dashboard/parent` (halaman sementara dengan menu dan tombol Keluar). Role salah dan password salah ditolak | Isi dashboard (perkembangan, tugas, nilai anak) menyusul di FR-ORT-02 s.d. 04 |
-| FR-ORT-02 | Lihat perkembangan anak | **Sebagian** | API `/api/parent/children` dan `/api/parent/children/[id]/progress`: anak tertaut (boleh lebih dari satu, KT-23 a), kelas, jumlah materi, kuis sudah/belum, ketuntasan tugas, rata-rata nilai. Anak orang lain 403 | Halaman, pemilih anak, dan pesan "belum ada anak terhubung" (langkah 16) |
+| FR-ORT-01 | Login orang tua | **Selesai** | Login PARENT masuk ke `/dashboard/parent` yang berisi daftar anak dan ringkasan. Role salah dan password salah ditolak | Tugas dan nilai anak menyusul di FR-ORT-03 dan 04 |
+| FR-ORT-02 | Lihat perkembangan anak | **Selesai** | Halaman `/dashboard/parent` (langkah 16) di atas API `/api/parent/children` dan `/progress`: pemilih anak bila lebih dari satu (KT-23 a), kelas, tugas belum dikumpulkan dan ketuntasan, nilai terbaru, jumlah materi, kuis sudah dari total, rata-rata nilai. Anak orang lain ditolak di halaman dan API 403 (UJ-63); tanpa anak muncul "Belum ada anak terhubung, hubungi admin." (UJ-64) | |
 | FR-ORT-03 | Pantau ketuntasan tugas anak | **Sebagian** | API `/api/parent/children/[id]/assignments`: status per tugas (dinilai, terlambat, tepat waktu, lewat tenggat, belum) dan ketuntasan 3 dari 4 = 75% | Halaman (langkah 17) |
 | FR-ORT-04 | Lihat nilai anak | **Sebagian** | API `/api/parent/children/[id]/grades`: nilai sama dengan rekap siswa, ditambah umpan balik tugas | Halaman (langkah 17) |
 
@@ -101,7 +101,7 @@ Gambaran singkat:
 | NFR-06 | Validasi masukan di server | **Selesai** | Semua endpoint yang menerima body divalidasi zod dengan pesan per field: POST materi, POST dan PATCH kuis, simpan jawaban dan kirim kuis, **POST tugas (langkah 10)**. Body bukan JSON 400. Teks berisi karakter NUL 400 (B27) |
 | NFR-07 | Waktu respons halaman dan API | **Belum** | Belum diukur |
 | NFR-08 | Waktu penilaian otomatis | **Selesai** | Kuis 50 soal: kirim sampai respons nilai 0,09 detik (build produksi lokal) |
-| NFR-09 | Antarmuka responsif | **Sebagian** | Lulus di 320 s.d. 1440 px untuk halaman yang ada. Lebar 1920 px, halaman orang tua, dan halaman admin belum diuji |
+| NFR-09 | Antarmuka responsif | **Sebagian** | Lulus di 320 s.d. 1440 px untuk halaman yang ada, termasuk dashboard orang tua. Lebar 1920 px dan halaman admin belum diuji |
 | NFR-10 | Dwibahasa menyeluruh | **Selesai** (halaman yang ada) | Lihat FR-UMM-01 |
 | NFR-11 | Kode rapi dan terketik | **Sebagian** | `tsc`: 0 error. `eslint src`: 0 error, 0 warning. `npm run lint` gagal karena ikut memeriksa `.kilo` (B26). Belum ada migrasi Prisma |
 | NFR-12 | Integritas data nilai | **Selesai** | Kirim kuis dalam satu transaksi dengan constraint unik (`studentId`, `quizId`). Lima kiriman bersamaan: satu tersimpan, empat 409 |
@@ -203,7 +203,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 13 | M3 Tugas | `feat/unggah-berkas` | 1 | FR-SIS-04, FR-GRU-03, NFR-16, B24 | Selesai (PR #16) |
 | 14 | M3 Tugas | `feat/kelola-tugas` | 1 | FR-GRU-03, FR-GRU-04 | Selesai (PR #17) |
 | 15 | M2 Orang tua | `feat/api-orang-tua` | 1 | B9 | Selesai (PR #18) |
-| 16 | M2 Orang tua | `feat/dashboard-orang-tua` | 1 | FR-ORT-01, FR-ORT-02 | Belum mulai |
+| 16 | M2 Orang tua | `feat/dashboard-orang-tua` | 1 | FR-ORT-01, FR-ORT-02 | Selesai, menunggu PR |
 | 17 | M2 Orang tua | `feat/orang-tua-tugas-nilai` | 1 | FR-ORT-03, FR-ORT-04 | Belum mulai |
 | 18 | M4 Admin | `fix/cascade-hapus` | 0,5 | B13 | Belum mulai |
 | 19 | M4 Admin | `feat/admin-kelas` | 1 | FR-ADM-06 | Belum mulai |
@@ -255,7 +255,7 @@ Tujuan: tidak ada pengguna yang terjebak di halaman tanpa jalan keluar.
 
 - [x] `src/app/not-found.tsx` dan `error.tsx` dwibahasa, dengan tombol kembali dan tombol Keluar
 - [x] Halaman `/auth/error`
-- [x] Untuk sementara, orang tua yang login diarahkan ke halaman "Dashboard orang tua sedang disiapkan" yang punya tombol Keluar, sampai langkah 16 selesai
+- [x] Untuk sementara, orang tua yang login diarahkan ke halaman "Dashboard orang tua sedang disiapkan" yang punya tombol Keluar, sampai langkah 16 selesai (sudah diganti di langkah 16)
 - [x] Metadata halaman ikut bahasa aktif (deskripsi berganti; judul memang sama di kedua bahasa)
 
 Uji: login parent1 lalu bisa logout. Ganti bahasa di halaman 404.
@@ -436,11 +436,13 @@ Hasil: 122 uji API di build produksi lulus: tanpa login 401; siswa, guru, dan ad
 
 #### Langkah 16. `feat/dashboard-orang-tua`
 
-- [ ] Halaman `/dashboard/parent` menggantikan halaman sementara dari langkah 2
-- [ ] Menu orang tua di sidebar, pemilih anak, dan ringkasan (kelas, materi, kuis sudah/belum, rata-rata nilai)
-- [ ] Keadaan kosong "Belum ada anak terhubung", memuat, dan galat
+- [x] Halaman `/dashboard/parent` menggantikan halaman sementara dari langkah 2
+- [x] Pemilih anak (`?child=<id>`, hanya tampil bila anak lebih dari satu) dan ringkasan: kelas, blok fokus berisi tugas yang belum dikumpulkan, ketuntasan, dan nilai terbaru (DESIGN.md 5.3; tombol "Lihat nilai anak" menyusul di langkah 17 bersama halamannya), lalu materi, kuis sudah dari total, rata-rata nilai. Menu sidebar orang tua tetap Beranda saja; menu tugas dan nilai anak ditambah di langkah 17 bersama halamannya
+- [x] Keadaan kosong "Belum ada anak terhubung", memuat, dan galat, ditambah pesan untuk id anak yang tidak tertaut
 
-Uji: UJ-60, UJ-62, UJ-64.
+Uji: UJ-60, UJ-62, UJ-63, UJ-64.
+
+Hasil: diuji di browser pada 1280, 390, dan 320 px dalam dua bahasa, tanpa geser ke samping dan tanpa galat di konsol. `parent1` melihat dua anak dan bisa berpindah anak (UJ-60). Ringkasan Muhammad Rafi Alfarizi (`student1`, VII-A): 1 dari 3 tugas dikumpulkan (33%), nilai terbaru "Laporan Pengukuran Benda di Rumah" 85, 5 materi, 0 dari 2 kuis, rata-rata 85, sama dengan dasbor `student1` sendiri (UJ-62). Id `student2` di URL menampilkan "Siswa ini tidak terhubung ke akun Anda." tanpa data, dan API-nya 403 (UJ-63). Akun orang tua sementara tanpa anak melihat "Belum ada anak terhubung, hubungi admin." lalu akunnya dihapus lagi (UJ-64). Daftar anak, ringkasan, dan nilai yang gagal dimuat menampilkan pesan, dan tombol Muat ulang memuat datanya kembali (diklik dan dicek). Nama anak sepanjang 41 huruf turun ke baris kedua di pemilih anak tanpa menggeser halaman di 320 px. Tanpa login dialihkan ke halaman login, siswa dialihkan ke dasbornya sendiri.
 
 #### Langkah 17. `feat/orang-tua-tugas-nilai`
 

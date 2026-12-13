@@ -1,5 +1,8 @@
+'use client'
+
 import { ReactNode, useId } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import { useLanguage } from '@/contexts/LanguageContext'
 import { cn } from '@/lib/utils'
 
 /**
@@ -60,4 +63,18 @@ export function FocusTitle({ children }: { children: ReactNode }) {
 /** Keterangan di bawah judul blok fokus. */
 export function FocusMeta({ children }: { children: ReactNode }) {
   return <p className="mt-2 text-base leading-[26px] text-inverse-muted">{children}</p>
+}
+
+/** Kerangka memuat blok fokus: bentuk blok yang sama, balok di tempat judul dan keterangan. */
+export function FocusSkeleton({ label }: { label: string }) {
+  const { dict } = useLanguage()
+  return (
+    <FocusBlock label={label}>
+      <div role="status" aria-live="polite">
+        <span className="sr-only">{dict.common.loading}</span>
+        <div aria-hidden="true" className="h-8 w-64 max-w-full animate-pulse rounded-[8px] bg-inverse-surface" />
+        <div aria-hidden="true" className="mt-3 h-5 w-40 animate-pulse rounded-[8px] bg-inverse-surface" />
+      </div>
+    </FocusBlock>
+  )
 }

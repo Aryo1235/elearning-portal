@@ -259,8 +259,8 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-SIS-06 | Kirim jawaban kuis | M | Selesai | POST `/api/quizzes/[id]/submit`, satu transaksi, satu kali pengerjaan (`feat/penilaian-otomatis-kuis`) |
 | FR-SIS-07 | Nilai kuis langsung tampil | M | Selesai | Layar hasil "8 dari 10 soal benar", nilai, Tuntas/Belum tuntas, KKM |
 | FR-SIS-08 | Hasil dan rekap nilai | M | Selesai | Nilai kuis masuk rekap otomatis dengan label ketuntasan, nilai tugas masuk begitu guru menilai (`feat/penilaian-tugas`) |
-| FR-ORT-01 | Login Orang Tua | M | Selesai | Login berhasil dan masuk ke `/dashboard/parent` (halaman sementara dengan menu dan tombol Keluar, `fix/halaman-galat`). Isi dashboard menyusul di FR-ORT-02 s.d. 04 |
-| FR-ORT-02 | Lihat perkembangan belajar anak | M | Sebagian | API selesai (`feat/api-orang-tua`): daftar anak tertaut dan ringkasan kelas, materi, kuis sudah/belum, ketuntasan tugas, rata-rata nilai; anak lain 403 (UJ-63). Halaman menyusul (langkah 16) |
+| FR-ORT-01 | Login Orang Tua | M | Selesai | Login berhasil dan masuk ke `/dashboard/parent`, yang sejak `feat/dashboard-orang-tua` berisi daftar anak dan ringkasan. Tugas dan nilai anak menyusul di FR-ORT-03 dan 04 |
+| FR-ORT-02 | Lihat perkembangan belajar anak | M | Selesai | `feat/api-orang-tua` dan `feat/dashboard-orang-tua`: daftar anak tertaut dengan pemilih anak (KT-23 a), ringkasan kelas, tugas belum dikumpulkan dan ketuntasan, nilai terbaru, materi, kuis sudah dari total, rata-rata nilai, baca saja. Anak lain ditolak (UJ-63), tanpa anak muncul "Belum ada anak terhubung, hubungi admin." (UJ-64) |
 | FR-ORT-03 | Pantau ketuntasan tugas anak | M | Sebagian | API selesai: status per tugas dan ketuntasan (3 dari 4 = 75%, UJ-65). Halaman menyusul (langkah 17) |
 | FR-ORT-04 | Lihat nilai anak | M | Sebagian | API selesai: nilai sama dengan rekap siswa, ditambah umpan balik tugas (UJ-66). Halaman menyusul (langkah 17) |
 | FR-UMM-01 | Dwibahasa ID/EN | M | Selesai | Semua halaman yang ada memakai kamus `id`/`en`, default Indonesia, pilihan tersimpan (diuji di `feat/redesign-ui`) |
