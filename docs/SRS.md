@@ -243,7 +243,7 @@ Keterangan kolom:
 | Prakondisi | Admin login; akun siswa sudah ada |
 | Alur utama | 1) Buka tab Orang Tua. 2) Isi nama, email, password awal. 3) Pilih satu atau lebih siswa yang dihubungkan. 4) Simpan |
 | Kriteria penerimaan | a) Orang tua baru dapat login. b) Setelah dihubungkan, orang tua melihat data anak tersebut dan tidak melihat siswa lain. c) Menghubungkan pasangan orang tua-siswa yang sama dua kali ditolak (unik `parentId, studentId`). d) Memutus hubungan langsung menghilangkan akses ke data anak itu |
-| Status | **Belum**. Tabel `ParentStudent` ada (`prisma/schema.prisma:89-99`) dan diisi oleh seed (11 tautan: `parentN` ke `studentN`, ditambah `parent1` ke `student8`), tetapi tidak ada halaman maupun endpoint |
+| Status | **Belum**. Tabel `ParentStudent` ada (`prisma/schema.prisma:95-105`) dan diisi oleh seed (11 tautan: `parentN` ke `studentN`, ditambah `parent1` ke `student8`), tetapi tidak ada halaman maupun endpoint |
 
 #### FR-ADM-05 Kelola Data Mata Pelajaran
 
@@ -709,7 +709,9 @@ Hanya perataan spasi pada blok Deklarasi yang disesuaikan. Penerjemahan setiap b
 
 Sumber kebenaran: `prisma/schema.prisma`. Basis data PostgreSQL; nama tabel fisik sama dengan nama model. Semua primary key bertipe `String` (UUID, `@default(uuid())`). Kolom `createdAt` default `now()`; `updatedAt` diperbarui otomatis oleh Prisma.
 
-Keterangan kolom Kunci: PK = primary key, FK = foreign key, UQ = unik, IX = berindeks.
+Keterangan kolom Kunci: PK = primary key, FK = foreign key, UQ = unik, IX = berindeks. Cascade, SetNull, dan Restrict adalah aturan `onDelete` relasinya.
+
+Aturan hapus (KT-26, `fix/cascade-hapus`): relasi ke data belajar (materi, tugas, kuis, pengumpulan, jawaban kuis, nilai) dan relasi mapel ke kelas memakai Restrict, jadi basis data menolak menghapus guru, siswa, kelas, mapel, tugas, atau kuis yang masih punya data itu. Kelas yang masih punya mapel juga ditolak; mapel yang masih kosong dihapus lebih dulu, atau kelasnya dinonaktifkan. Record seperti itu hanya bisa dinonaktifkan (`isActive`), dan API hapus membalas 409 dengan saran menonaktifkan (`isDeleteBlocked` di `src/lib/delete-guard.ts`; saat ini dipakai hapus tugas dan kuis, API hapus admin menyusul di langkah 19 sampai 21). Cascade hanya dipakai untuk bagian dari record yang sama: profil milik akun, soal dan opsi milik kuis, jawaban kuis milik pengumpulan, dan tautan orang tua-anak (akun orang tua boleh dihapus; yang hilang hanya tautannya). Relasi siswa-kelas (M:N implisit) selalu Cascade di Prisma, jadi kelas yang masih punya siswa harus ditolak di API hapus kelas (FR-ADM-06).
 
 ### 5.1 Kamus Data
 
@@ -781,8 +783,8 @@ Keterangan kolom Kunci: PK = primary key, FK = foreign key, UQ = unik, IX = beri
 
 | Field | Tipe | Null | Kunci | Keterangan |
 |---|---|---|---|---|
-| A | String | Tidak | FK Class.id | Dibuat otomatis oleh Prisma untuk relasi `Class.students` / `StudentProfile.classes` |
-| B | String | Tidak | FK StudentProfile.id | Pasangan (A, B) unik |
+| A | String | Tidak | FK Class.id, Cascade | Dibuat otomatis oleh Prisma untuk relasi `Class.students` / `StudentProfile.classes` |
+| B | String | Tidak | FK StudentProfile.id, Cascade | Pasangan (A, B) unik. Relasi implisit Prisma selalu Cascade; kelas yang masih punya siswa ditolak di API hapus kelas (KT-26) |
 
 Tabel ini tidak tertulis di `schema.prisma` tetapi ada di basis data dan harus muncul di LRS. **[Sesuaikan]** Bila satu siswa hanya satu kelas (Asumsi 2.6 butir 3), relasi dapat diubah menjadi `StudentProfile.classId` (N:1) (KT-07).
 
@@ -793,7 +795,7 @@ Tabel ini tidak tertulis di `schema.prisma` tetapi ada di basis data dan harus m
 | id | String | Tidak | uuid() | PK | |
 | name | String | Tidak | | | Mis. "IPA" |
 | description | String | Ya | | | |
-| classId | String | Tidak | | FK Class.id, Cascade, IX | **[Sesuaikan]** Mapel terikat ke satu kelas (KT-08) |
+| classId | String | Tidak | | FK Class.id, Restrict, IX | **[Sesuaikan]** Mapel terikat ke satu kelas (KT-08) |
 | teacherId | String | Ya | | FK TeacherProfile.id, SetNull, IX | Guru pengampu. Mengacu ke `TeacherProfile.id`, berbeda dengan tabel lain (B3) |
 | kkm | Int | Tidak | 75 | | KKM mapel, skala 0-100 (KT-13). 75 adalah angka sementara [Asumsi] sampai sekolah memberi angka resmi per mapel |
 | isActive | Boolean | Tidak | true | | |
@@ -809,9 +811,9 @@ Tabel ini tidak tertulis di `schema.prisma` tetapi ada di basis data dan harus m
 | fileUrl | String | Ya | | | URL berkas atau video |
 | fileType | MaterialType | Ya | | | PDF, VIDEO, TEXT, IMAGE. **[Sesuaikan]** IMAGE tidak disebut skripsi (KT-10) |
 | content | String | Ya | | | Isi materi teks |
-| subjectId | String | Tidak | | FK Subject.id, Cascade, IX | |
-| teacherId | String | Tidak | | FK User.id, Cascade, IX | Pembuat materi (User.id) |
-| classId | String | Tidak | | FK Class.id, Cascade, IX | Redundan dengan `Subject.classId` |
+| subjectId | String | Tidak | | FK Subject.id, Restrict, IX | |
+| teacherId | String | Tidak | | FK User.id, Restrict, IX | Pembuat materi (User.id) |
+| classId | String | Tidak | | FK Class.id, Restrict, IX | Redundan dengan `Subject.classId` |
 | status | MaterialStatus | Tidak | DRAFT | IX | |
 | isActive | Boolean | Tidak | true | | |
 | createdAt, updatedAt | DateTime | Tidak | | | |
@@ -823,9 +825,9 @@ Tabel ini tidak tertulis di `schema.prisma` tetapi ada di basis data dan harus m
 | id | String | Tidak | uuid() | PK | |
 | title | String | Tidak | | | |
 | description | String | Ya | | | |
-| subjectId | String | Tidak | | FK Subject.id, Cascade, IX | |
-| classId | String | Tidak | | FK Class.id, Cascade, IX | |
-| teacherId | String | Tidak | | FK User.id, Cascade | |
+| subjectId | String | Tidak | | FK Subject.id, Restrict, IX | |
+| classId | String | Tidak | | FK Class.id, Restrict, IX | |
+| teacherId | String | Tidak | | FK User.id, Restrict | |
 | deadline | DateTime | Tidak | | IX | FR-GRU-04 |
 | maxScore | Int | Tidak | 100 | | Nilai maksimum tugas |
 | submissionType | SubmissionType | Tidak | | | FILE, TEXT, BOTH |
@@ -841,9 +843,9 @@ Tabel ini tidak tertulis di `schema.prisma` tetapi ada di basis data dan harus m
 | id | String | Tidak | uuid() | PK | |
 | title | String | Tidak | | | |
 | description | String | Ya | | | |
-| subjectId | String | Tidak | | FK Subject.id, Cascade, IX | |
-| classId | String | Tidak | | FK Class.id, Cascade, IX | |
-| teacherId | String | Tidak | | FK User.id, Cascade | |
+| subjectId | String | Tidak | | FK Subject.id, Restrict, IX | |
+| classId | String | Tidak | | FK Class.id, Restrict, IX | |
+| teacherId | String | Tidak | | FK User.id, Restrict | |
 | timeLimit | Int | Ya | | | Menit |
 | maxScore | Int | Tidak | 100 | | Selalu 100 sesuai rumus (KT-02 a). Server mengisi 100 dan mengabaikan nilai dari klien |
 | passingScore | Int | Tidak | 60 | | Tidak dipakai. KKM diambil dari `Subject.kkm` (KT-13); server mengabaikan nilai dari klien |
@@ -881,14 +883,14 @@ Tabel ini menyimpan opsi jawaban buatan guru, bukan jawaban siswa.
 | Field | Tipe | Null | Default | Kunci | Keterangan |
 |---|---|---|---|---|---|
 | id | String | Tidak | uuid() | PK | |
-| studentId | String | Tidak | | FK StudentProfile.id, Cascade, IX | |
-| assignmentId | String | Ya | | FK Assignment.id, Cascade, IX | Diisi untuk pengumpulan tugas |
-| quizId | String | Ya | | FK Quiz.id, Cascade, IX | Diisi untuk pengerjaan kuis |
+| studentId | String | Tidak | | FK StudentProfile.id, Restrict, IX | |
+| assignmentId | String | Ya | | FK Assignment.id, Restrict, IX | Diisi untuk pengumpulan tugas |
+| quizId | String | Ya | | FK Quiz.id, Restrict, IX | Diisi untuk pengerjaan kuis |
 | submissionText | String | Ya | | | Jawaban teks tugas |
 | fileUrl | String | Ya | | | Berkas tugas |
 | score | Int | Ya | | | Nilai tugas (manual) atau kuis (otomatis). Lihat KT-03 |
 | feedback | String | Ya | | | Umpan balik guru (FR-GRU-08) |
-| gradedBy | String | Ya | | FK User.id, SetNull | Guru penilai; `null` untuk kuis otomatis |
+| gradedBy | String | Ya | | FK User.id, Restrict | Guru penilai; `null` untuk kuis otomatis. Dulu SetNull; kini Restrict supaya penilai tidak hilang (KT-26) |
 | startedAt | DateTime | Ya | | | Waktu siswa memulai kuis; dasar hitung mundur dan batas kirim (KT-20). Kosong untuk tugas |
 | submittedAt | DateTime | Ya | now() | | Kosong selama kuis masih dikerjakan; terisi saat dikirim, atau batas waktu bila dinilai otomatis karena waktu habis |
 | draftAnswers | Json | Ya | | | Pilihan jawaban kuis yang tersimpan selama dikerjakan (`{ idSoal: { a: idOpsi, t: waktu dipilih } }`); per soal pilihan terbaru yang disimpan. Dinilai bila waktu habis tanpa dikirim, lalu dikosongkan (KT-20 a) |
@@ -902,15 +904,15 @@ Constraint unik (`studentId`, `quizId`) sudah ada (`feat/validasi-kuis-server`, 
 | Field | Tipe | Null | Default | Kunci | Keterangan |
 |---|---|---|---|---|---|
 | id | String | Tidak | uuid() | PK | |
-| studentId | String | Tidak | | FK StudentProfile.id, Cascade, IX | |
-| subjectId | String | Tidak | | FK Subject.id, Cascade, IX | |
-| assignmentId | String | Ya | | FK Assignment.id, Cascade | |
-| quizId | String | Ya | | FK Quiz.id, Cascade | |
+| studentId | String | Tidak | | FK StudentProfile.id, Restrict, IX | |
+| subjectId | String | Tidak | | FK Subject.id, Restrict, IX | |
+| assignmentId | String | Ya | | FK Assignment.id, Restrict | |
+| quizId | String | Ya | | FK Quiz.id, Restrict | |
 | score | Int | Tidak | | | |
 | maxScore | Int | Tidak | | | |
 | percentage | Float | Tidak | | IX | Nilai yang ditampilkan dan dirata-rata (KT-03). Tugas: score / maxScore x 100. Kuis: `nilai_akhir` = jumlah_benar / total_soal x 100, 2 desimal, dihitung sebelum `score` dibulatkan (Bagian 4.5) |
 | gradeLetter | String | Ya | | | **[Sesuaikan]** Nilai huruf tidak dibahas skripsi; seed tidak lagi mengisinya (KT-13) |
-| teacherId | String | Tidak | | FK User.id, Cascade | Guru pemberi nilai / pembuat kuis |
+| teacherId | String | Tidak | | FK User.id, Restrict | Guru pemberi nilai / pembuat kuis |
 | createdAt, updatedAt | DateTime | Tidak | | | |
 
 Nilai tersimpan di `Submission.score` (detail) dan `Grade` (rekap, KT-14 a). Keduanya ditulis dalam satu transaksi, baik oleh penilaian otomatis kuis maupun penilaian tugas oleh guru. Constraint unik (`studentId`, `assignmentId`) dan (`studentId`, `quizId`) di `Grade` (`feat/penilaian-tugas`): satu baris rekap per siswa per tugas atau kuis; mengubah nilai tugas memperbarui baris yang sama.
@@ -921,8 +923,8 @@ Nilai tersimpan di `Submission.score` (detail) dan `Grade` (rekap, KT-14 a). Ked
 |---|---|---|---|---|
 | id | String | Tidak | PK | |
 | submissionId | String | Tidak | FK Submission.id, Cascade | |
-| questionId | String | Tidak | FK Question.id, Cascade | |
-| answerId | String | Ya | FK Answer.id, SetNull | `null` = tidak dijawab |
+| questionId | String | Tidak | FK Question.id, Restrict | |
+| answerId | String | Ya | FK Answer.id, Restrict | `null` = tidak dijawab. Dulu SetNull; kini Restrict supaya pilihan siswa tidak hilang diam-diam (KT-26) |
 | isCorrect | Boolean | Tidak | | Hasil perbandingan saat dinilai (salinan untuk audit) |
 | | | | UQ (submissionId, questionId) | |
 
@@ -1031,7 +1033,7 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | POST | `/api/assignments/[id]/upload` | STUDENT | Meminta alamat unggah berkas tugas (FR-SIS-04). Body `{ fileName }`; balasan `{ uploadUrl, filePath }`. Browser mengirim berkas ke `uploadUrl` dengan PUT | 201, 400 nama tidak valid, 404 tugas kelas lain, 409 `graded`, 422 `text_only`, 503 `storage_unavailable` |
 | POST | `/api/assignments/[id]/submit` | STUDENT | Kumpulkan jawaban teks dan/atau berkas (FR-SIS-04). Body `{ submissionText?, filePath? }` (`filePath` tidak dikirim: berkas lama tetap; null: berkas lama dihapus), divalidasi zod (`submitAssignmentSchema`). `isLate` diisi dari waktu server; kirim ulang menimpa selama belum dinilai (KT-05 a, KT-06 a) | 201 kiriman pertama, 200 kirim ulang, 400 jawaban kosong/berisi NUL, 404 tugas tidak ada, nonaktif, kelas lain, atau id bukan UUID, 409 `graded`, 422 `text_only` bila tugas Teks diberi berkas, 503 `storage_unavailable` |
 | PATCH | `/api/assignments/[id]` | TEACHER | Ubah sebagian: `title`, `description`, `instructions`, `deadline`, `maxScore`, `submissionType`, `attachmentPath` (null: lampiran dihapus), `isActive`. Divalidasi zod (`updateAssignmentSchema`) (FR-GRU-03 d, FR-GRU-04 e) | 400 body kosong, tidak valid, atau deadline baru sudah lewat; 400 `below_given_score` (dengan `highestScore`) bila nilai maksimal di bawah nilai tertinggi yang sudah diberikan; 403 bukan pemilik, 404. Bila nilai maksimal berubah, `Grade.maxScore` dan `Grade.percentage` tugas itu dihitung ulang (KT-25) |
-| DELETE | `/api/assignments/[id]` | TEACHER | Hapus tugas beserta lampirannya (FR-GRU-03 d) | 403 bukan pemilik, 404, 409 `has_submissions` bila sudah dikumpulkan siswa (KT-25) |
+| DELETE | `/api/assignments/[id]` | TEACHER | Hapus tugas beserta lampirannya (FR-GRU-03 d) | 403 bukan pemilik, 404, 409 `has_submissions` bila sudah dikumpulkan siswa (KT-25), juga sebagai jaring pengaman bila basis data menolak hapus (KT-26) |
 | GET | `/api/assignments/[id]/submissions` | TEACHER | Pengumpulan satu tugas per siswa: jawaban, waktu kirim, `isLate`, nilai, umpan balik; siswa kelas yang belum mengumpulkan (FR-GRU-08) | 403 bila bukan pemilik tugas, 404 bila tugas tidak ada atau id bukan UUID |
 | PATCH | `/api/submissions/[id]/grade` | TEACHER | Beri atau ubah nilai dan umpan balik satu pengumpulan tugas. Body `{ score, feedback?, submittedAt? }`, divalidasi zod (`gradeSubmissionSchema`); `Submission` dan `Grade` ditulis dalam satu transaksi, `Grade.percentage` = nilai / `maxScore` x 100 (FR-GRU-08) | 400 nilai bukan bilangan bulat 0..`maxScore` atau umpan balik berisi NUL, 403 bukan pemilik, 404 pengumpulan tidak ada atau pengerjaan kuis, 409 `resubmitted` bila `submittedAt` tidak lagi sama karena siswa mengirim ulang |
 | GET | `/api/quizzes` | TEACHER, STUDENT | Daftar kuis; untuk siswa tanpa `isCorrect` | |
@@ -1041,7 +1043,7 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | POST | `/api/quizzes/[id]/submit` | STUDENT | Kirim jawaban, nilai otomatis, kembalikan hasil (FR-SIS-06, 07, FR-UMM-02) | 409 `not_started`/`submitted`/`expired`, 422 kuis tidak bisa dinilai, 400 body tidak valid |
 | GET | `/api/quizzes/[id]` | TEACHER | Data kuis untuk form ubah: judul, deskripsi, batas waktu, status aktif, kelas, mapel, jumlah pengerjaan, soal aktif beserta kunci (FR-GRU-05) | 403 bila bukan pemilik, 404 bila kuis tidak ada atau id bukan UUID |
 | PATCH | `/api/quizzes/[id]` | TEACHER | Ubah sebagian: `title`, `description`, `timeLimit`, `isActive`, `questions` (soal diganti seluruhnya). Divalidasi zod (`updateQuizSchema`) (FR-GRU-05 e) | 409 `locked` bila mengirim soal atau batas waktu berbeda setelah ada pengerjaan (KT-21 a), 400 body kosong atau tidak valid, 403 bukan pemilik, 404 |
-| DELETE | `/api/quizzes/[id]` | TEACHER | Hapus kuis beserta soalnya (FR-GRU-05 e) | 409 `has_attempts` bila sudah ada pengerjaan, 403 bukan pemilik, 404 |
+| DELETE | `/api/quizzes/[id]` | TEACHER | Hapus kuis beserta soalnya (FR-GRU-05 e) | 409 `has_attempts` bila sudah ada pengerjaan, juga sebagai jaring pengaman bila basis data menolak hapus (KT-26), 403 bukan pemilik, 404 |
 | GET | `/api/quizzes/[id]/results` | TEACHER | Hasil kuis per siswa: status, waktu kirim, jumlah benar, jumlah soal, nilai, ketuntasan; siswa kelas yang belum mengerjakan (FR-GRU-07) | 403 bila bukan pemilik kuis, 404 bila kuis tidak ada atau id bukan UUID |
 | GET | `/api/grades` | TEACHER, STUDENT | Daftar nilai (dengan KKM mapel); lebih dulu menilai pengerjaan kuis yang waktunya habis tanpa dikirim | |
 | GET | `/api/teacher/data` | TEACHER | Mapel dan kelas yang diampu | |
@@ -1283,6 +1285,7 @@ Keterlacakan NFR ke uji: NFR-01 (diperiksa langsung di tabel `User`), NFR-02 (UJ
 | KT-23 | Relasi orang tua-siswa (Bagian 2.6 butir 4) | Skripsi menyebut akun orang tua "terhubung dengan akun siswa" tanpa kardinalitas | a) Banyak ke banyak (skema `ParentStudent` saat ini). b) Satu orang tua satu anak | a) **Diputuskan 12 Des 2026: a)** |
 | KT-24 | Lampiran berkas dari guru pada tugas (FR-GRU-03) | Skripsi tidak mengatur | a) Satu berkas, opsional. b) Hanya teks instruksi | a) **Diputuskan 11 Des 2026: a)** Dibuat di `feat/unggah-berkas` |
 | KT-25 | Mengubah dan menghapus tugas yang sudah dikumpulkan siswa (FR-GRU-03 d, FR-GRU-04 e) | Skripsi tidak mengatur | a) Tidak bisa dihapus, hanya dinonaktifkan. Nilai maksimal dan jenis pengumpulan terkunci. Deadline yang dimundurkan menghapus tanda Terlambat dari kiriman yang kini tepat waktu; deadline yang dimajukan tidak membuat kiriman tepat waktu menjadi terlambat. b) Semua boleh diubah dan dihapus beserta jawaban dan nilainya. c) Seperti a), tetapi nilai maksimal dan jenis pengumpulan tetap bisa diubah | **Diputuskan 12 Des 2026: c)** Tugas yang sudah dikumpulkan hanya bisa dinonaktifkan (11 Des). Nilai maksimal boleh diubah asal tidak di bawah nilai tertinggi yang sudah diberikan; angka nilai tetap, persentasenya dihitung ulang. Jenis pengumpulan boleh diubah; jawaban yang sudah masuk tetap sah, jenis baru berlaku untuk kiriman berikutnya (kiriman ulang ke tugas Teks tidak lagi membawa berkas lama). Aturan tanda Terlambat seperti a) |
+| KT-26 | Menghapus data induk yang sudah punya data belajar (FR-ADM-02 sampai FR-ADM-06, B13) | Skripsi tidak mengatur. Skema lama memakai `onDelete: Cascade`, sehingga menghapus guru, kelas, atau mapel ikut menghapus materi, tugas, pengumpulan, dan nilai siswa | a) Tolak (409), hanya bisa dinonaktifkan; hapus permanen hanya untuk data yang masih kosong. b) Tidak ada hapus sama sekali, hanya nonaktifkan. c) Hapus beserta semua datanya dengan konfirmasi | a) **Diputuskan 13 Des 2026: a)** Diterapkan di `fix/cascade-hapus`: relasi ke data belajar menjadi `Restrict` (lihat aturan hapus di Bagian 5). Akun orang tua tetap boleh dihapus karena yang hilang hanya tautan ke anak |
 
 Catatan untuk PRD: tabel pertanyaan terbuka di PRD Bagian 11.3 (Q1 s.d. Q5) adalah ringkasan dari daftar ini dengan padanan Q1 = KT-01, Q2 = KT-02, Q3 = KT-07, Q4 = KT-04, Q5 = KT-05. Daftar di lampiran ini yang menjadi acuan.
 

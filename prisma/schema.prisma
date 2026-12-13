@@ -9,6 +9,12 @@ datasource db {
   provider = "postgresql"
 }
 
+// Aturan hapus (KT-26, B13): relasi ke data belajar (materi, tugas, kuis, pengumpulan, jawaban kuis,
+// nilai) dan mapel ke kelas memakai onDelete: Restrict. Guru, siswa, kelas, mapel, tugas, atau kuis
+// yang masih punya data itu ditolak database bila dihapus, jadi hanya bisa dinonaktifkan (isActive). Cascade hanya
+// dipakai untuk bagian dari record yang sama: profil milik akun, soal dan opsi milik kuis, jawaban
+// kuis milik pengumpulan, dan tautan orang tua-anak. Relasi siswa-kelas (M:N implisit) tetap ikut
+// terhapus bersama kelas, jadi kelas yang masih punya siswa harus ditolak di aplikasi.
 model User {
   id            String    @id @default(uuid())
   email         String    @unique
@@ -61,7 +67,7 @@ model StudentProfile {
   // Parent relationships
   parentLinks ParentStudent[]
   
-  // Student classes (Many-to-Many)
+  // Student classes (Many-to-Many). Tabel penghubung implisit selalu Cascade; lihat aturan hapus di atas.
   classes    Class[]
   
   // Student submissions
@@ -122,7 +128,7 @@ model Subject {
   name        String
   description String?
   classId     String
-  class       Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  class       Class    @relation(fields: [classId], references: [id], onDelete: Restrict)
   teacherId   String?
   teacher     TeacherProfile? @relation(fields: [teacherId], references: [id], onDelete: SetNull)
   // KKM (Kriteria Ketuntasan Minimal) mapel ini, skala 0-100. 75 adalah angka sementara
@@ -150,11 +156,11 @@ model Material {
   fileType    MaterialType?
   content     String?        // For text-based materials
   subjectId   String
-  subject     Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  subject     Subject        @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   teacherId   String
-  teacher     User           @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  teacher     User           @relation(fields: [teacherId], references: [id], onDelete: Restrict)
   classId     String
-  class       Class          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  class       Class          @relation(fields: [classId], references: [id], onDelete: Restrict)
   status      MaterialStatus @default(DRAFT)
   isActive    Boolean        @default(true)
   createdAt   DateTime       @default(now())
@@ -171,11 +177,11 @@ model Assignment {
   title          String
   description    String?
   subjectId      String
-  subject        Subject           @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  subject        Subject           @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   classId        String
-  class          Class             @relation(fields: [classId], references: [id], onDelete: Cascade)
+  class          Class             @relation(fields: [classId], references: [id], onDelete: Restrict)
   teacherId      String
-  teacher        User              @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  teacher        User              @relation(fields: [teacherId], references: [id], onDelete: Restrict)
   deadline       DateTime
   maxScore       Int               @default(100)
   submissionType SubmissionType
@@ -200,11 +206,11 @@ model Quiz {
   title         String
   description   String?
   subjectId     String
-  subject       Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  subject       Subject  @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   classId       String
-  class         Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  class         Class    @relation(fields: [classId], references: [id], onDelete: Restrict)
   teacherId     String
-  teacher       User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  teacher       User     @relation(fields: [teacherId], references: [id], onDelete: Restrict)
   timeLimit     Int?     // in minutes
   maxScore      Int      @default(100)
   passingScore  Int      @default(60)
@@ -257,17 +263,17 @@ model Answer {
 model Submission {
   id             String   @id @default(uuid())
   studentId      String
-  student        StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  student        StudentProfile @relation(fields: [studentId], references: [id], onDelete: Restrict)
   assignmentId   String?
-  assignment     Assignment? @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  assignment     Assignment? @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
   quizId         String?
-  quiz           Quiz? @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quiz           Quiz? @relation(fields: [quizId], references: [id], onDelete: Restrict)
   submissionText String?
   fileUrl        String?
   score          Int?
   feedback       String?
   gradedBy       String?
-  gradedByUser   User? @relation("TeacherReviews", fields: [gradedBy], references: [id], onDelete: SetNull)
+  gradedByUser   User? @relation("TeacherReviews", fields: [gradedBy], references: [id], onDelete: Restrict)
   // Kuis: startedAt diisi saat siswa mulai (dasar batas waktu, KT-20); submittedAt null selama masih dikerjakan.
   // Tugas: startedAt null dan submittedAt diisi saat dikumpulkan.
   startedAt      DateTime?
@@ -298,9 +304,9 @@ model QuizAnswer {
   submissionId String
   submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
   questionId   String
-  question     Question   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  question     Question   @relation(fields: [questionId], references: [id], onDelete: Restrict)
   answerId     String?
-  answer       Answer?    @relation(fields: [answerId], references: [id], onDelete: SetNull)
+  answer       Answer?    @relation(fields: [answerId], references: [id], onDelete: Restrict)
   isCorrect    Boolean
   createdAt    DateTime   @default(now())
 
@@ -311,19 +317,19 @@ model QuizAnswer {
 model Grade {
   id           String   @id @default(uuid())
   studentId    String
-  student      StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  student      StudentProfile @relation(fields: [studentId], references: [id], onDelete: Restrict)
   subjectId    String
-  subject      Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  subject      Subject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   assignmentId String?
-  assignment   Assignment? @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  assignment   Assignment? @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
   quizId       String?
-  quiz         Quiz? @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quiz         Quiz? @relation(fields: [quizId], references: [id], onDelete: Restrict)
   score        Int
   maxScore     Int
   percentage   Float    // Calculated field
   gradeLetter  String?
   teacherId    String
-  teacher      User     @relation("TeacherAssigns", fields: [teacherId], references: [id], onDelete: Cascade)
+  teacher      User     @relation("TeacherAssigns", fields: [teacherId], references: [id], onDelete: Restrict)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

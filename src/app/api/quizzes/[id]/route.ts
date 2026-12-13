@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
+import { isDeleteBlocked } from '@/lib/delete-guard'
 import { findOwnedQuiz, loadQuizForEdit, lockQuiz, questionsCreateData } from '@/lib/quiz-teacher'
 import { updateQuizSchema } from '@/lib/schemas/quiz'
 
@@ -101,7 +102,8 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
 
     return NextResponse.json({ deleted: true })
   } catch (error) {
-    if (error instanceof QuizHasAttempts) {
+    // isDeleteBlocked: jaring pengaman bila ada nilai yang merujuk kuis ini tanpa pengerjaan (KT-26).
+    if (error instanceof QuizHasAttempts || isDeleteBlocked(error)) {
       return jsonError(409, 'This quiz has been taken by students; deactivate it instead of deleting it', {
         code: 'has_attempts',
       })
