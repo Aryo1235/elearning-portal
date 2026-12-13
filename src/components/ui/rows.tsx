@@ -35,6 +35,8 @@ interface RowProps {
   action?: ReactNode
   /** Tag judul. Default h3 karena daftar biasanya berada di bawah H2. */
   titleAs?: 'h2' | 'h3' | 'p'
+  /** Id untuk link atau tombol baris, mis. supaya fokus bisa dikembalikan ke baris ini setelah dialog ditutup. */
+  targetId?: string
   className?: string
 }
 
@@ -48,6 +50,7 @@ export function Row({
   actionLabel,
   action,
   titleAs: TitleTag = 'h3',
+  targetId,
   className,
 }: RowProps) {
   const interactive = Boolean(href || onClick)
@@ -55,11 +58,11 @@ export function Row({
   const stretched =
     'text-left after:absolute after:inset-0 after:rounded-[12px] after:content-[""] focus-visible:outline-none'
   const titleNode = href ? (
-    <Link href={href} className={stretched}>
+    <Link id={targetId} href={href} className={stretched}>
       {title}
     </Link>
   ) : onClick ? (
-    <button type="button" onClick={onClick} className={stretched}>
+    <button id={targetId} type="button" onClick={onClick} className={stretched}>
       {title}
     </button>
   ) : (

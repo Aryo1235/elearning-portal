@@ -74,3 +74,19 @@ export function initials(name: string | null | undefined) {
   const second = parts.length > 1 ? parts[parts.length - 1][0] : (parts[0]?.[1] ?? '')
   return (first + second).toUpperCase()
 }
+
+const GRADE_ROMAN: Record<number, string> = { 7: 'VII', 8: 'VIII', 9: 'IX' }
+
+/** Tingkat kelas ditampilkan sebagai VII, VIII, IX (KT-07); angka lain tampil apa adanya. */
+export function gradeRoman(gradeLevel: number) {
+  return GRADE_ROMAN[gradeLevel] ?? String(gradeLevel)
+}
+
+/**
+ * Tahun ajaran yang sedang berjalan, mis. "2026/2027". Tahun ajaran sekolah di Indonesia dimulai Juli,
+ * jadi Januari sampai Juni masih tahun ajaran yang dimulai tahun sebelumnya. Dipakai sebagai isian awal form.
+ */
+export function currentAcademicYear(now: Date = new Date()) {
+  const start = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1
+  return `${start}/${start + 1}`
+}

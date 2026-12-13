@@ -12,6 +12,7 @@ import {
   ListChecks,
   LogOut,
   Menu,
+  School,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -37,14 +38,17 @@ interface NavItem {
 export const wrapClass = 'mx-auto w-full max-w-[1120px] px-5 sm:px-6 lg:px-10'
 
 /**
- * Menu hanya berisi halaman yang sudah ada (DESIGN.md 4.1). Halaman kelola data admin belum dibangun,
- * jadi tidak muncul di menu.
+ * Menu hanya berisi halaman yang sudah ada (DESIGN.md 4.1). Dari halaman kelola data admin baru Kelas yang
+ * dibangun; halaman lain muncul di menu setelah selesai.
  */
 function useNavItems(role: Role): NavItem[] {
   const { dict } = useLanguage()
   switch (role) {
     case 'ADMIN':
-      return [{ href: '/dashboard/admin', label: dict.nav.dashboard, icon: House }]
+      return [
+        { href: '/dashboard/admin', label: dict.nav.dashboard, icon: House },
+        { href: '/admin/classes', label: dict.nav.classes, icon: School },
+      ]
     case 'TEACHER':
       return [
         { href: '/dashboard/teacher', label: dict.nav.dashboard, icon: House },

@@ -242,7 +242,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-ADM-03 | Kelola data siswa + penempatan kelas | M | Belum | Sama seperti di atas |
 | FR-ADM-04 | Kelola data orang tua + hubungkan ke siswa [Turunan untuk penghubungan] | M | Belum | Tabel `ParentStudent` sudah ada, belum ada UI/API |
 | FR-ADM-05 | Kelola data mata pelajaran | M | Belum | `Subject` wajib terikat ke satu kelas |
-| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Belum | Seed sudah memakai VII-A, VIII-A, IX-A (`gradeLevel` 7-9); halaman dan validasi belum ada |
+| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Sebagian | `feat/admin-kelas`: halaman `/admin/classes` dan API kelas admin; tingkat hanya VII, VIII, IX (selain itu 400), kelas kembar di tahun ajaran yang sama 409, hapus hanya kelas kosong (KT-26). Penempatan siswa dan penetapan mapel yang memakai daftar kelas menyusul (FR-ADM-03, FR-ADM-05) |
 | FR-GRU-01 | Login Guru | M | Selesai | |
 | FR-GRU-02 | Kelola materi (dokumen/video/teks) | M | Sebagian | Daftar, lihat, dan buat materi berjalan (B1 diperbaiki di `fix/api-foundation`, masukan divalidasi zod). Tidak ada edit, hapus, maupun unggah file |
 | FR-GRU-03 | Buat dan kelola tugas | M | Selesai | Buat, ubah, nonaktifkan, dan hapus, divalidasi di server dan hanya untuk mapel yang diampu (`fix/validasi-tugas`, `feat/kelola-tugas`). Guru bisa melampirkan satu berkas (KT-24, `feat/unggah-berkas`). Tugas yang sudah dikumpulkan siswa hanya bisa dinonaktifkan; nilai maksimal dan cara pengumpulannya tetap bisa diubah (KT-25) |

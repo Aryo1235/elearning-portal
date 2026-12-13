@@ -166,7 +166,7 @@ Sidebar biru gelap diganti sidebar **terang**, ditambah header di atas area isi:
 
 - **Sidebar (1024px ke atas):** lebar 248px, menempel di kiri, latar `surface`, garis rambut `rule` 1px di kanan. Tanpa bayangan.
   - Atas: tanda inisial dan nama "Science EduFun" setinggi 64px, dipisah garis rambut, sejajar dengan header.
-  - Tengah: item halaman 16px 500 `ink`, tinggi 44px, radius 8: **Beranda, Materi, Tugas, Kuis, Nilai**. Hanya halaman yang sudah ada (admin saat ini hanya Beranda). Setiap item diawali ikonnya (bagian 8).
+  - Tengah: item halaman 16px 500 `ink`, tinggi 44px, radius 8: **Beranda, Materi, Tugas, Kuis, Nilai**. Hanya halaman yang sudah ada (admin saat ini Beranda dan Kelas). Setiap item diawali ikonnya (bagian 8).
   - Item aktif: isi `secondary` (mustard) dengan teks `ink` (4,51:1) dan `aria-current="page"`. Hover item lain: latar `paper`. Tidak ada garis warna di tepi kiri.
   - Bawah: nama pengguna, role (`muted`), dan tombol "Keluar", dipisah garis rambut.
 - **Header:** tinggi 64px, latar `paper`, garis rambut `rule` di bawah, menempel di atas area isi (`position: sticky`). Tanpa bayangan, tanpa blur.
@@ -327,7 +327,7 @@ Ikon dipakai di tempat berikut, satu makna per ikon dan sama di semua role:
 
 | Tempat | Ikon |
 |---|---|
-| Menu sidebar | Beranda `House`, Materi `BookOpen`, Tugas `ClipboardList`, Kuis `ListChecks`, Nilai `BarChart3` |
+| Menu sidebar | Beranda `House`, Materi `BookOpen`, Tugas `ClipboardList`, Kuis `ListChecks`, Nilai `BarChart3`, Kelas (admin) `School` |
 | Judul blok fokus (mustard) | tugas berikutnya `ClipboardList`, kuis berikutnya `ListChecks`, semua beres `CircleCheck`, pengumpulan guru `ClipboardCheck`, admin `UsersRound` |
 | Tombol buat (guru) | `Plus` di depan "Buat tugas", "Buat kuis", "Tambah materi" |
 | Field login | `Mail` di field email, `LockKeyhole` di field kata sandi, tombol ikon `Eye` / `EyeOff` untuk menampilkan kata sandi |
