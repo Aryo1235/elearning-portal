@@ -11,3 +11,12 @@ export const NO_NUL_MESSAGE = 'Text contains an invalid character'
  * berakhir 500. Dipakai sebagai `.refine(isWellFormedText, NO_NUL_MESSAGE)`.
  */
 export const isWellFormedText = (value: string) => value.isWellFormed()
+
+/**
+ * Merapikan nama sebelum divalidasi dan dibandingkan dengan nama lain: bentuk Unicode NFC, karakter format tak
+ * terlihat (zero-width space, BOM, soft hyphen, tanda arah teks; kategori Cf) dibuang, dan semua jenis spasi
+ * (termasuk NBSP dan spasi ganda) disatukan menjadi satu spasi biasa. Tanpa ini "IPA" dan "IPA​" atau
+ * "Bahasa  Arab" dan "Bahasa Arab" lolos cek nama kembar. Dipakai sebagai `z.preprocess(normalizeName, ...)`.
+ */
+export const normalizeName = (value: unknown) =>
+  typeof value === 'string' ? value.normalize('NFC').replace(/\p{Cf}/gu, '').replace(/\s+/g, ' ').trim() : value

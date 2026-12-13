@@ -38,3 +38,13 @@ export const CLASS_LIMITS = {
   /** Tingkat MTs: VII, VIII, IX disimpan sebagai 7, 8, 9 (KT-07 a). */
   gradeLevels: [7, 8, 9],
 } as const
+
+/** Batas isian mata pelajaran (FR-ADM-05), dipakai bersama oleh skema zod di server dan form admin. */
+export const SUBJECT_LIMITS = {
+  name: 100,
+  description: 500,
+  /** KKM per mapel, skala 0-100 (KT-13). 75 adalah angka sementara sampai sekolah memberi angka resmi. */
+  minKkm: 0,
+  maxKkm: 100,
+  defaultKkm: 75,
+} as const

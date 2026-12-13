@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
-import { findWritableSubject } from '@/lib/ownership'
+import { lockWritableSubject } from '@/lib/ownership'
 import { createMaterialSchema } from '@/lib/schemas/material'
 
 const materialInclude = {
@@ -38,25 +38,28 @@ export async function POST(request: Request) {
   const input = parsed.data
 
   try {
-    const subject = await findWritableSubject(user, input.subjectId)
-    if (!subject) {
+    // Mapel dibaca dan materi disimpan dalam satu transaksi dengan baris mapel terkunci (lockWritableSubject).
+    const material = await prisma.$transaction(async (tx) => {
+      const subject = await lockWritableSubject(tx, user, input.subjectId)
+      if (!subject) return null
+      return tx.material.create({
+        data: {
+          title: input.title,
+          description: input.description,
+          content: input.content,
+          fileUrl: input.fileUrl,
+          fileType: input.fileType,
+          status: input.status,
+          subjectId: subject.id,
+          classId: subject.classId,
+          teacherId: user.id,
+        },
+        include: materialInclude,
+      })
+    })
+    if (!material) {
       return jsonError(403, 'You do not have permission to create materials for this subject')
     }
-
-    const material = await prisma.material.create({
-      data: {
-        title: input.title,
-        description: input.description,
-        content: input.content,
-        fileUrl: input.fileUrl,
-        fileType: input.fileType,
-        status: input.status,
-        subjectId: subject.id,
-        classId: subject.classId,
-        teacherId: user.id,
-      },
-      include: materialInclude,
-    })
 
     return NextResponse.json(material, { status: 201 })
   } catch (error) {

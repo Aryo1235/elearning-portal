@@ -9,9 +9,10 @@ import { Row, RowList } from '@/components/ui/rows'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 
 /**
- * Dari halaman kelola data admin (FR-ADM-02 sampai FR-ADM-06), baru kelola kelas yang ada. Blok fokus
- * mengarah ke halaman itu; halaman lain disebut jujur sebagai belum dibangun, tanpa link dan tanpa angka
- * karangan. Jumlah akun per role menyusul bersama API statistik admin (KT-15).
+ * Dari halaman kelola data admin (FR-ADM-02 sampai FR-ADM-06), kelola kelas dan mata pelajaran sudah ada
+ * (keduanya di menu). Blok fokus mengarah ke mata pelajaran, tempat guru pengampu ditetapkan; halaman lain disebut
+ * jujur sebagai belum dibangun, tanpa link dan tanpa angka karangan. Jumlah akun per role menyusul bersama API
+ * statistik admin (KT-15).
  */
 export default function AdminDashboardClient({ user }: { user: ShellUser }) {
   const { dict } = useLanguage()
@@ -21,7 +22,6 @@ export default function AdminDashboardClient({ user }: { user: ShellUser }) {
     { key: 'teachers', title: t.teachers, meta: t.teachersMeta },
     { key: 'students', title: t.students, meta: t.studentsMeta },
     { key: 'parents', title: t.parents, meta: t.parentsMeta },
-    { key: 'subjects', title: t.subjects, meta: t.subjectsMeta },
   ]
 
   return (
@@ -35,8 +35,8 @@ export default function AdminDashboardClient({ user }: { user: ShellUser }) {
         label={t.focusLabel}
         icon={UsersRound}
         action={
-          <Link href="/admin/classes" className={buttonClasses('inverse')}>
-            {t.manageClasses}
+          <Link href="/admin/subjects" className={buttonClasses('inverse')}>
+            {t.manageSubjects}
           </Link>
         }
       >

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
-import { findWritableSubject } from '@/lib/ownership'
+import { lockWritableSubject } from '@/lib/ownership'
 import { questionsCreateData } from '@/lib/quiz-teacher'
 import { gradeExpiredAttempts } from '@/lib/quiz-attempt'
 import { isAttemptExpired } from '@/lib/quiz-time'
@@ -125,26 +125,29 @@ export async function POST(request: Request) {
   const input = parsed.data
 
   try {
-    const subject = await findWritableSubject(user, input.subjectId)
-    if (!subject) {
+    // Mapel dibaca dan kuis disimpan dalam satu transaksi dengan baris mapel terkunci (lockWritableSubject).
+    const quiz = await prisma.$transaction(async (tx) => {
+      const subject = await lockWritableSubject(tx, user, input.subjectId)
+      if (!subject) return null
+      return tx.quiz.create({
+        data: {
+          title: input.title,
+          description: input.description,
+          subjectId: subject.id,
+          classId: subject.classId,
+          teacherId: user.id,
+          timeLimit: input.timeLimit ?? null,
+          // Nilai kuis selalu skala 0-100 (KT-02).
+          maxScore: 100,
+          isActive: true,
+          questions: { create: questionsCreateData(input.questions) },
+        },
+        include: { _count: { select: { questions: true } } },
+      })
+    })
+    if (!quiz) {
       return jsonError(403, 'You do not have permission to create quizzes for this subject')
     }
-
-    const quiz = await prisma.quiz.create({
-      data: {
-        title: input.title,
-        description: input.description,
-        subjectId: subject.id,
-        classId: subject.classId,
-        teacherId: user.id,
-        timeLimit: input.timeLimit ?? null,
-        // Nilai kuis selalu skala 0-100 (KT-02).
-        maxScore: 100,
-        isActive: true,
-        questions: { create: questionsCreateData(input.questions) },
-      },
-      include: { _count: { select: { questions: true } } },
-    })
 
     return NextResponse.json(quiz, { status: 201 })
   } catch (error) {

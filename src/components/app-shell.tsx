@@ -9,6 +9,7 @@ import {
   BookOpen,
   ClipboardList,
   House,
+  Library,
   ListChecks,
   LogOut,
   Menu,
@@ -38,8 +39,8 @@ interface NavItem {
 export const wrapClass = 'mx-auto w-full max-w-[1120px] px-5 sm:px-6 lg:px-10'
 
 /**
- * Menu hanya berisi halaman yang sudah ada (DESIGN.md 4.1). Dari halaman kelola data admin baru Kelas yang
- * dibangun; halaman lain muncul di menu setelah selesai.
+ * Menu hanya berisi halaman yang sudah ada (DESIGN.md 4.1). Dari halaman kelola data admin baru Kelas dan
+ * Mata pelajaran yang dibangun; halaman lain muncul di menu setelah selesai.
  */
 function useNavItems(role: Role): NavItem[] {
   const { dict } = useLanguage()
@@ -48,6 +49,7 @@ function useNavItems(role: Role): NavItem[] {
       return [
         { href: '/dashboard/admin', label: dict.nav.dashboard, icon: House },
         { href: '/admin/classes', label: dict.nav.classes, icon: School },
+        { href: '/admin/subjects', label: dict.nav.subjects, icon: Library },
       ]
     case 'TEACHER':
       return [

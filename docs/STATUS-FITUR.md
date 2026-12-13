@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 14 (`feat/kelola-tugas`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 20 (`feat/admin-mapel`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -15,11 +15,11 @@ Arti status:
 
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
-| Kebutuhan fungsional (FR) | 21 | 5 | 0 | 4 | 30 |
+| Kebutuhan fungsional (FR) | 22 | 5 | 0 | 3 | 30 |
 | Kebutuhan nonfungsional (NFR) | 8 | 7 | 0 | 3 | 18 |
 | Bug lama B1 s.d. B10 | 7 diperbaiki | 2 | 1 masih ada | | 10 |
 | Bug baru B11 s.d. B27 | 15 diperbaiki | | 2 terbuka | | 17 |
-| Skenario uji black box (UJ) | 54 lulus | 3 lulus sebagian | | 22 gagal atau belum bisa diuji | 79 |
+| Skenario uji black box (UJ) | 64 lulus | 2 lulus sebagian | | 13 belum bisa diuji | 79 |
 
 Gambaran singkat:
 
@@ -30,8 +30,8 @@ Gambaran singkat:
 - **Penilaian tugas (langkah 12):** guru membuka daftar pengumpulan per tugas, membaca jawaban, lalu memberi atau mengubah nilai dan umpan balik. Nilai langsung tampil di halaman tugas siswa dan di rekap nilai dengan angka yang sama.
 - **Kelola tugas (langkah 14):** guru mengubah tugas (termasuk tenggat dan lampiran), menonaktifkan, dan menghapusnya. Tugas yang sudah dikumpulkan siswa hanya bisa dinonaktifkan.
 - **Orang tua (langkah 15 sampai 17):** Beranda dengan ringkasan anak, halaman Tugas anak (status dan ketuntasan, lewat tenggat ditandai merah), dan halaman Nilai anak (riwayat per mapel dengan umpan balik guru dan pilihan mapel). Orang tua dengan beberapa anak memilih anak di setiap halaman.
-- **Admin (langkah 19):** halaman Kelas untuk menambah, mengubah, menonaktifkan, dan menghapus kelas VII, VIII, IX.
-- **Yang belum ada sama sekali:** halaman kelola guru, siswa, orang tua, dan mata pelajaran.
+- **Admin (langkah 19 dan 20):** halaman Kelas untuk menambah, mengubah, menonaktifkan, dan menghapus kelas VII, VIII, IX, dan halaman Mata pelajaran untuk mengelola mapel per kelas, menetapkan guru pengampu, dan mengatur KKM.
+- **Yang belum ada sama sekali:** halaman kelola guru, siswa, dan orang tua.
 - **Validasi server:** materi, kuis, dan tugas sudah divalidasi zod (tugas sejak langkah 10, B7 selesai). Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
@@ -44,8 +44,8 @@ Gambaran singkat:
 | FR-ADM-02 | Kelola data guru | **Belum** | Tabel `User` dan `TeacherProfile`. Dashboard admin terus terang menulis bahwa halaman pengelolaan belum tersedia | Halaman dan API kelola guru belum ada (404). Hapus guru yang sudah punya data belajar kini ditolak basis data (B13 diperbaiki, KT-26); API hapus di langkah 21 membalasnya dengan 409 |
 | FR-ADM-03 | Kelola siswa dan penempatan kelas | **Belum** | Relasi siswa-kelas ada di skema dan seed | Halaman, API, pindah kelas, dan filter per kelas belum ada |
 | FR-ADM-04 | Kelola orang tua dan tautan ke siswa | **Belum** | Tabel `ParentStudent` (unik per pasangan), seed menautkan 11 pasangan (`parent1` punya dua anak) | Halaman dan API kelola akun serta tautan belum ada |
-| FR-ADM-05 | Kelola mata pelajaran | **Belum** | Model `Subject` lengkap. Seed: 10 mapel x 3 kelas = 30 baris (KT-08) | Halaman dan API belum ada. Mapel nonaktif tetap muncul di form guru (B19) |
-| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | **Sebagian** | Halaman `/admin/classes` dan API kelas admin (langkah 19): tambah, ubah, nonaktifkan, hapus; tingkat hanya VII, VIII, IX; kelas kembar ditolak; hapus hanya kelas kosong (KT-26) | Kriteria c: kelas tampil di pilihan penempatan siswa dan penetapan mapel, menunggu langkah 20 dan 21 |
+| FR-ADM-05 | Kelola mata pelajaran | **Selesai** | Halaman `/admin/subjects` dan API mapel admin (langkah 20): pilih kelas, tambah, ubah, nonaktifkan, hapus; guru pengampu boleh kosong, KKM 0-100, nama kembar di kelas yang sama ditolak (KT-27); kelas hanya bisa diganti selama mapel kosong; hapus hanya mapel kosong (KT-26). Mapel atau kelas nonaktif tidak muncul di form guru (B19). Seed: 10 mapel x 3 kelas = 30 baris (KT-08 a) | Tidak ada |
+| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | **Sebagian** | Halaman `/admin/classes` dan API kelas admin (langkah 19): tambah, ubah, nonaktifkan, hapus; tingkat hanya VII, VIII, IX; kelas kembar ditolak; hapus hanya kelas kosong (KT-26) | Kriteria c: kelas sudah tampil di pilihan kelas halaman mapel (langkah 20); pilihan penempatan siswa menunggu langkah 21 |
 
 ### 2.2 Guru
 
@@ -103,7 +103,7 @@ Gambaran singkat:
 | NFR-06 | Validasi masukan di server | **Selesai** | Semua endpoint yang menerima body divalidasi zod dengan pesan per field: POST materi, POST dan PATCH kuis, simpan jawaban dan kirim kuis, **POST tugas (langkah 10)**. Body bukan JSON 400. Teks berisi karakter NUL 400 (B27) |
 | NFR-07 | Waktu respons halaman dan API | **Belum** | Belum diukur |
 | NFR-08 | Waktu penilaian otomatis | **Selesai** | Kuis 50 soal: kirim sampai respons nilai 0,09 detik (build produksi lokal) |
-| NFR-09 | Antarmuka responsif | **Sebagian** | Lulus di 320 s.d. 1440 px untuk halaman yang ada, termasuk dashboard orang tua dan halaman kelas admin (`/admin/classes`). Lebar 1920 px dan beranda admin belum diuji |
+| NFR-09 | Antarmuka responsif | **Sebagian** | Lulus di 320 s.d. 1440 px untuk halaman yang ada, termasuk dashboard orang tua, beranda admin, dan halaman kelas serta mapel admin (`/admin/classes`, `/admin/subjects`). Lebar 1920 px belum diuji |
 | NFR-10 | Dwibahasa menyeluruh | **Selesai** (halaman yang ada) | Lihat FR-UMM-01 |
 | NFR-11 | Kode rapi dan terketik | **Sebagian** | `tsc`: 0 error. `eslint src`: 0 error, 0 warning. `npm run lint` gagal karena ikut memeriksa `.kilo` (B26). Belum ada migrasi Prisma |
 | NFR-12 | Integritas data nilai | **Selesai** | Kirim kuis dalam satu transaksi dengan constraint unik (`studentId`, `quizId`). Lima kiriman bersamaan: satu tersimpan, empat 409 |
@@ -208,8 +208,8 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 16 | M2 Orang tua | `feat/dashboard-orang-tua` | 1 | FR-ORT-01, FR-ORT-02 | Selesai (PR #20) |
 | 17 | M2 Orang tua | `feat/orang-tua-tugas-nilai` | 1 | FR-ORT-03, FR-ORT-04 | Selesai (PR #21) |
 | 18 | M4 Admin | `fix/cascade-hapus` | 0,5 | B13, KT-26 | Selesai (PR #22) |
-| 19 | M4 Admin | `feat/admin-kelas` | 1 | FR-ADM-06 | Selesai, menunggu PR |
-| 20 | M4 Admin | `feat/admin-mapel` | 1 | FR-ADM-05, B19 | Belum mulai |
+| 19 | M4 Admin | `feat/admin-kelas` | 1 | FR-ADM-06 | Selesai (PR #23) |
+| 20 | M4 Admin | `feat/admin-mapel` | 1 | FR-ADM-05, B19 | Selesai, menunggu PR |
 | 21 | M4 Admin | `feat/admin-akun` | 2 | FR-ADM-02, FR-ADM-03 | Belum mulai |
 | 22 | M4 Admin | `feat/admin-tautan-orang-tua` | 0,5 | FR-ADM-04 | Belum mulai |
 | 23 | M4 Admin | `feat/admin-statistik` | 0,5 | KT-15 | Belum mulai |
@@ -482,13 +482,17 @@ Hasil: diuji di browser pada 1280, 390, dan 320 px dalam dua bahasa, tanpa geser
 
 #### Langkah 20. `feat/admin-mapel`
 
-Butuh: KT-08.
+Butuh: KT-08. Keputusan: KT-08 a) (9 Des 2026), KT-27 a) (13 Des 2026).
 
-- [ ] Halaman `/admin/subjects`: nama, kelas, guru pengampu
-- [ ] Mapel dan kelas nonaktif tidak muncul di form guru (B19)
-- [ ] Hapus mapel yang sudah punya materi, tugas, kuis, atau nilai ditolak 409 lewat `isDeleteBlocked` (KT-26)
+- [x] Halaman `/admin/subjects`: pilih kelas (`?kelas=<id>`), lalu mapel kelas itu dengan nama, deskripsi, guru pengampu, dan KKM; tambah, ubah, nonaktifkan, hapus lewat dialog
+- [x] Mapel dan kelas nonaktif tidak muncul di form guru (B19), dan guru tidak bisa membuat materi, tugas, atau kuis baru untuknya (POST 403); yang sudah ada tetap tersimpan, dan tugas serta kuis tetap bisa diubah pembuatnya
+- [x] Hapus mapel yang sudah punya materi, tugas, kuis, atau nilai ditolak 409 (dihitung setelah baris mapel dikunci, cadangan `isDeleteBlocked`) (KT-26)
+- [x] Menu admin di sidebar: Beranda, Kelas, Mata pelajaran. Blok fokus Beranda admin mengarah ke Kelola mata pelajaran
+- [x] Tambahan sesuai KT-27: guru pengampu boleh kosong, KKM 0-100 diubah admin, nama yang sama di kelas yang sama ditolak 409. Kelas mapel hanya bisa diganti selama mapel belum punya materi, tugas, kuis, atau nilai
 
 Uji: UJ-14, UJ-15.
+
+Hasil: diuji di browser pada 1280, 390, dan 320 px dalam dua bahasa, tanpa geser ke samping dan tanpa galat di konsol. UJ-14: Prakarya di VII-A dengan guru `teacher1` tersimpan dan langsung muncul di GET `/api/teacher/data` milik `teacher1` (IPA sudah ada di VII-A pada data demo, jadi IPA ditolak 409 sebagai kembar). UJ-15: nama kosong atau spasi saja ditolak 400 dan tidak tersimpan. Negatif lain: KKM 101, -1, 75,5, "75", dan null (400); deskripsi 501 karakter (400); kelas tidak ada atau nonaktif dan guru tidak ada atau nonaktif (400); karakter UTF-16 rusak (400); JSON rusak dan body berupa array (400); id bukan UUID atau tidak ada (404); tanpa login 401; guru dan siswa 403. PATCH: ganti guru, lepas guru, ubah KKM, ganti nama huruf besar-kecil sendiri (200); ganti nama ke IPA (409); pindah kelas mapel kosong (200), ke kelas nonaktif (400), dan mapel IPA VII-A yang punya 7 materi, tugas, atau kuis dan 2 nilai (409 `class_locked`). Guru nonaktif yang sudah tersimpan tetap boleh saat field lain diubah. Mapel dinonaktifkan langsung hilang dari pilihan `teacher1` dan POST materi untuknya 403. Hapus IPA VII-A 409 beserta jumlahnya. KKM IPA VII-A diubah ke 90 langsung terbaca di GET `/api/grades` milik `student1`, lalu dikembalikan ke 75. Uji bersamaan: 20 kali ubah dan hapus bersamaan hanya 200 atau 404; 8 tambah mapel dengan nama sama sekaligus menghasilkan satu 201 dan tujuh 409. Diklik di browser: pilih kelas, kelas tanpa mapel, tambah (form kosong, KKM 101, nama kembar, berhasil), tambah ke kelas lain (halaman pindah ke kelas itu), lepas guru dan nonaktifkan (baris pindah kelompok), simpan tanpa perubahan, pindah kelas mapel kosong, mapel berisi data (kelas terkunci, tanpa tombol hapus), Escape, batal hapus, hapus lewat keyboard, galat memuat dengan Muat ulang, keadaan tanpa kelas dengan tautan ke halaman Kelas, dan tautan Beranda admin. Fokus kembali ke tombol pembuka atau ke baris mapel yang diubah; setelah mapel dihapus fokus pindah ke "Tambah mapel". Perbaikan dari review multi-agen, diuji ulang: POST materi, kuis, dan tugas guru kini membaca mapel dan menyimpan data dalam satu transaksi dengan baris mapel terkunci (`lockWritableSubject`). Diuji dengan menahan kunci di psql: guru menyimpan lebih dulu lalu admin memindah kelas mapel kosong, hasilnya guru 201 dan admin 409 `class_locked`, materi dan mapel tetap di VII-A; admin memindah lebih dulu, tugas tersimpan di kelas baru (VIII-A) sama dengan mapelnya; admin menghapus lebih dulu, materi, kuis, dan tugas guru dijawab 403 (bukan 500); guru lebih dulu lalu admin menghapus, admin 409 `in_use`. Nama mapel dirapikan sebelum dibandingkan (spasi ganda, NBSP, zero-width, soft hyphen), jadi `IPA` dengan zero-width dan `Bahasa  Arab` ditolak 409 sebagai kembar dan nama tersimpan rapi. Di form, kelas atau guru yang menjadi nonaktif saat dialog terbuka tampil "(nonaktif)" sesuai yang dikirim, dan kelas yang terhapus kembali ke "Pilih kelas". Setelah 409 `class_locked` pilihan kelas langsung terkunci, tombol hapus hilang, dan simpan berikutnya hanya mengirim KKM yang diubah. KKM satu digit tampil 5, bukan 05. Saat semua kelas nonaktif, tombol "Tambah mapel" disembunyikan dan halaman menampilkan catatan dengan tautan ke halaman Kelas (390 dan 320 px tanpa geser ke samping). Data uji dihapus lagi.
 
 #### Langkah 21. `feat/admin-akun`
 
@@ -556,6 +560,7 @@ Bisa dikerjakan kapan saja.
 | 11 Des 2026 | KT-25 tugas yang sudah dikumpulkan siswa tidak bisa dihapus, hanya dinonaktifkan |
 | 12 Des 2026 | KT-23 satu orang tua boleh terhubung ke banyak anak, dan satu anak boleh punya beberapa akun orang tua. Skema `ParentStudent` tidak berubah |
 | 12 Des 2026 | KT-25 nilai maksimal dan cara pengumpulan tetap bisa diubah setelah ada pengumpulan. Angka nilai yang sudah diberikan tetap dan persentasenya dihitung ulang; nilai maksimal tidak boleh di bawah nilai tertinggi yang sudah diberikan. Jawaban yang sudah masuk tetap sah. Tenggat yang dimundurkan menghapus tanda Terlambat, tenggat yang dimajukan tidak menambahnya |
+| 13 Des 2026 | KT-26 data induk (guru, siswa, kelas, mapel, tugas, kuis) yang sudah punya data belajar tidak bisa dihapus, hanya dinonaktifkan; hapus permanen hanya untuk data yang masih kosong. KT-27 guru pengampu mapel boleh kosong, admin mengubah KKM 0-100 di form mapel, nama mapel yang sama di kelas yang sama ditolak |
 | 9 Des 2026 | KT-13 KKM dipakai, disimpan per mapel. Belum ada angka nasional (KKM/KKTP ditetapkan tiap sekolah), jadi semua mapel diisi 75 sebagai angka sementara sampai MTs Persis 1 Bogor memberi angka resmi. Nilai huruf A/B/C/D tidak dipakai |
 
 ### 7.2 Masih ditunggu
@@ -565,15 +570,16 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 | Dibutuhkan sebelum | Keputusan |
 |---|---|
 | M5 Materi | Video materi lewat link saja (usulan, bagian dari KT-09) |
-| M4 Admin | KT-18 kelas wajib saat buat siswa. KT-22 akun dibuat admin. Usulan baru: hapus atau hanya nonaktifkan akun, kelas, dan mapel. Usulan baru: admin boleh mengganti password akun lain |
+| M4 Admin | KT-18 kelas wajib saat buat siswa. KT-22 akun dibuat admin. Usulan baru: admin boleh mengganti password akun lain |
 | Kapan saja | B12: rotasi `NEXTAUTH_SECRET` dan password DB, lalu hapus `elearning-portal.zip` dari repo |
 
 ## 8. Hasil uji black box saat ini
 
 Dari 79 skenario di SRS bagian 8:
 
-- **Lulus (62):**
+- **Lulus (64):**
   - UJ-01 s.d. 04: login admin.
+  - UJ-14, 15: tambah mapel yang langsung muncul di pilihan guru pengampu, mapel tanpa nama ditolak (langkah 20).
   - UJ-16, 17: tambah kelas tingkat VIII, tingkat di luar VII-IX ditolak 400 (langkah 19).
   - UJ-18, 19: login guru.
   - UJ-22, 23, 25: validasi judul materi, mapel yang tidak diampu, materi Draf tidak tampil ke siswa.
@@ -600,4 +606,4 @@ Dari 79 skenario di SRS bagian 8:
   - UJ-77: orang tua ditolak di API.
   - UJ-78, 79: logout dari dashboard mana pun, tombol Back setelah logout.
 - **Lulus sebagian (2):** UJ-50 (berkas di atas 50 MB ditolak dengan pesan ukuran; `.exe` diterima karena jenis berkas tidak dibatasi, KT-09) dan UJ-32 (kuis tanpa soal ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris, bukan "Minimal satu soal").
-- **Belum bisa diuji (15):** UJ-05 s.d. 15, kelola akun, penempatan siswa, tautan orang tua, dan mapel oleh admin (langkah 20 sampai 22); UJ-24, ubah dan hapus materi (langkah 24); UJ-20, 21, 45, materi video dan dokumen (langkah 25). Penyebabnya fitur belum ada.
+- **Belum bisa diuji (13):** UJ-05 s.d. 13, kelola akun, penempatan siswa, dan tautan orang tua oleh admin (langkah 21 dan 22); UJ-24, ubah dan hapus materi (langkah 24); UJ-20, 21, 45, materi video dan dokumen (langkah 25). Penyebabnya fitur belum ada.
