@@ -294,3 +294,40 @@ export interface AdminClass {
   isActive: boolean
   counts: { students: number; subjects: number; content: number }
 }
+
+/** Mapel di halaman kelola mapel admin (FR-ADM-05). `teacherId` mengacu ke TeacherProfile.id (B3). */
+export interface AdminSubject {
+  id: string
+  name: string
+  description: string | null
+  kkm: number
+  isActive: boolean
+  classId: string
+  teacherId: string | null
+  /** Jumlah data yang membuat mapel tidak bisa dihapus atau dipindah kelas (KT-26). */
+  counts: { content: number; grades: number }
+}
+
+/** Pilihan kelas di halaman mapel admin. */
+export interface AdminSubjectClass {
+  id: string
+  name: string
+  gradeLevel: number
+  academicYear: string
+  isActive: boolean
+}
+
+/** Pilihan guru pengampu: `id` adalah TeacherProfile.id; akun nonaktif tidak bisa dipilih untuk mapel baru. */
+export interface AdminTeacherOption {
+  id: string
+  name: string
+  email: string
+  isActive: boolean
+}
+
+/** GET /api/admin/subjects: semua mapel beserta pilihan kelas dan guru untuk form. */
+export interface AdminSubjectsData {
+  subjects: AdminSubject[]
+  classes: AdminSubjectClass[]
+  teachers: AdminTeacherOption[]
+}

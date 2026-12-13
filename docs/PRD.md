@@ -241,8 +241,8 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-ADM-02 | Kelola data guru (CRUD) | M | Belum | Tidak ada halaman `/admin/*` dan tidak ada endpoint |
 | FR-ADM-03 | Kelola data siswa + penempatan kelas | M | Belum | Sama seperti di atas |
 | FR-ADM-04 | Kelola data orang tua + hubungkan ke siswa [Turunan untuk penghubungan] | M | Belum | Tabel `ParentStudent` sudah ada, belum ada UI/API |
-| FR-ADM-05 | Kelola data mata pelajaran | M | Belum | `Subject` wajib terikat ke satu kelas |
-| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Sebagian | `feat/admin-kelas`: halaman `/admin/classes` dan API kelas admin; tingkat hanya VII, VIII, IX (selain itu 400), kelas kembar di tahun ajaran yang sama 409, hapus hanya kelas kosong (KT-26). Penempatan siswa dan penetapan mapel yang memakai daftar kelas menyusul (FR-ADM-03, FR-ADM-05) |
+| FR-ADM-05 | Kelola data mata pelajaran | M | Selesai | `feat/admin-mapel`: halaman `/admin/subjects` dan API mapel admin; mapel per kelas (KT-08 a), guru pengampu boleh kosong, KKM 0-100 diubah admin, nama kembar di kelas yang sama ditolak (KT-27); hapus hanya mapel kosong (KT-26) |
+| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Sebagian | `feat/admin-kelas`: halaman `/admin/classes` dan API kelas admin; tingkat hanya VII, VIII, IX (selain itu 400), kelas kembar di tahun ajaran yang sama 409, hapus hanya kelas kosong (KT-26). Penetapan mapel per kelas sudah ada (FR-ADM-05, `feat/admin-mapel`); penempatan siswa menyusul (FR-ADM-03) |
 | FR-GRU-01 | Login Guru | M | Selesai | |
 | FR-GRU-02 | Kelola materi (dokumen/video/teks) | M | Sebagian | Daftar, lihat, dan buat materi berjalan (B1 diperbaiki di `fix/api-foundation`, masukan divalidasi zod). Tidak ada edit, hapus, maupun unggah file |
 | FR-GRU-03 | Buat dan kelola tugas | M | Selesai | Buat, ubah, nonaktifkan, dan hapus, divalidasi di server dan hanya untuk mapel yang diampu (`fix/validasi-tugas`, `feat/kelola-tugas`). Guru bisa melampirkan satu berkas (KT-24, `feat/unggah-berkas`). Tugas yang sudah dikumpulkan siswa hanya bisa dinonaktifkan; nilai maksimal dan cara pengumpulannya tetap bisa diubah (KT-25) |
@@ -456,7 +456,7 @@ Metrik dampak di sekolah, seperti waktu rekap nilai guru atau tingkat ketepatan 
 
 ### 11.3 Pertanyaan terbuka
 
-Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-23). Tabel ini memuat keputusan yang paling berdampak ke PRD, dengan ID, opsi, dan huruf opsi yang sama. KT-16 s.d. KT-23 (masa sesi, target kinerja, penempatan kelas, isian tugas BOTH, batas waktu kuis, perubahan kuis, pendaftaran akun, relasi orang tua-siswa) hanya dirinci di SRS. Kolom terakhir menunjukkan bagian PRD yang terdampak.
+Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-27). Tabel ini memuat keputusan yang paling berdampak ke PRD, dengan ID, opsi, dan huruf opsi yang sama. KT-16 s.d. KT-23 (masa sesi, target kinerja, penempatan kelas, isian tugas BOTH, batas waktu kuis, perubahan kuis, pendaftaran akun, relasi orang tua-siswa) hanya dirinci di SRS. Kolom terakhir menunjukkan bagian PRD yang terdampak.
 
 | ID | Topik | Opsi | Rekomendasi sementara [Usulan] | Terdampak di PRD |
 |---|---|---|---|---|

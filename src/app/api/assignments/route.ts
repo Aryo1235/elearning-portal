@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
 import { attachmentFolder } from '@/lib/assignment-submission'
-import { findWritableSubject } from '@/lib/ownership'
+import { findWritableSubject, lockWritableSubject } from '@/lib/ownership'
 import { createAssignmentSchema } from '@/lib/schemas/assignment'
 import { StorageNotConfigured, checkUploadedFile } from '@/lib/storage'
 
@@ -126,21 +126,30 @@ export async function POST(request: Request) {
       attachmentUrl = checked.url
     }
 
-    const assignment = await prisma.assignment.create({
-      data: {
-        title: input.title,
-        description: input.description,
-        instructions: input.instructions,
-        attachmentUrl,
-        subjectId: subject.id,
-        classId: subject.classId,
-        teacherId: user.id,
-        deadline: input.deadline,
-        maxScore: input.maxScore,
-        submissionType: input.submissionType,
-        isActive: true,
-      },
+    // Pemeriksaan di atas memberi 403 lebih awal. Mapel dibaca ulang dan tugas disimpan dalam satu transaksi dengan
+    // baris mapel terkunci (lockWritableSubject); cek berkas lewat jaringan sengaja di luar transaksi.
+    const assignment = await prisma.$transaction(async (tx) => {
+      const locked = await lockWritableSubject(tx, user, input.subjectId)
+      if (!locked) return null
+      return tx.assignment.create({
+        data: {
+          title: input.title,
+          description: input.description,
+          instructions: input.instructions,
+          attachmentUrl,
+          subjectId: locked.id,
+          classId: locked.classId,
+          teacherId: user.id,
+          deadline: input.deadline,
+          maxScore: input.maxScore,
+          submissionType: input.submissionType,
+          isActive: true,
+        },
+      })
     })
+    if (!assignment) {
+      return jsonError(403, 'You do not have permission to create assignments for this subject')
+    }
 
     return NextResponse.json(assignment, { status: 201 })
   } catch (error) {

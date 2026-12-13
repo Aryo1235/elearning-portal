@@ -256,7 +256,7 @@ Keterangan kolom:
 | Prakondisi | Admin login; kelas dan guru tersedia |
 | Alur utama | 1) Buka halaman mata pelajaran. 2) Isi nama, deskripsi, kelas, guru pengampu. 3) Simpan |
 | Kriteria penerimaan | a) Mapel baru muncul di pilihan mapel guru pengampu saat membuat materi, tugas, kuis. b) Nama kosong ditolak. c) Mapel yang dinonaktifkan tidak muncul di pilihan guru |
-| Status | **Belum**. Tidak ada `/admin/subjects` (tautan di `client-page.tsx:99`) maupun endpoint. Catatan skema: `Subject` wajib terikat ke satu `classId` (KT-08) |
+| Status | **Selesai** (`feat/admin-mapel`). Halaman `/admin/subjects` (menu Mata pelajaran admin) memilih kelas lewat `?kelas=<id>` dan menampilkan mapel kelas itu, aktif lalu nonaktif, dengan KKM, guru pengampu, dan jumlah materi, tugas, dan kuis. Admin menambah, mengubah, menonaktifkan, dan menghapus mapel lewat dialog: nama, deskripsi, kelas, guru pengampu (boleh kosong), dan KKM 0-100 (KT-27, KT-13). API `/api/admin/subjects` dan `/api/admin/subjects/[id]` (ADMIN saja): nama kosong ditolak 400 (kriteria b, UJ-15); mapel baru langsung muncul di pilihan mapel guru pengampu (kriteria a, UJ-14); mapel nonaktif, atau mapel di kelas nonaktif, tidak muncul di pilihan guru, dan guru tidak bisa membuat materi, tugas, atau kuis baru untuknya (POST 403); yang sudah ada tetap tersimpan, dan tugas serta kuis tetap bisa diubah pembuatnya (kriteria c, B19). Hanya kelas aktif dan akun guru aktif yang bisa dipilih. Nama yang sama di kelas yang sama ditolak 409; nama dirapikan dulu (spasi ganda, NBSP, dan karakter tak terlihat), jadi variasi seperti itu juga dianggap kembar. Kelas hanya bisa diganti selama mapel belum punya materi, tugas, kuis, atau nilai (409 `class_locked`), karena data itu menyimpan kelasnya sendiri. Guru yang menyimpan materi, tugas, atau kuis mengunci baris mapel yang sama, jadi kelas yang tersimpan selalu sama dengan kelas mapelnya walau admin memindah atau menghapus mapel pada saat yang sama. Mengganti guru tidak memindah data lama: materi, tugas, dan kuis tetap milik guru pembuatnya. Hapus hanya untuk mapel tanpa materi, tugas, kuis, dan nilai (KT-26); mapel lain dibalas 409 dan hanya bisa dinonaktifkan. Catatan skema: `Subject` terikat ke satu `classId` (KT-08 a) |
 
 #### FR-ADM-06 Kelola Data Tingkat Kelas VII, VIII, IX
 
@@ -269,7 +269,7 @@ Keterangan kolom:
 | Prakondisi | Admin login |
 | Alur utama | 1) Buka halaman kelas. 2) Isi nama kelas (misal "VII-A"), pilih tingkat, isi tahun ajaran. 3) Simpan |
 | Kriteria penerimaan | a) Pilihan tingkat hanya VII, VIII, IX (disimpan sebagai 7, 8, 9). b) Nilai tingkat di luar itu ditolak oleh server. c) Kelas tampil di pilihan penempatan siswa dan penetapan mapel |
-| Status | **Sebagian** (`feat/admin-kelas`). Halaman `/admin/classes` (menu Kelas admin) menampilkan kelas aktif dan nonaktif dengan tingkat VII, VIII, IX, tahun ajaran, jumlah siswa, dan jumlah mapel; admin menambah, mengubah, menonaktifkan, dan menghapus kelas lewat dialog. API `/api/admin/classes` dan `/api/admin/classes/[id]` (ADMIN saja): tingkat selain 7, 8, 9 ditolak 400 (kriteria a dan b, UJ-16, UJ-17), tahun ajaran harus dua tahun berurutan (mis. 2026/2027), dan nama kelas yang sama di tahun ajaran yang sama ditolak 409 (sejalan dengan email duplikat di FR-ADM-02). Hapus hanya untuk kelas tanpa siswa, mapel, materi, tugas, dan kuis (KT-26); kelas lain dibalas 409 dan hanya bisa dinonaktifkan. Kelas nonaktif tidak muncul di pilihan kelas guru. Kriteria c) menunggu halaman penempatan siswa (FR-ADM-03) dan penetapan mapel (FR-ADM-05), yang akan memakai daftar kelas ini |
+| Status | **Sebagian** (`feat/admin-kelas`). Halaman `/admin/classes` (menu Kelas admin) menampilkan kelas aktif dan nonaktif dengan tingkat VII, VIII, IX, tahun ajaran, jumlah siswa, dan jumlah mapel; admin menambah, mengubah, menonaktifkan, dan menghapus kelas lewat dialog. API `/api/admin/classes` dan `/api/admin/classes/[id]` (ADMIN saja): tingkat selain 7, 8, 9 ditolak 400 (kriteria a dan b, UJ-16, UJ-17), tahun ajaran harus dua tahun berurutan (mis. 2026/2027), dan nama kelas yang sama di tahun ajaran yang sama ditolak 409 (sejalan dengan email duplikat di FR-ADM-02). Hapus hanya untuk kelas tanpa siswa, mapel, materi, tugas, dan kuis (KT-26); kelas lain dibalas 409 dan hanya bisa dinonaktifkan. Kelas nonaktif tidak muncul di pilihan kelas guru. Kriteria c): penetapan mapel per kelas sudah ada di halaman mapel (FR-ADM-05, `feat/admin-mapel`); penempatan siswa (FR-ADM-03) menyusul di langkah 21 |
 
 ### 3.2 Guru
 
@@ -595,9 +595,9 @@ Keterangan kolom:
 
 | Status | Jumlah | ID |
 |---|---|---|
-| Selesai | 21 | FR-ADM-01, FR-GRU-01, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-03, FR-SIS-04, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-ORT-02, FR-ORT-03, FR-ORT-04, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
+| Selesai | 22 | FR-ADM-01, FR-ADM-05, FR-GRU-01, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-03, FR-SIS-04, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-ORT-02, FR-ORT-03, FR-ORT-04, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
 | Sebagian | 5 | FR-ADM-06, FR-GRU-02, FR-GRU-08, FR-SIS-02, FR-UMM-03 |
-| Belum | 4 | FR-ADM-02 s.d. FR-ADM-05 |
+| Belum | 3 | FR-ADM-02 s.d. FR-ADM-04 |
 
 ---
 
@@ -711,7 +711,7 @@ Sumber kebenaran: `prisma/schema.prisma`. Basis data PostgreSQL; nama tabel fisi
 
 Keterangan kolom Kunci: PK = primary key, FK = foreign key, UQ = unik, IX = berindeks. Cascade, SetNull, dan Restrict adalah aturan `onDelete` relasinya.
 
-Aturan hapus (KT-26, `fix/cascade-hapus`): relasi ke data belajar (materi, tugas, kuis, pengumpulan, jawaban kuis, nilai) dan relasi mapel ke kelas memakai Restrict, jadi basis data menolak menghapus guru, siswa, kelas, mapel, tugas, atau kuis yang masih punya data itu. Kelas yang masih punya mapel juga ditolak; mapel yang masih kosong dihapus lebih dulu, atau kelasnya dinonaktifkan. Record seperti itu hanya bisa dinonaktifkan (`isActive`), dan API hapus membalas 409 dengan saran menonaktifkan (`isDeleteBlocked` di `src/lib/delete-guard.ts`; dipakai hapus tugas, kuis, dan kelas sejak `feat/admin-kelas`, API hapus admin lain menyusul di langkah 20 dan 21). Cascade hanya dipakai untuk bagian dari record yang sama: profil milik akun, soal dan opsi milik kuis, jawaban kuis milik pengumpulan, dan tautan orang tua-anak (akun orang tua boleh dihapus; yang hilang hanya tautannya). Relasi siswa-kelas (M:N implisit) selalu Cascade di Prisma, jadi API hapus kelas (FR-ADM-06) menghitung siswanya sendiri setelah baris kelas dikunci (`FOR UPDATE`) dan menolak kelas yang masih punya siswa dengan 409.
+Aturan hapus (KT-26, `fix/cascade-hapus`): relasi ke data belajar (materi, tugas, kuis, pengumpulan, jawaban kuis, nilai) dan relasi mapel ke kelas memakai Restrict, jadi basis data menolak menghapus guru, siswa, kelas, mapel, tugas, atau kuis yang masih punya data itu. Kelas yang masih punya mapel juga ditolak; mapel yang masih kosong dihapus lebih dulu, atau kelasnya dinonaktifkan. Record seperti itu hanya bisa dinonaktifkan (`isActive`), dan API hapus membalas 409 dengan saran menonaktifkan (`isDeleteBlocked` di `src/lib/delete-guard.ts`; dipakai hapus tugas, kuis, kelas (`feat/admin-kelas`), dan mapel (`feat/admin-mapel`); API hapus akun menyusul di langkah 21). Cascade hanya dipakai untuk bagian dari record yang sama: profil milik akun, soal dan opsi milik kuis, jawaban kuis milik pengumpulan, dan tautan orang tua-anak (akun orang tua boleh dihapus; yang hilang hanya tautannya). Relasi siswa-kelas (M:N implisit) selalu Cascade di Prisma, jadi API hapus kelas (FR-ADM-06) menghitung siswanya sendiri setelah baris kelas dikunci (`FOR UPDATE`) dan menolak kelas yang masih punya siswa dengan 409.
 
 ### 5.1 Kamus Data
 
@@ -793,11 +793,11 @@ Tabel ini tidak tertulis di `schema.prisma` tetapi ada di basis data dan harus m
 | Field | Tipe | Null | Default | Kunci | Keterangan |
 |---|---|---|---|---|---|
 | id | String | Tidak | uuid() | PK | |
-| name | String | Tidak | | | Mis. "IPA" |
-| description | String | Ya | | | |
-| classId | String | Tidak | | FK Class.id, Restrict, IX | **[Sesuaikan]** Mapel terikat ke satu kelas (KT-08) |
-| teacherId | String | Ya | | FK TeacherProfile.id, SetNull, IX | Guru pengampu. Mengacu ke `TeacherProfile.id`, berbeda dengan tabel lain (B3) |
-| kkm | Int | Tidak | 75 | | KKM mapel, skala 0-100 (KT-13). 75 adalah angka sementara [Asumsi] sampai sekolah memberi angka resmi per mapel |
+| name | String | Tidak | | | Mis. "IPA". Nama yang sama di kelas yang sama ditolak API admin (409, tanpa membedakan huruf besar dan kecil; KT-27) |
+| description | String | Ya | | | Maks. 500 karakter |
+| classId | String | Tidak | | FK Class.id, Restrict, IX | Mapel terikat ke satu kelas (KT-08 a). Hanya bisa diganti selama mapel belum punya materi, tugas, kuis, atau nilai |
+| teacherId | String | Ya | | FK TeacherProfile.id, SetNull, IX | Guru pengampu, boleh kosong (KT-27). Mengacu ke `TeacherProfile.id`, berbeda dengan tabel lain (B3) |
+| kkm | Int | Tidak | 75 | | KKM mapel, skala 0-100 (KT-13), diubah admin di form mapel (KT-27). 75 adalah angka sementara [Asumsi] sampai sekolah memberi angka resmi per mapel |
 | isActive | Boolean | Tidak | true | | |
 | createdAt, updatedAt | DateTime | Tidak | | | |
 
@@ -991,10 +991,10 @@ Ketentuan umum: setiap halaman terproteksi menampilkan navigasi per role (`src/c
 |---|---|---|---|---|---|
 | Publik | `/auth/login` | `src/app/auth/login/page.tsx` | Pilih role, email, password, switcher | Ada | FR-*-01, FR-UMM-01 |
 | Semua | `/` | `src/app/page.tsx` | Redirect per role | Ada (PARENT ke 404) | FR-UMM-03 |
-| Admin | `/dashboard/admin` | `src/app/dashboard/admin/*` | Blok fokus ke Kelola kelas, daftar halaman admin yang belum dibangun | Ada (guard ADMIN); jumlah akun per role menyusul (KT-15) | FR-UMM-03 |
-| Admin | `/admin/users` | [Usulan] | CRUD guru, siswa, orang tua; tautkan orang tua-siswa | Belum (tautan sudah ada) | FR-ADM-02, 03, 04 |
+| Admin | `/dashboard/admin` | `src/app/dashboard/admin/*` | Blok fokus ke Kelola mata pelajaran, daftar halaman admin yang belum dibangun (tanpa tautan) | Ada (guard ADMIN); jumlah akun per role menyusul (KT-15) | FR-UMM-03 |
+| Admin | `/admin/users` | [Usulan] | CRUD guru, siswa, orang tua; tautkan orang tua-siswa | Belum | FR-ADM-02, 03, 04 |
 | Admin | `/admin/classes` | `src/app/admin/classes/*` | Tambah, ubah, nonaktifkan, dan hapus kelas VII-IX | Ada (`feat/admin-kelas`) | FR-ADM-06 |
-| Admin | `/admin/subjects` | [Usulan] | CRUD mapel, tetapkan guru | Belum (tautan sudah ada) | FR-ADM-05 |
+| Admin | `/admin/subjects` | `src/app/admin/subjects/*` | Pilih kelas, tambah, ubah, nonaktifkan, dan hapus mapel; tetapkan guru pengampu dan KKM | Ada (`feat/admin-mapel`) | FR-ADM-05 |
 | Admin | `/admin/analytics` | | Statistik | Belum; tidak ada di skripsi (KT-15) | - |
 | Guru | `/dashboard/teacher` | `src/app/dashboard/teacher/*` | Ringkasan, tautan cepat | Ada, angka statis | - |
 | Guru | `/teacher/materials` | `src/app/teacher/materials/page.tsx` | Daftar, tambah, ubah, hapus materi | Sebagian | FR-GRU-02 |
@@ -1055,6 +1055,10 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | POST | `/api/admin/classes` | ADMIN | Tambah kelas. Body `{ name, gradeLevel, academicYear }`, divalidasi zod (`createClassSchema`); kelas baru aktif | 400 tingkat selain 7, 8, 9 (UJ-17) atau tahun ajaran bukan dua tahun berurutan, 409 `duplicate` nama kelas yang sama di tahun ajaran yang sama |
 | PATCH | `/api/admin/classes/[id]` | ADMIN | Ubah sebagian: `name`, `gradeLevel`, `academicYear`, `isActive` (menonaktifkan kelas) | 400, 404, 409 `duplicate` |
 | DELETE | `/api/admin/classes/[id]` | ADMIN | Hapus kelas yang masih kosong (KT-26) | 409 `in_use` beserta jumlahnya bila kelas punya siswa, mapel, atau materi, tugas, dan kuis; 404 |
+| GET | `/api/admin/subjects` | ADMIN | `{ subjects, classes, teachers }`: semua mapel (KKM, kelas, guru, jumlah materi, tugas, kuis, dan nilai) beserta pilihan kelas dan guru untuk form (FR-ADM-05) | 401, 403 bukan admin |
+| POST | `/api/admin/subjects` | ADMIN | Tambah mapel. Body `{ name, description?, classId, teacherId?, kkm? }` (`createSubjectSchema`); KKM bawaan 75, guru boleh kosong; mapel baru aktif | 400 nama kosong (UJ-15), KKM di luar 0-100, kelas nonaktif atau tidak ada, guru nonaktif atau tidak ada; 409 `duplicate` nama yang sama di kelas yang sama |
+| PATCH | `/api/admin/subjects/[id]` | ADMIN | Ubah sebagian: `name`, `description`, `classId`, `teacherId` (null melepas guru), `kkm`, `isActive` | 400, 404, 409 `duplicate`, 409 `class_locked` bila kelas diganti padahal mapel sudah punya materi, tugas, kuis, atau nilai |
+| DELETE | `/api/admin/subjects/[id]` | ADMIN | Hapus mapel yang masih kosong (KT-26) | 409 `in_use` beserta jumlahnya bila mapel punya materi, tugas, kuis, atau nilai; 404 |
 
 #### 6.2.2 Endpoint yang Dibutuhkan [Usulan]
 
@@ -1064,8 +1068,6 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | PATCH, DELETE | `/api/admin/users/[id]` | ADMIN | Ubah, nonaktifkan, hapus | FR-ADM-02, 03, 04 |
 | PUT | `/api/admin/students/[id]/class` | ADMIN | Penempatan kelas | FR-ADM-03 |
 | POST, DELETE | `/api/admin/parent-links` | ADMIN | Hubungkan/putus orang tua-siswa | FR-ADM-04 |
-| GET, POST | `/api/admin/subjects` | ADMIN | Daftar dan buat mapel | FR-ADM-05 |
-| PATCH, DELETE | `/api/admin/subjects/[id]` | ADMIN | Ubah, hapus mapel | FR-ADM-05 |
 | GET | `/api/admin/stats` | ADMIN | Angka dashboard | - |
 | PATCH, DELETE | `/api/materials/[id]` | TEACHER | Ubah, hapus materi | FR-GRU-02 |
 | POST | `/api/materials/upload` | TEACHER | Alamat unggah berkas materi (memakai `src/lib/storage.ts`) | FR-GRU-02 |
@@ -1214,6 +1216,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 - **Lulus setelah `feat/api-orang-tua`** (lewat API; halamannya di langkah 16 dan 17): UJ-63 (`parent1` membuka data `student2` lewat ketiga endpoint per anak: 403), UJ-65 (3 dari 4 tugas dikumpulkan: `completion` 75, satu tugas berstatus belum dikumpulkan), UJ-66 (nilai sama dengan GET `/api/grades` milik `student1`, umpan balik tugas ikut), UJ-77 (orang tua tetap 403 di `/api/assignments`, `/api/grades`, `/api/quizzes`, `/api/student/materials`). Untuk UJ-64, GET `/api/parent/children` mengembalikan daftar kosong.
 - **Lulus setelah `feat/orang-tua-tugas-nilai`** (di browser): UJ-65 (halaman tugas anak menampilkan ketuntasan dari API yang sama, mis. 1 dari 3 = 33,33% untuk `student1`; tugas yang belum dikumpulkan dan lewat tenggat ditandai merah di kelompok paling atas, `parent4`), UJ-66 (nilai, rata-rata, dan umpan balik guru di halaman nilai anak sama dengan rekap nilai `student1`). Label status per tugas di halaman orang tua sama persis dengan halaman tugas siswa untuk `student3` (terlambat) dan `student4` (lewat tenggat). UJ-63 dan UJ-64 diulang di halaman tugas dan nilai anak dan lulus.
 - **Lulus setelah `feat/admin-kelas`** (API dan browser): UJ-16 (kelas VIII-B tingkat VIII tahun 2026/2027 tersimpan dengan `gradeLevel = 8`; nama VIII-A sudah dipakai data demo sehingga diuji dengan VIII-B), UJ-17 (`gradeLevel = 6` ditolak 400, kelas tidak tersimpan).
+- **Lulus setelah `feat/admin-mapel`** (API dan browser): UJ-14 (mapel tersimpan di VII-A dengan guru `teacher1` dan langsung muncul di GET `/api/teacher/data` milik `teacher1`; IPA sudah ada di VII-A pada data demo sehingga diuji dengan Prakarya, sedangkan IPA ditolak 409 sebagai nama kembar), UJ-15 (nama kosong atau berisi spasi saja ditolak 400 "Subject name is required" dan tidak tersimpan; form menampilkan "Isi nama mata pelajaran.").
 - **Lulus setelah `feat/dashboard-orang-tua`** (di browser): UJ-60 (`parent1` masuk ke dashboard berisi daftar anak), UJ-62 (`parent1` memilih `student1`: tampil kelas VII-A, 0 dari 2 kuis, rata-rata 85, sama dengan dasbor `student1` sendiri), UJ-63 (id `student2` di URL: pesan "Siswa ini tidak terhubung ke akun Anda." tanpa data, API 403), UJ-64 (akun orang tua sementara tanpa tautan: "Belum ada anak terhubung, hubungi admin."; akun dihapus lagi setelah uji).
 - **Gagal karena cacat kode**: UJ-76 (500, B4). UJ-20, UJ-23 (B1, B2). UJ-60 (404).
 - **Sisanya** gagal karena fitur belum ada.
@@ -1228,7 +1231,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 | FR-ADM-02 | 3.2.2 (1.a.2), 1.6 | [Usulan] `/admin/users`, `/api/admin/users` | UJ-05, 06, 07 |
 | FR-ADM-03 | 3.2.2 (1.a.3), 1.6 (Turunan untuk penempatan kelas) | [Usulan] `/admin/users`, `/api/admin/users`, `/api/admin/students/[id]/class` | UJ-08, 09, 10 |
 | FR-ADM-04 | 3.2.2 (1.a.4, 1.d.4), 1.4 (c), 1.6 (Turunan untuk penghubungan) | [Usulan] `/admin/users`, `/api/admin/parent-links`; tabel `ParentStudent` | UJ-11, 12, 13 |
-| FR-ADM-05 | 3.2.2 (1.a.5), 1.6 (Turunan untuk guru pengampu) | [Usulan] `/admin/subjects`, `/api/admin/subjects`; tabel `Subject` | UJ-14, 15 |
+| FR-ADM-05 | 3.2.2 (1.a.5), 1.6 (Turunan untuk guru pengampu) | `/admin/subjects`, `/api/admin/subjects`, `/api/admin/subjects/[id]`; tabel `Subject` | UJ-14, 15 |
 | FR-ADM-06 | 3.2.2 (1.a.6), 1.6 | `/admin/classes`, `/api/admin/classes`, `/api/admin/classes/[id]`; tabel `Class` | UJ-16, 17 |
 | FR-GRU-01 | 3.2.2 (1.b.1), 1.6 | `src/lib/auth.ts`, `/dashboard/teacher` | UJ-18, 19 |
 | FR-GRU-02 | 3.2.2 (1.b.2), 1.1, 1.6 | `/teacher/materials`, `/api/materials`, [Usulan] `/api/materials/[id]`, `/api/upload` | UJ-20, 21, 22, 23, 24, 25 |
@@ -1275,7 +1278,7 @@ Keterlacakan NFR ke uji: NFR-01 (diperiksa langsung di tabel `User`), NFR-02 (UJ
 | KT-10 | Tipe materi IMAGE dan "refleksi materi" | Tidak disebut skripsi | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi; IMAGE boleh dipertahankan sebagai dokumen **Diputuskan 9 Des 2026: a)** Diterapkan di `chore/seed-mts`: kolom `Submission.materialId` dihapus |
 | KT-11 | Bahasa default | Kode default `en`; sekolah berbahasa Indonesia | a) Default `id`. b) Default `en` | a) |
 | KT-12 | Atribut profil (NIP, NIS/NISN, telepon) | Profil hanya `userId` | a) Tambah atribut. b) Biarkan | Tergantung isi ERD di skripsi |
-| KT-13 | KKM (`passingScore`) dan nilai huruf (`gradeLetter`) | Tidak dibahas skripsi; seed lama mengisi ambang A/B/C/D tanpa sumber (seed baru tidak mengisi `gradeLetter`) | a) Hapus dari tampilan. b) Pakai ketentuan resmi sekolah (perlu data dari sekolah) | a), kecuali sekolah memberikan ketentuan **Diputuskan 9 Des 2026: b) dengan angka sementara**: KKM disimpan per mapel (`Subject.kkm`), semua mapel 75 [Asumsi] karena tidak ada angka nasional (KKM/KKTP ditetapkan sekolah) dan sekolah belum memberi angka resmi. Isian KKM per kuis dihapus dari form. Nilai huruf tidak dipakai. Label Tuntas/Belum tuntas ditampilkan bersama nilai kuis (FR-SIS-07) |
+| KT-13 | KKM (`passingScore`) dan nilai huruf (`gradeLetter`) | Tidak dibahas skripsi; seed lama mengisi ambang A/B/C/D tanpa sumber (seed baru tidak mengisi `gradeLetter`) | a) Hapus dari tampilan. b) Pakai ketentuan resmi sekolah (perlu data dari sekolah) | a), kecuali sekolah memberikan ketentuan **Diputuskan 9 Des 2026: b) dengan angka sementara**: KKM disimpan per mapel (`Subject.kkm`), semua mapel 75 [Asumsi] karena tidak ada angka nasional (KKM/KKTP ditetapkan sekolah) dan sekolah belum memberi angka resmi. Isian KKM per kuis dihapus dari form. Nilai huruf tidak dipakai. Label Tuntas/Belum tuntas ditampilkan bersama nilai kuis (FR-SIS-07). Sejak `feat/admin-mapel` admin mengubah KKM per mapel di halaman Mata pelajaran (KT-27) |
 | KT-14 | Sumber kebenaran nilai | Nilai tersimpan di `Submission.score` dan `Grade` | a) `Grade` untuk rekap, `Submission` untuk detail. b) Hapus `Grade`, rekap dari `Submission` | a) **Diputuskan 9 Des 2026: a)** |
 | KT-15 | Halaman `/admin/analytics` | Ada tautan, tidak ada di skripsi | a) Hapus tautan. b) Ganti dengan angka ringkas di dashboard admin | b) |
 | KT-16 | Masa berlaku sesi (NFR-03) | Skripsi tidak mengatur. Kode: JWT 30 hari tanpa cek ulang status akun | a) Maksimal 8 jam dan cek `isActive` setiap permintaan. b) Pertahankan 30 hari, cek `isActive` saja | a) **Diputuskan 9 Des 2026: a)** |
@@ -1289,6 +1292,7 @@ Keterlacakan NFR ke uji: NFR-01 (diperiksa langsung di tabel `User`), NFR-02 (UJ
 | KT-24 | Lampiran berkas dari guru pada tugas (FR-GRU-03) | Skripsi tidak mengatur | a) Satu berkas, opsional. b) Hanya teks instruksi | a) **Diputuskan 11 Des 2026: a)** Dibuat di `feat/unggah-berkas` |
 | KT-25 | Mengubah dan menghapus tugas yang sudah dikumpulkan siswa (FR-GRU-03 d, FR-GRU-04 e) | Skripsi tidak mengatur | a) Tidak bisa dihapus, hanya dinonaktifkan. Nilai maksimal dan jenis pengumpulan terkunci. Deadline yang dimundurkan menghapus tanda Terlambat dari kiriman yang kini tepat waktu; deadline yang dimajukan tidak membuat kiriman tepat waktu menjadi terlambat. b) Semua boleh diubah dan dihapus beserta jawaban dan nilainya. c) Seperti a), tetapi nilai maksimal dan jenis pengumpulan tetap bisa diubah | **Diputuskan 12 Des 2026: c)** Tugas yang sudah dikumpulkan hanya bisa dinonaktifkan (11 Des). Nilai maksimal boleh diubah asal tidak di bawah nilai tertinggi yang sudah diberikan; angka nilai tetap, persentasenya dihitung ulang. Jenis pengumpulan boleh diubah; jawaban yang sudah masuk tetap sah, jenis baru berlaku untuk kiriman berikutnya (kiriman ulang ke tugas Teks tidak lagi membawa berkas lama). Aturan tanda Terlambat seperti a) |
 | KT-26 | Menghapus data induk yang sudah punya data belajar (FR-ADM-02 sampai FR-ADM-06, B13) | Skripsi tidak mengatur. Skema lama memakai `onDelete: Cascade`, sehingga menghapus guru, kelas, atau mapel ikut menghapus materi, tugas, pengumpulan, dan nilai siswa | a) Tolak (409), hanya bisa dinonaktifkan; hapus permanen hanya untuk data yang masih kosong. b) Tidak ada hapus sama sekali, hanya nonaktifkan. c) Hapus beserta semua datanya dengan konfirmasi | a) **Diputuskan 13 Des 2026: a)** Diterapkan di `fix/cascade-hapus`: relasi ke data belajar menjadi `Restrict` (lihat aturan hapus di Bagian 5). Akun orang tua tetap boleh dihapus karena yang hilang hanya tautan ke anak |
+| KT-27 | Isian mata pelajaran (FR-ADM-05) | Skripsi tidak mengatur apakah guru pengampu wajib, siapa yang mengubah KKM per mapel (KT-13), dan apakah nama mapel boleh kembar | a) Guru pengampu boleh kosong; admin mengubah KKM 0-100 di form mapel; nama yang sama di kelas yang sama ditolak 409. b) Guru wajib; KKM tetap 75; nama kembar boleh | a) **Diputuskan 13 Des 2026: a)** Diterapkan di `feat/admin-mapel` |
 
 Catatan untuk PRD: tabel pertanyaan terbuka di PRD Bagian 11.3 (Q1 s.d. Q5) adalah ringkasan dari daftar ini dengan padanan Q1 = KT-01, Q2 = KT-02, Q3 = KT-07, Q4 = KT-04, Q5 = KT-05. Daftar di lampiran ini yang menjadi acuan.
 
