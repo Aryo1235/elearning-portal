@@ -11,9 +11,11 @@ interface FetchState<T> {
 /**
  * Mengambil JSON dari API dan menyediakan tiga keadaan yang wajib ditampilkan
  * (memuat, error, data). `reload` dipakai tombol "Coba lagi" dan setelah menyimpan.
+ * Bila `url` berganti (mis. orang tua memilih anak lain), hasilnya langsung kembali ke keadaan memuat,
+ * jadi data milik alamat sebelumnya tidak pernah tampil, tanpa perlu membuat ulang komponennya.
  */
 export function useFetch<T>(url: string) {
-  const [state, setState] = useState<FetchState<T>>({ data: null, error: false, loading: true })
+  const [state, setState] = useState<FetchState<T> & { url: string }>({ data: null, error: false, loading: true, url })
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
@@ -24,10 +26,10 @@ export function useFetch<T>(url: string) {
         return (await response.json()) as T
       })
       .then((data) => {
-        if (!cancelled) setState({ data, error: false, loading: false })
+        if (!cancelled) setState({ data, error: false, loading: false, url })
       })
       .catch(() => {
-        if (!cancelled) setState({ data: null, error: true, loading: false })
+        if (!cancelled) setState({ data: null, error: true, loading: false, url })
       })
     return () => {
       cancelled = true
@@ -39,7 +41,8 @@ export function useFetch<T>(url: string) {
     setAttempt((n) => n + 1)
   }, [])
 
-  return { ...state, reload }
+  if (state.url !== url) return { data: null, error: false, loading: true, reload }
+  return { data: state.data, error: state.error, loading: state.loading, reload }
 }
 
 /** Waktu saat halaman dimuat, untuk menghitung sisa tenggat tanpa memanggil Date.now() saat render. */

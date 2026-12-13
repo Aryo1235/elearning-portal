@@ -1,9 +1,10 @@
 'use client'
 
-import { CircleCheck, ClipboardList, UserRound } from 'lucide-react'
+import { CircleCheck, ClipboardList } from 'lucide-react'
 import Link from 'next/link'
-import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
+import { PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
 import { FocusBlock, FocusMeta, FocusSkeleton, FocusTitle } from '@/components/focus-block'
+import { ParentChildFrame, childHref, useChildIdentity } from '@/components/parent-child'
 import { buttonClasses } from '@/components/ui/button'
 import { MonoDate } from '@/components/ui/mono-date'
 import { Row, RowList } from '@/components/ui/rows'
@@ -12,118 +13,52 @@ import { ErrorState, ListSkeleton } from '@/components/ui/states'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { formatScore } from '@/lib/format'
 import { useFetch } from '@/lib/use-fetch'
-import { cn } from '@/lib/utils'
 import type { ChildGrades, ChildProgress, ParentChild } from '@/types/api'
 
 const sectionGap = 'mt-10 sm:mt-12'
 
 /**
  * Beranda orang tua (FR-ORT-01, FR-ORT-02): daftar anak yang tertaut, lalu ringkasan perkembangan
- * anak yang dipilih (kelas, ketuntasan tugas, materi, kuis, rata-rata nilai). Semua data hanya dibaca.
- * Anak dipilih lewat ?child=<id>; id yang tidak tertaut tidak dimuat sama sekali (API juga menolak 403, UJ-63).
+ * anak yang dipilih (kelas, ketuntasan tugas, nilai terbaru, materi, kuis, rata-rata nilai). Semua data hanya dibaca.
+ * Pemilihan anak dan keadaan kosong, galat, serta anak tidak tertaut (UJ-63, UJ-64) diurus ParentChildFrame.
  */
 export default function ParentDashboardClient({ user, childId }: { user: ShellUser; childId?: string }) {
   const { dict } = useLanguage()
   const t = dict.parentDashboard
-  const children = useFetch<ParentChild[]>('/api/parent/children')
-  const list = children.data ?? []
-  const selected = childId ? list.find((c) => c.id === childId) : list[0]
-  const notLinked = Boolean(childId) && children.data !== null && list.length > 0 && !selected
+  const identity = useChildIdentity()
+  const title = fill(t.greeting, { name: user.name ?? '' })
 
-  const classLabel = (child: ParentChild) =>
-    child.classes.length > 0 ? fill(t.classLabel, { names: child.classes.map((c) => c.name).join(', ') }) : t.noClass
-
-  const lead =
-    !selected
-      ? undefined
-      : list.length === 1
-        ? fill(t.leadOne, { name: selected.name, classLabel: classLabel(selected) })
-        : fill(t.leadMany, { n: list.length, name: selected.name, classLabel: classLabel(selected) })
-
-  const renderBody = () => {
-    if (children.loading) {
-      return (
+  return (
+    <ParentChildFrame
+      user={user}
+      childId={childId}
+      basePath="/dashboard/parent"
+      title={title}
+      beranda
+      skeleton={
         <>
           <FocusSkeleton label={t.noChildLabel} />
           <div className={sectionGap}>
             <ListSkeleton rows={3} />
           </div>
         </>
-      )
-    }
-    if (children.error) return <ErrorState message={t.childrenLoadError} onRetry={children.reload} />
-    if (list.length === 0) {
-      // UJ-64: orang tua tanpa anak terhubung.
-      return (
-        <FocusBlock label={t.noChildLabel} icon={UserRound}>
-          <FocusTitle>{t.noChildTitle}</FocusTitle>
-          <FocusMeta>{t.noChildBody}</FocusMeta>
-        </FocusBlock>
-      )
-    }
-    return (
-      <>
-        {list.length > 1 && <ChildPicker list={list} selectedId={selected?.id} />}
-        {notLinked || !selected ? (
-          <FocusBlock
-            label={t.notLinkedLabel}
-            icon={UserRound}
-            action={
-              <Link href="/dashboard/parent" className={buttonClasses('inverse')}>
-                {t.showMyChild}
-              </Link>
+      }
+    >
+      {({ child, list, picker }) => (
+        <>
+          <PageHeader
+            title={title}
+            lead={
+              list.length === 1
+                ? fill(t.leadOne, { child: identity(child) })
+                : fill(t.leadMany, { n: list.length, child: identity(child) })
             }
-          >
-            <FocusTitle>{t.notLinkedTitle}</FocusTitle>
-            <FocusMeta>{t.notLinkedBody}</FocusMeta>
-          </FocusBlock>
-        ) : (
-          // key: ringkasan dimuat ulang dari awal setiap kali anak lain dipilih.
-          <ChildSummary key={selected.id} child={selected} />
-        )}
-      </>
-    )
-  }
-
-  return (
-    <AppShell user={user}>
-      <PageHeader title={fill(t.greeting, { name: user.name ?? '' })} lead={lead} />
-      {renderBody()}
-    </AppShell>
-  )
-}
-
-/** Pilihan anak (KT-23 a): tampilan kontrol segmen seperti pilihan role di halaman masuk, isinya link ?child=<id>. */
-function ChildPicker({ list, selectedId }: { list: ParentChild[]; selectedId?: string }) {
-  const { dict } = useLanguage()
-  return (
-    <nav aria-label={dict.parentDashboard.pickChild} className="mb-8 sm:mb-10">
-      <p aria-hidden="true" className="mb-2 text-[13px] leading-[18px] font-medium text-ink">
-        {dict.parentDashboard.pickChild}
-      </p>
-      {/* Radius 26 = radius pil di dalamnya (22) + padding 4, supaya sudutnya sejajar seperti di halaman masuk. */}
-      <ul className="inline-flex max-w-full flex-wrap gap-1 rounded-[26px] bg-surface p-1">
-        {list.map((child) => {
-          const current = child.id === selectedId
-          return (
-            // Nama panjang turun ke baris kedua di dalam pilnya, tidak mendorong halaman ke samping di 320px.
-            <li key={child.id} className="max-w-full min-w-0">
-              <Link
-                href={`/dashboard/parent?child=${child.id}`}
-                scroll={false}
-                aria-current={current ? 'true' : undefined}
-                className={cn(
-                  'flex min-h-11 items-center rounded-full px-5 py-2.5 text-[15px] leading-[18px] font-medium break-words transition-colors duration-150',
-                  current ? 'bg-ink text-paper' : 'text-ink hover:bg-surface-strong',
-                )}
-              >
-                {child.name}
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </nav>
+          />
+          {picker}
+          <ChildSummary child={child} />
+        </>
+      )}
+    </ParentChildFrame>
   )
 }
 
@@ -170,6 +105,14 @@ function ChildSummary({ child }: { child: ParentChild }) {
         label={focusLabel}
         icon={left > 0 ? ClipboardList : CircleCheck}
         aside={percentBig !== null ? <MonoDate big={percentBig} small={t.completion} size="focus" inverse /> : undefined}
+        // Tombol hanya bila sudah ada nilai untuk dilihat (DESIGN.md 5.3); menu Nilai tetap ada di sidebar.
+        action={
+          latest ? (
+            <Link href={childHref('/parent/grades', child.id)} className={buttonClasses('inverse')}>
+              {t.viewGrades}
+            </Link>
+          ) : undefined
+        }
       >
         <FocusTitle>
           {assignments.total === 0

@@ -116,6 +116,8 @@ export async function childAssignments(child: Child, now: number) {
       ...assignment,
       status: childAssignmentStatus(assignment.deadline, submission, now),
       submittedAt: submission?.submittedAt ?? null,
+      // Tetap dikirim setelah dinilai, karena siswa juga tetap melihat label Terlambat (FR-ORT-03 c).
+      isLate: submission?.isLate ?? false,
       score: submission?.score ?? null,
       feedback: submission?.feedback ?? null,
     }

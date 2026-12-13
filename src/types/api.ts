@@ -273,6 +273,7 @@ export interface ChildAssignments {
     teacher: { name: string }
     status: ChildAssignmentStatus
     submittedAt: string | null
+    isLate: boolean
     score: number | null
     feedback: string | null
   }[]

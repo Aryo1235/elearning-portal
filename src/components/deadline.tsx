@@ -1,8 +1,9 @@
 'use client'
 
+import { Check } from 'lucide-react'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { MonoDate } from '@/components/ui/mono-date'
-import type { Tone } from '@/components/ui/status'
+import { StatusText, type Tone } from '@/components/ui/status'
 import { dayAndMonth, deadlineInfo, formatDate } from '@/lib/format'
 
 export interface DeadlineStatus {
@@ -36,6 +37,32 @@ export function useDeadlineStatus() {
       ? { tone: 'due', state: 'soon', label }
       : { tone: 'muted', state: 'normal', label }
   }
+}
+
+/**
+ * Label keadaan tenggat. "Sudah dikumpulkan" diberi centang (DESIGN.md 8), selain itu teks saja.
+ * Dipakai halaman tugas siswa dan orang tua, supaya statusnya sama persis (FR-ORT-03 c).
+ */
+export function DeadlineStateLabel({ status }: { status: DeadlineStatus }) {
+  return (
+    <StatusText tone={status.tone} className="inline-flex items-center gap-1.5">
+      {status.state === 'submitted' && <Check className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+      {status.label}
+    </StatusText>
+  )
+}
+
+/**
+ * Ketepatan waktu tugas yang sudah dikumpulkan: "Terlambat" (danger) atau "Tepat waktu" (ink).
+ * Hanya dipasang bila ada pengumpulan. Dipakai halaman tugas siswa dan orang tua (FR-ORT-03 c).
+ */
+export function SubmissionTiming({ isLate }: { isLate: boolean }) {
+  const { dict } = useLanguage()
+  return isLate ? (
+    <StatusText tone="danger">{dict.status.late}</StatusText>
+  ) : (
+    <StatusText tone="ink">{dict.status.onTime}</StatusText>
+  )
 }
 
 /** Tanggal tenggat dalam DM Mono untuk kolom kiri baris daftar atau blok fokus. */
