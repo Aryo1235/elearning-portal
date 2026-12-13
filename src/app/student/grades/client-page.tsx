@@ -7,6 +7,7 @@ import { GradeScore } from '@/components/grade-score'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { dayAndMonth, formatDate } from '@/lib/format'
+import { groupGradesBySubject } from '@/lib/grade-groups'
 import { averagePercentage } from '@/lib/progress'
 import { useFetch } from '@/lib/use-fetch'
 import type { StudentGrade } from '@/types/api'
@@ -16,16 +17,6 @@ function averageOf(grades: StudentGrade[]) {
   return averagePercentage(grades) ?? 0
 }
 
-/** Kelompok per mata pelajaran (urut abjad); urutan di dalam kelompok tetap terbaru di atas dari API. */
-function groupBySubject(grades: StudentGrade[]) {
-  const map = new Map<string, StudentGrade[]>()
-  for (const grade of grades) {
-    map.set(grade.subject.name, [...(map.get(grade.subject.name) ?? []), grade])
-  }
-  return Array.from(map.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, items], index) => ({ id: `grades-subject-${index}`, name, items, kkm: items[0].subject.kkm }))
-}
 
 export default function StudentGradesClient({ user }: { user: ShellUser }) {
   const { dict, locale } = useLanguage()
@@ -33,7 +24,7 @@ export default function StudentGradesClient({ user }: { user: ShellUser }) {
   const { data, loading, error, reload } = useFetch<StudentGrade[]>('/api/grades')
 
   const grades = data ?? []
-  const groups = groupBySubject(grades)
+  const groups = groupGradesBySubject(grades)
 
   // Lead berisi fakta dari data: jumlah nilai dan rata-ratanya.
   const lead =
@@ -65,7 +56,7 @@ export default function StudentGradesClient({ user }: { user: ShellUser }) {
                     {/* Dengan satu mapel, rata-ratanya sama dengan yang sudah disebut di lead. */}
                     {groups.length > 1 && (
                       <>
-                        {fill(t.subjectAverage, { avg: averageOf(group.items) })}
+                        {fill(t.subjectAverage, { avg: group.average })}
                         <span aria-hidden="true"> · </span>
                       </>
                     )}

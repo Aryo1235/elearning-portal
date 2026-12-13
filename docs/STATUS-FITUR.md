@@ -15,7 +15,7 @@ Arti status:
 
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
-| Kebutuhan fungsional (FR) | 19 | 6 | 0 | 5 | 30 |
+| Kebutuhan fungsional (FR) | 21 | 4 | 0 | 5 | 30 |
 | Kebutuhan nonfungsional (NFR) | 8 | 7 | 0 | 3 | 18 |
 | Bug lama B1 s.d. B10 | 7 diperbaiki | 2 | 1 masih ada | | 10 |
 | Bug baru B11 s.d. B27 | 14 diperbaiki | | 3 terbuka | | 17 |
@@ -29,7 +29,8 @@ Gambaran singkat:
 - **Unggah berkas tugas (langkah 13):** siswa mengumpulkan satu berkas untuk tugas jenis Berkas, atau teks dan/atau berkas untuk Teks+Berkas. Berkas disimpan di Supabase Storage dan dibuka guru dari dialog penilaian. Guru juga bisa melampirkan satu berkas (misalnya lembar soal) saat membuat tugas.
 - **Penilaian tugas (langkah 12):** guru membuka daftar pengumpulan per tugas, membaca jawaban, lalu memberi atau mengubah nilai dan umpan balik. Nilai langsung tampil di halaman tugas siswa dan di rekap nilai dengan angka yang sama.
 - **Kelola tugas (langkah 14):** guru mengubah tugas (termasuk tenggat dan lampiran), menonaktifkan, dan menghapusnya. Tugas yang sudah dikumpulkan siswa hanya bisa dinonaktifkan.
-- **Yang belum ada sama sekali:** halaman tugas dan nilai anak untuk orang tua (langkah 17), dan semua halaman kelola data admin.
+- **Orang tua (langkah 15 sampai 17):** Beranda dengan ringkasan anak, halaman Tugas anak (status dan ketuntasan, lewat tenggat ditandai merah), dan halaman Nilai anak (riwayat per mapel dengan umpan balik guru dan pilihan mapel). Orang tua dengan beberapa anak memilih anak di setiap halaman.
+- **Yang belum ada sama sekali:** semua halaman kelola data admin.
 - **Validasi server:** materi, kuis, dan tugas sudah divalidasi zod (tugas sejak langkah 10, B7 selesai). Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
@@ -75,10 +76,10 @@ Gambaran singkat:
 
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
-| FR-ORT-01 | Login orang tua | **Selesai** | Login PARENT masuk ke `/dashboard/parent` yang berisi daftar anak dan ringkasan. Role salah dan password salah ditolak | Tugas dan nilai anak menyusul di FR-ORT-03 dan 04 |
+| FR-ORT-01 | Login orang tua | **Selesai** | Login PARENT masuk ke `/dashboard/parent` yang berisi daftar anak dan ringkasan. Role salah dan password salah ditolak. Menu orang tua: Beranda, Tugas, Nilai | |
 | FR-ORT-02 | Lihat perkembangan anak | **Selesai** | Halaman `/dashboard/parent` (langkah 16) di atas API `/api/parent/children` dan `/progress`: pemilih anak bila lebih dari satu (KT-23 a), kelas, tugas belum dikumpulkan dan ketuntasan, nilai terbaru, jumlah materi, kuis sudah dari total, rata-rata nilai. Anak orang lain ditolak di halaman dan API 403 (UJ-63); tanpa anak muncul "Belum ada anak terhubung, hubungi admin." (UJ-64) | |
-| FR-ORT-03 | Pantau ketuntasan tugas anak | **Sebagian** | API `/api/parent/children/[id]/assignments`: status per tugas (dinilai, terlambat, tepat waktu, lewat tenggat, belum) dan ketuntasan 3 dari 4 = 75% | Halaman (langkah 17) |
-| FR-ORT-04 | Lihat nilai anak | **Sebagian** | API `/api/parent/children/[id]/grades`: nilai sama dengan rekap siswa, ditambah umpan balik tugas | Halaman (langkah 17) |
+| FR-ORT-03 | Pantau ketuntasan tugas anak | **Selesai** | Halaman `/parent/assignments` (langkah 17) di atas API `/api/parent/children/[id]/assignments`: kelompok lewat tenggat (merah, paling atas), belum dikumpulkan, sudah dikumpulkan; ketuntasan di kepala halaman. Label status sama persis dengan halaman tugas siswa, termasuk Terlambat pada tugas yang sudah dinilai | |
+| FR-ORT-04 | Lihat nilai anak | **Selesai** | Halaman `/parent/grades` (langkah 17): riwayat nilai per mapel, terbaru di atas, dengan rata-rata, KKM, Tuntas/Belum tuntas, dan umpan balik guru; pengelompokan sama dengan rekap siswa. Pilihan mapel (`?mapel=`) disetujui pemilik proyek 13 Des 2026 | Pemisahan per tahun ajaran menunggu kelola kelas admin (FR-ADM-06) |
 
 ### 2.5 Umum
 
@@ -203,8 +204,8 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 13 | M3 Tugas | `feat/unggah-berkas` | 1 | FR-SIS-04, FR-GRU-03, NFR-16, B24 | Selesai (PR #16) |
 | 14 | M3 Tugas | `feat/kelola-tugas` | 1 | FR-GRU-03, FR-GRU-04 | Selesai (PR #17) |
 | 15 | M2 Orang tua | `feat/api-orang-tua` | 1 | B9 | Selesai (PR #18) |
-| 16 | M2 Orang tua | `feat/dashboard-orang-tua` | 1 | FR-ORT-01, FR-ORT-02 | Selesai, menunggu PR |
-| 17 | M2 Orang tua | `feat/orang-tua-tugas-nilai` | 1 | FR-ORT-03, FR-ORT-04 | Belum mulai |
+| 16 | M2 Orang tua | `feat/dashboard-orang-tua` | 1 | FR-ORT-01, FR-ORT-02 | Selesai (PR #20) |
+| 17 | M2 Orang tua | `feat/orang-tua-tugas-nilai` | 1 | FR-ORT-03, FR-ORT-04 | Selesai, menunggu PR |
 | 18 | M4 Admin | `fix/cascade-hapus` | 0,5 | B13 | Belum mulai |
 | 19 | M4 Admin | `feat/admin-kelas` | 1 | FR-ADM-06 | Belum mulai |
 | 20 | M4 Admin | `feat/admin-mapel` | 1 | FR-ADM-05, B19 | Belum mulai |
@@ -446,10 +447,13 @@ Hasil: diuji di browser pada 1280, 390, dan 320 px dalam dua bahasa, tanpa geser
 
 #### Langkah 17. `feat/orang-tua-tugas-nilai`
 
-- [ ] Tab Tugas: status belum dikumpulkan, tepat waktu, terlambat, dinilai, beserta persentase ketuntasan
-- [ ] Tab Nilai: nilai tugas dan kuis, umpan balik, rata-rata
+- [x] Menu Tugas (`/parent/assignments`): status belum dikumpulkan, tepat waktu, terlambat, dinilai, beserta persentase ketuntasan; tugas lewat tenggat yang belum dikumpulkan di kelompok paling atas dan berwarna merah
+- [x] Menu Nilai (`/parent/grades`): riwayat nilai tugas dan kuis per mapel, umpan balik guru, rata-rata, ditambah pilihan mapel (disetujui pemilik proyek 13 Des 2026)
+- [x] Tombol "Lihat nilai anak" di blok teal Beranda; pilihan anak terbawa antarhalaman (alamat `?child=`, lalu anak terakhir yang dibuka)
 
-Uji: UJ-65, UJ-66.
+Uji: UJ-63, UJ-64, UJ-65, UJ-66.
+
+Hasil: diuji di browser pada 1280, 390, dan 320 px dalam dua bahasa, tanpa geser ke samping dan tanpa galat di konsol. Label status per tugas di halaman orang tua sama persis dengan halaman tugas siswa untuk `student3` (Dikumpulkan 9 Des 2026, Terlambat, Belum dinilai) dan `student4` (Lewat tenggat, tampil merah di kelompok paling atas) (UJ-65). Nilai, rata-rata, dan umpan balik guru `student1` sama dengan rekap nilainya sendiri (UJ-66). Dengan nilai Matematika sementara (dihapus lagi setelah uji), pilihan mapel menampilkan satu mapel saja, sedangkan rata-rata di kepala halaman tetap dari semua mapel; nama mapel yang tidak dikenal diabaikan. Diklik: tombol "Lihat nilai anak" membuka nilai anak yang sedang dipilih, menu Tugas, pemilih anak dan mapel, Muat ulang setelah API tugas dan nilai digagalkan, dan "Tampilkan anak saya". Anak yang dibuka di Beranda tetap terpilih setelah pindah lewat menu. Id `student2` di alamat ditolak tanpa data, API-nya 403 (UJ-63); akun orang tua sementara tanpa anak melihat "Belum ada anak terhubung, hubungi admin." di kedua halaman, lalu dihapus (UJ-64). Tanpa login dialihkan ke halaman masuk; siswa dan guru dialihkan ke dasbornya. Setelah anak diganti lewat keyboard, fokus tetap di pemilih anak dan data langsung berganti tanpa sempat menampilkan data anak sebelumnya. Umpan balik guru yang berisi alamat web panjang tetap di dalam kolomnya di 320 px. Tugas yang sudah dikumpulkan kini berlabel "Tepat waktu" atau "Terlambat" di halaman orang tua dan halaman tugas siswa (daftar dan detail), sesuai status "dikumpulkan tepat waktu" di skripsi.
 
 #### Langkah 18. `fix/cascade-hapus`
 

@@ -1,9 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Check } from 'lucide-react'
 import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
-import { DeadlineDate, DeadlineStatus, useDeadlineStatus } from '@/components/deadline'
+import { DeadlineDate, DeadlineStateLabel, DeadlineStatus, SubmissionTiming, useDeadlineStatus } from '@/components/deadline'
 import { FileField, FileLink } from '@/components/file-field'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -28,16 +27,6 @@ type FileDraft = PickedFile | 'removed'
 interface Entry {
   assignment: StudentAssignment
   status: DeadlineStatus
-}
-
-/** Label keadaan. "Sudah dikumpulkan" diberi centang (DESIGN.md 8), selain itu teks saja. */
-function StateLabel({ status }: { status: DeadlineStatus }) {
-  return (
-    <StatusText tone={status.tone} className="inline-flex items-center gap-1.5">
-      {status.state === 'submitted' && <Check className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
-      {status.label}
-    </StatusText>
-  )
 }
 
 export default function StudentAssignmentsClient({ user }: { user: ShellUser }) {
@@ -320,8 +309,8 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
                       }
                       status={
                         <span className="inline-flex flex-wrap items-center gap-x-4 gap-y-1">
-                          <StateLabel status={status} />
-                          {submission?.isLate && <StatusText tone="danger">{dict.status.late}</StatusText>}
+                          <DeadlineStateLabel status={status} />
+                          {submission && <SubmissionTiming isLate={submission.isLate} />}
                           {submission &&
                             (submission.score !== null ? (
                               <Score value={submission.score} max={assignment.maxScore} size="md" />
@@ -470,8 +459,8 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
             ) : (
               <div id="s-submission" tabIndex={-1} className="space-y-5 border-t border-rule pt-5 outline-none">
                 <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <StateLabel status={selectedStatus} />
-                  {selectedSubmission.isLate && <StatusText tone="danger">{dict.status.late}</StatusText>}
+                  <DeadlineStateLabel status={selectedStatus} />
+                  <SubmissionTiming isLate={selectedSubmission.isLate} />
                 </p>
                 {savedNotice && <FormMessage tone="info">{dict.assignments.submittedSaved}</FormMessage>}
                 {formError && <FormMessage>{formError}</FormMessage>}

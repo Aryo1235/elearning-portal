@@ -496,7 +496,7 @@ Keterangan kolom:
 | Prakondisi | Akun orang tua aktif |
 | Alur utama | Sama dengan FR-ADM-01; tujuan `/dashboard/parent` |
 | Kriteria penerimaan | Sama dengan FR-ADM-01 butir a-c; halaman tujuan tersedia (bukan 404) |
-| Status | **Selesai**. Login PARENT diarahkan ke `/dashboard/parent` (`src/app/dashboard/parent/page.tsx`, dijaga `requireParent()`), dengan menu dan tombol Keluar (`fix/halaman-galat`). Sejak `feat/dashboard-orang-tua` halaman ini berisi daftar anak dan ringkasan perkembangan (FR-ORT-02); tugas dan nilai anak dibangun di FR-ORT-03 dan FR-ORT-04 |
+| Status | **Selesai**. Login PARENT diarahkan ke `/dashboard/parent` (`src/app/dashboard/parent/page.tsx`, dijaga `requireParent()`), dengan menu dan tombol Keluar (`fix/halaman-galat`). Sejak `feat/dashboard-orang-tua` halaman ini berisi daftar anak dan ringkasan perkembangan (FR-ORT-02); sejak `feat/orang-tua-tugas-nilai` menu orang tua berisi Beranda, Tugas, dan Nilai (FR-ORT-03, FR-ORT-04) |
 
 #### FR-ORT-02 Lihat Perkembangan Pembelajaran Anak
 
@@ -522,7 +522,7 @@ Keterangan kolom:
 | Prakondisi | Seperti FR-ORT-02 |
 | Alur utama | Pilih anak, buka tab Tugas |
 | Kriteria penerimaan | a) Ketuntasan = jumlah tugas dikumpulkan / jumlah tugas kelas anak x 100%. b) Tugas melewati deadline yang belum dikumpulkan ditandai jelas. c) Status sama dengan yang dilihat siswa |
-| Status | **Sebagian** (`feat/api-orang-tua`). GET `/api/parent/children/[studentId]/assignments` mengembalikan tugas aktif di kelas anak dengan status `graded`, `late`, `onTime`, `overdue` (lewat tenggat, belum dikumpulkan), atau `pending`, serta ringkasan `total`, `submitted`, dan `completion` (dua desimal; `null` bila kelas belum punya tugas). Terpenuhi a) dan c): 3 dari 4 tugas menghasilkan 75 (UJ-65), urutan dan status sama dengan GET `/api/assignments` milik siswa. Isi jawaban dan berkas siswa tidak dikirim. GET `/api/assignments` tetap 403 untuk PARENT (UJ-77). Tampilan b) menyusul di langkah 17 |
+| Status | **Selesai** (`feat/api-orang-tua`, `feat/orang-tua-tugas-nilai`). Halaman `/parent/assignments` (menu Tugas orang tua, pemilih anak `?child=<id>`) mengelompokkan tugas anak menjadi Lewat tenggat, belum dikumpulkan (paling atas, tanggal dan label merah, kriteria b), Belum dikumpulkan, dan Sudah dikumpulkan, dengan ketuntasan di kepala halaman. Label status per tugas dihitung dengan fungsi yang sama dengan halaman tugas siswa (`DeadlineStateLabel`), termasuk label Terlambat pada tugas yang sudah dinilai (API menambahkan `isLate`), jadi sama persis dengan yang dilihat siswa (kriteria c). Tugas yang sudah dikumpulkan diberi label ketepatan waktu: "Tepat waktu" atau "Terlambat" (`SubmissionTiming`), di halaman orang tua maupun halaman tugas siswa (daftar dan detail). GET `/api/parent/children/[studentId]/assignments` mengembalikan tugas aktif di kelas anak dengan status `graded`, `late`, `onTime`, `overdue` (lewat tenggat, belum dikumpulkan), atau `pending`, serta ringkasan `total`, `submitted`, dan `completion` (dua desimal; `null` bila kelas belum punya tugas). Terpenuhi a) dan c): 3 dari 4 tugas menghasilkan 75 (UJ-65), urutan dan status sama dengan GET `/api/assignments` milik siswa. Isi jawaban dan berkas siswa tidak dikirim. GET `/api/assignments` tetap 403 untuk PARENT (UJ-77) |
 
 #### FR-ORT-04 Lihat Perolehan Nilai Anak
 
@@ -535,7 +535,7 @@ Keterangan kolom:
 | Prakondisi | Seperti FR-ORT-02 |
 | Alur utama | Pilih anak, buka tab Nilai |
 | Kriteria penerimaan | a) Nilai sama dengan rekap siswa (FR-SIS-08). b) Hanya anak terhubung. c) Baca saja |
-| Status | **Sebagian** (`feat/api-orang-tua`). GET `/api/parent/children/[studentId]/grades` mengembalikan nilai yang sama dengan GET `/api/grades` milik siswa itu (id, skor, persentase, mapel, KKM, judul, guru), ditambah umpan balik guru pada nilai tugas (UJ-66). Hanya GET (baca saja; metode lain 405) dan hanya anak tertaut. Halaman menyusul di langkah 17 |
+| Status | **Selesai** (`feat/api-orang-tua`, `feat/orang-tua-tugas-nilai`). Halaman `/parent/grades` (menu Nilai orang tua, juga dari tombol "Lihat nilai anak" di Beranda) menampilkan riwayat nilai tugas dan kuis per mapel, terbaru di atas, dengan rata-rata per mapel, KKM, Tuntas/Belum tuntas, penilai, dan umpan balik guru. Pengelompokan dan rata-rata memakai fungsi yang sama dengan rekap nilai siswa (`src/lib/grade-groups.ts`, kriteria a). Pilihan mapel `?mapel=<nama>` untuk melihat satu mapel saja, disetujui pemilik proyek 13 Des 2026 (tambahan cara melihat, tanpa data baru). GET `/api/parent/children/[studentId]/grades` mengembalikan nilai yang sama dengan GET `/api/grades` milik siswa itu (id, skor, persentase, mapel, KKM, judul, guru), ditambah umpan balik guru pada nilai tugas (UJ-66). Hanya GET (baca saja; metode lain 405) dan hanya anak tertaut |
 
 ### 3.5 Umum
 
@@ -595,8 +595,8 @@ Keterangan kolom:
 
 | Status | Jumlah | ID |
 |---|---|---|
-| Selesai | 19 | FR-ADM-01, FR-GRU-01, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-03, FR-SIS-04, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-ORT-02, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
-| Sebagian | 6 | FR-GRU-02, FR-GRU-08, FR-SIS-02, FR-ORT-03, FR-ORT-04, FR-UMM-03 |
+| Selesai | 21 | FR-ADM-01, FR-GRU-01, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-03, FR-SIS-04, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-ORT-02, FR-ORT-03, FR-ORT-04, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
+| Sebagian | 4 | FR-GRU-02, FR-GRU-08, FR-SIS-02, FR-UMM-03 |
 | Belum | 5 | FR-ADM-02 s.d. FR-ADM-06 |
 
 ---
@@ -1008,7 +1008,9 @@ Ketentuan umum: setiap halaman terproteksi menampilkan navigasi per role (`src/c
 | Siswa | `/student/grades` | `src/app/student/grades/*` | Rekap nilai | Ada | FR-SIS-08 |
 | Orang Tua | `/dashboard/parent` | `src/app/dashboard/parent/*` | Daftar anak, pemilih anak (`?child=<id>`), dan ringkasan | Ada | FR-ORT-01, 02 |
 | Orang Tua | `/parent/children` | Tidak dibuat | Daftar anak terhubung | Digabung ke `/dashboard/parent` (pemilih anak) | FR-ORT-02 |
-| Orang Tua | `/parent/progress` | [Usulan] | Ketuntasan tugas dan nilai per anak | Belum (langkah 17) | FR-ORT-03, 04 |
+| Orang Tua | `/parent/assignments` | `src/app/parent/assignments/*` | Tugas anak: status dan ketuntasan | Ada | FR-ORT-03 |
+| Orang Tua | `/parent/grades` | `src/app/parent/grades/*` | Nilai anak per mapel, umpan balik, rata-rata, pilihan mapel | Ada | FR-ORT-04 |
+| Orang Tua | `/parent/progress` | Tidak dibuat | Ketuntasan tugas dan nilai per anak | Dipecah menjadi `/parent/assignments` dan `/parent/grades` (menu Tugas dan Nilai) | FR-ORT-03, 04 |
 | Publik | `/auth/error` | | Halaman galat NextAuth | Belum (dirujuk `src/lib/auth.ts:107`) | - |
 
 ### 6.2 Antarmuka Perangkat Lunak (API Route Next.js)
@@ -1045,7 +1047,7 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | GET | `/api/teacher/data` | TEACHER | Mapel dan kelas yang diampu | |
 | GET | `/api/parent/children` | PARENT | Anak yang tertaut lewat `ParentStudent`: id, nama, kelas (FR-ORT-02, KT-23 a) | Daftar kosong bila belum ada anak |
 | GET | `/api/parent/children/[studentId]/progress` | PARENT | Ringkasan: kelas, jumlah materi Terbit, kuis sudah/belum, ketuntasan tugas, jumlah dan rata-rata nilai (FR-ORT-02) | 403 bila anak tidak tertaut, id tidak ada, atau id tidak valid (UJ-63) |
-| GET | `/api/parent/children/[studentId]/assignments` | PARENT | Tugas aktif di kelas anak dengan status dan ketuntasan, tanpa isi jawaban (FR-ORT-03) | 403 seperti di atas |
+| GET | `/api/parent/children/[studentId]/assignments` | PARENT | Tugas aktif di kelas anak dengan status, `isLate`, nilai, dan ketuntasan, tanpa isi jawaban (FR-ORT-03) | 403 seperti di atas |
 | GET | `/api/parent/children/[studentId]/grades` | PARENT | Nilai anak, sama dengan GET `/api/grades` milik siswa itu, ditambah umpan balik tugas (FR-ORT-04) | 403 seperti di atas |
 
 #### 6.2.2 Endpoint yang Dibutuhkan [Usulan]
@@ -1206,6 +1208,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 - **Setelah `feat/unggah-berkas`**: UJ-50 lulus sebagian: berkas di atas 50 MB ditolak dengan pesan ukuran, sedangkan `.exe` diterima karena jenis berkas tidak dibatasi untuk saat ini (KT-09).
 - **Lulus setelah `feat/kelola-tugas`**: UJ-30 (deadline dimundurkan 2 hari; GET `/api/assignments` sebagai siswa langsung berisi deadline baru).
 - **Lulus setelah `feat/api-orang-tua`** (lewat API; halamannya di langkah 16 dan 17): UJ-63 (`parent1` membuka data `student2` lewat ketiga endpoint per anak: 403), UJ-65 (3 dari 4 tugas dikumpulkan: `completion` 75, satu tugas berstatus belum dikumpulkan), UJ-66 (nilai sama dengan GET `/api/grades` milik `student1`, umpan balik tugas ikut), UJ-77 (orang tua tetap 403 di `/api/assignments`, `/api/grades`, `/api/quizzes`, `/api/student/materials`). Untuk UJ-64, GET `/api/parent/children` mengembalikan daftar kosong.
+- **Lulus setelah `feat/orang-tua-tugas-nilai`** (di browser): UJ-65 (halaman tugas anak menampilkan ketuntasan dari API yang sama, mis. 1 dari 3 = 33,33% untuk `student1`; tugas yang belum dikumpulkan dan lewat tenggat ditandai merah di kelompok paling atas, `parent4`), UJ-66 (nilai, rata-rata, dan umpan balik guru di halaman nilai anak sama dengan rekap nilai `student1`). Label status per tugas di halaman orang tua sama persis dengan halaman tugas siswa untuk `student3` (terlambat) dan `student4` (lewat tenggat). UJ-63 dan UJ-64 diulang di halaman tugas dan nilai anak dan lulus.
 - **Lulus setelah `feat/dashboard-orang-tua`** (di browser): UJ-60 (`parent1` masuk ke dashboard berisi daftar anak), UJ-62 (`parent1` memilih `student1`: tampil kelas VII-A, 0 dari 2 kuis, rata-rata 85, sama dengan dasbor `student1` sendiri), UJ-63 (id `student2` di URL: pesan "Siswa ini tidak terhubung ke akun Anda." tanpa data, API 403), UJ-64 (akun orang tua sementara tanpa tautan: "Belum ada anak terhubung, hubungi admin."; akun dihapus lagi setelah uji).
 - **Gagal karena cacat kode**: UJ-76 (500, B4). UJ-20, UJ-23 (B1, B2). UJ-60 (404).
 - **Sisanya** gagal karena fitur belum ada.
@@ -1240,8 +1243,8 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 | FR-SIS-08 | 3.2.2 (1.c.8), 1.2, 1.6 | `/student/grades`, `/api/grades` | UJ-58, 59 |
 | FR-ORT-01 | 3.2.2 (1.d.1), 1.6 | `src/lib/auth.ts`, `src/app/page.tsx`, `src/app/dashboard/parent/*` | UJ-60, 61 |
 | FR-ORT-02 | 3.2.2 (1.d.2), 1.2, 1.4 (c), 1.6 | `/api/parent/children`, `/api/parent/children/[studentId]/progress`, `src/app/dashboard/parent/*` | UJ-62, 63, 64 |
-| FR-ORT-03 | 3.2.2 (1.d.3), 1.2, 1.6 | `/api/parent/children/[studentId]/assignments`, [Usulan] `/parent/progress` | UJ-65 |
-| FR-ORT-04 | 3.2.2 (1.d.4), 1.4 (c), 1.6 | `/api/parent/children/[studentId]/grades`, [Usulan] `/parent/progress` | UJ-66 |
+| FR-ORT-03 | 3.2.2 (1.d.3), 1.2, 1.6 | `/api/parent/children/[studentId]/assignments`, `src/app/parent/assignments/*` | UJ-65 |
+| FR-ORT-04 | 3.2.2 (1.d.4), 1.4 (c), 1.6 | `/api/parent/children/[studentId]/grades`, `src/app/parent/grades/*` | UJ-66 |
 | FR-UMM-01 | 1.6 | `src/contexts/LanguageContext.tsx`, `src/components/ui/language-switcher/`, `src/lib/dictionaries/` | UJ-67, 68 |
 | FR-UMM-02 | 1.4 (b), 1.6, 2.1.4, 3.3 | `src/lib/grading.ts`, `/api/quizzes/[id]/submit`; tabel `Submission`, `Grade`, `QuizAnswer` | UJ-57, 69, 70, 71, 72 |
 | FR-UMM-03 | Turunan (1.6, 3.2.2 butir 1 dan 3) | `src/lib/auth-utils.ts`, semua `page.tsx` dan `route.ts`, [Usulan] `middleware.ts` | UJ-37, 39, 46, 59, 63, 73, 74, 75, 76, 77 |

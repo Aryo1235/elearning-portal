@@ -37,8 +37,8 @@ interface NavItem {
 export const wrapClass = 'mx-auto w-full max-w-[1120px] px-5 sm:px-6 lg:px-10'
 
 /**
- * Menu hanya berisi halaman yang sudah ada (DESIGN.md 4.1). Halaman kelola data admin dan
- * halaman detail orang tua belum dibangun, jadi tidak muncul di menu.
+ * Menu hanya berisi halaman yang sudah ada (DESIGN.md 4.1). Halaman kelola data admin belum dibangun,
+ * jadi tidak muncul di menu.
  */
 function useNavItems(role: Role): NavItem[] {
   const { dict } = useLanguage()
@@ -62,7 +62,11 @@ function useNavItems(role: Role): NavItem[] {
         { href: '/student/grades', label: dict.nav.grades, icon: BarChart3 },
       ]
     case 'PARENT':
-      return [{ href: '/dashboard/parent', label: dict.nav.dashboard, icon: House }]
+      return [
+        { href: '/dashboard/parent', label: dict.nav.dashboard, icon: House },
+        { href: '/parent/assignments', label: dict.nav.assignments, icon: ClipboardList },
+        { href: '/parent/grades', label: dict.nav.grades, icon: BarChart3 },
+      ]
     default:
       return []
   }
