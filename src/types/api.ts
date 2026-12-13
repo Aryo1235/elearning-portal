@@ -284,3 +284,13 @@ export interface ChildGrades {
   child: ParentChild
   grades: (StudentGrade & { feedback: string | null })[]
 }
+
+/** GET `/api/admin/classes` (FR-ADM-06). `content` = jumlah materi, tugas, dan kuis kelas itu. */
+export interface AdminClass {
+  id: string
+  name: string
+  gradeLevel: number
+  academicYear: string
+  isActive: boolean
+  counts: { students: number; subjects: number; content: number }
+}

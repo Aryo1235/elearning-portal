@@ -5,7 +5,7 @@ import { Download } from 'lucide-react'
 import { buttonClasses } from '@/components/ui/button'
 import { MonoDate } from '@/components/ui/mono-date'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
-import { dayAndMonth, formatDate } from '@/lib/format'
+import { dayAndMonth, formatDate, gradeRoman } from '@/lib/format'
 import type { Material } from '@/types/api'
 
 type FileType = 'TEXT' | 'PDF' | 'VIDEO' | 'IMAGE'
@@ -82,7 +82,7 @@ export function useMaterialDescription() {
       ...(view === 'student'
         ? [
             material.subject.name,
-            fill(dict.common.gradeLevel, { n: material.subject.class.gradeLevel }),
+            fill(dict.common.gradeLevel, { n: gradeRoman(material.subject.class.gradeLevel) }),
             fill(dict.materials.by, { name: material.teacher.name }),
           ]
         : [

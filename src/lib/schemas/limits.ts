@@ -31,3 +31,10 @@ export const ASSIGNMENT_LIMITS = {
   /** Umpan balik guru saat menilai tugas (FR-GRU-08). */
   feedback: 5000,
 } as const
+
+/** Batas isian kelas (FR-ADM-06), dipakai bersama oleh skema zod di server dan form admin. */
+export const CLASS_LIMITS = {
+  name: 50,
+  /** Tingkat MTs: VII, VIII, IX disimpan sebagai 7, 8, 9 (KT-07 a). */
+  gradeLevels: [7, 8, 9],
+} as const
