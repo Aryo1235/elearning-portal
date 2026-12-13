@@ -496,7 +496,7 @@ Keterangan kolom:
 | Prakondisi | Akun orang tua aktif |
 | Alur utama | Sama dengan FR-ADM-01; tujuan `/dashboard/parent` |
 | Kriteria penerimaan | Sama dengan FR-ADM-01 butir a-c; halaman tujuan tersedia (bukan 404) |
-| Status | **Selesai**. Login PARENT diarahkan ke `/dashboard/parent` (`src/app/dashboard/parent/page.tsx`, dijaga `requireParent()`), halaman sementara dengan menu dan tombol Keluar (`fix/halaman-galat`). Isi dashboard dibangun di FR-ORT-02 s.d. FR-ORT-04 |
+| Status | **Selesai**. Login PARENT diarahkan ke `/dashboard/parent` (`src/app/dashboard/parent/page.tsx`, dijaga `requireParent()`), dengan menu dan tombol Keluar (`fix/halaman-galat`). Sejak `feat/dashboard-orang-tua` halaman ini berisi daftar anak dan ringkasan perkembangan (FR-ORT-02); tugas dan nilai anak dibangun di FR-ORT-03 dan FR-ORT-04 |
 
 #### FR-ORT-02 Lihat Perkembangan Pembelajaran Anak
 
@@ -509,7 +509,7 @@ Keterangan kolom:
 | Prakondisi | Orang tua login; minimal satu anak terhubung (FR-ADM-04) |
 | Alur utama | 1) Buka dashboard orang tua. 2) Pilih anak. 3) Sistem menampilkan ringkasan |
 | Kriteria penerimaan | a) Hanya anak yang terhubung yang tampil. b) Akses ke data siswa lain melalui URL atau API ditolak (403). c) Orang tua tanpa anak terhubung melihat pesan "Belum ada anak terhubung, hubungi admin". d) Data bersifat baca saja |
-| Status | **Sebagian** (`feat/api-orang-tua`). GET `/api/parent/children` mengembalikan anak yang tertaut lewat `ParentStudent` (daftar kosong bila belum ada, dasar pesan UJ-64). GET `/api/parent/children/[studentId]/progress` mengembalikan kelas, jumlah materi Terbit, kuis sudah/belum dikerjakan, ketuntasan tugas, jumlah nilai, dan rata-rata (rumus yang sama dengan rekap siswa, `src/lib/progress.ts`). Anak yang tidak tertaut, id yang tidak ada, atau id tidak valid dijawab 403 (UJ-63). Kuis yang waktunya habis dinilai dulu sebelum dihitung (KT-20 a). Halaman orang tua belum ada (langkah 16) |
+| Status | **Selesai** (`feat/api-orang-tua`, `feat/dashboard-orang-tua`). Halaman `/dashboard/parent` menampilkan anak yang tertaut; bila lebih dari satu, orang tua memilih anak lewat `?child=<id>` (KT-23 a). Untuk anak terpilih tampil kelas, blok fokus berisi tugas yang belum dikumpulkan, ketuntasan, dan nilai terbaru (dari GET `/grades`), lalu jumlah materi Terbit, kuis sudah dari total, dan rata-rata nilai, semuanya baca saja. Orang tua tanpa anak melihat "Belum ada anak terhubung, hubungi admin." (UJ-64); id anak lain di URL menampilkan "Siswa ini tidak terhubung ke akun Anda." tanpa data apa pun, dan API-nya 403 (UJ-63). GET `/api/parent/children` mengembalikan anak yang tertaut lewat `ParentStudent` (daftar kosong bila belum ada, dasar pesan UJ-64). GET `/api/parent/children/[studentId]/progress` mengembalikan kelas, jumlah materi Terbit, kuis sudah/belum dikerjakan, ketuntasan tugas, jumlah nilai, dan rata-rata (rumus yang sama dengan rekap siswa, `src/lib/progress.ts`). Anak yang tidak tertaut, id yang tidak ada, atau id tidak valid dijawab 403 (UJ-63). Kuis yang waktunya habis dinilai dulu sebelum dihitung (KT-20 a) |
 
 #### FR-ORT-03 Pantau Ketuntasan Pengumpulan Tugas Anak
 
@@ -595,8 +595,8 @@ Keterangan kolom:
 
 | Status | Jumlah | ID |
 |---|---|---|
-| Selesai | 18 | FR-ADM-01, FR-GRU-01, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-03, FR-SIS-04, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
-| Sebagian | 7 | FR-GRU-02, FR-GRU-08, FR-SIS-02, FR-ORT-02, FR-ORT-03, FR-ORT-04, FR-UMM-03 |
+| Selesai | 19 | FR-ADM-01, FR-GRU-01, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-SIS-01, FR-SIS-03, FR-SIS-04, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-ORT-02, FR-UMM-01, FR-UMM-02, FR-UMM-04 |
+| Sebagian | 6 | FR-GRU-02, FR-GRU-08, FR-SIS-02, FR-ORT-03, FR-ORT-04, FR-UMM-03 |
 | Belum | 5 | FR-ADM-02 s.d. FR-ADM-06 |
 
 ---
@@ -1006,9 +1006,9 @@ Ketentuan umum: setiap halaman terproteksi menampilkan navigasi per role (`src/c
 | Siswa | `/student/assignments` | `src/app/student/assignments/*` | Daftar dan kumpulkan tugas | Sebagian (jawaban teks ada, unggah berkas belum) | FR-SIS-03, 04 |
 | Siswa | `/student/quizzes` | `src/app/student/quizzes/*` | Kerjakan, kirim, lihat nilai kuis | Sebagian (kirim belum) | FR-SIS-05, 06, 07 |
 | Siswa | `/student/grades` | `src/app/student/grades/*` | Rekap nilai | Ada | FR-SIS-08 |
-| Orang Tua | `/dashboard/parent` | [Usulan] | Daftar anak dan ringkasan | Belum | FR-ORT-01, 02 |
-| Orang Tua | `/parent/children` | [Usulan] | Daftar anak terhubung | Belum (tautan di `navigation.tsx:61`) | FR-ORT-02 |
-| Orang Tua | `/parent/progress` | [Usulan] | Ketuntasan tugas dan nilai per anak | Belum (tautan di `navigation.tsx:62`) | FR-ORT-03, 04 |
+| Orang Tua | `/dashboard/parent` | `src/app/dashboard/parent/*` | Daftar anak, pemilih anak (`?child=<id>`), dan ringkasan | Ada | FR-ORT-01, 02 |
+| Orang Tua | `/parent/children` | Tidak dibuat | Daftar anak terhubung | Digabung ke `/dashboard/parent` (pemilih anak) | FR-ORT-02 |
+| Orang Tua | `/parent/progress` | [Usulan] | Ketuntasan tugas dan nilai per anak | Belum (langkah 17) | FR-ORT-03, 04 |
 | Publik | `/auth/error` | | Halaman galat NextAuth | Belum (dirujuk `src/lib/auth.ts:107`) | - |
 
 ### 6.2 Antarmuka Perangkat Lunak (API Route Next.js)
@@ -1206,6 +1206,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 - **Setelah `feat/unggah-berkas`**: UJ-50 lulus sebagian: berkas di atas 50 MB ditolak dengan pesan ukuran, sedangkan `.exe` diterima karena jenis berkas tidak dibatasi untuk saat ini (KT-09).
 - **Lulus setelah `feat/kelola-tugas`**: UJ-30 (deadline dimundurkan 2 hari; GET `/api/assignments` sebagai siswa langsung berisi deadline baru).
 - **Lulus setelah `feat/api-orang-tua`** (lewat API; halamannya di langkah 16 dan 17): UJ-63 (`parent1` membuka data `student2` lewat ketiga endpoint per anak: 403), UJ-65 (3 dari 4 tugas dikumpulkan: `completion` 75, satu tugas berstatus belum dikumpulkan), UJ-66 (nilai sama dengan GET `/api/grades` milik `student1`, umpan balik tugas ikut), UJ-77 (orang tua tetap 403 di `/api/assignments`, `/api/grades`, `/api/quizzes`, `/api/student/materials`). Untuk UJ-64, GET `/api/parent/children` mengembalikan daftar kosong.
+- **Lulus setelah `feat/dashboard-orang-tua`** (di browser): UJ-60 (`parent1` masuk ke dashboard berisi daftar anak), UJ-62 (`parent1` memilih `student1`: tampil kelas VII-A, 0 dari 2 kuis, rata-rata 85, sama dengan dasbor `student1` sendiri), UJ-63 (id `student2` di URL: pesan "Siswa ini tidak terhubung ke akun Anda." tanpa data, API 403), UJ-64 (akun orang tua sementara tanpa tautan: "Belum ada anak terhubung, hubungi admin."; akun dihapus lagi setelah uji).
 - **Gagal karena cacat kode**: UJ-76 (500, B4). UJ-20, UJ-23 (B1, B2). UJ-60 (404).
 - **Sisanya** gagal karena fitur belum ada.
 
@@ -1237,8 +1238,8 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 | FR-SIS-06 | 3.2.2 (1.c.6), 2.1.4, 3.3 | `/student/quizzes`, `/api/quizzes/[id]/submit`, tabel `QuizAnswer` | UJ-54, 55, 56 |
 | FR-SIS-07 | 3.2.2 (1.c.7), 2.1.4, 3.3 | `/student/quizzes`, `/api/quizzes/[id]/submit` | UJ-57 |
 | FR-SIS-08 | 3.2.2 (1.c.8), 1.2, 1.6 | `/student/grades`, `/api/grades` | UJ-58, 59 |
-| FR-ORT-01 | 3.2.2 (1.d.1), 1.6 | `src/lib/auth.ts`, `src/app/page.tsx`, [Usulan] `/dashboard/parent` | UJ-60, 61 |
-| FR-ORT-02 | 3.2.2 (1.d.2), 1.2, 1.4 (c), 1.6 | `/api/parent/children`, `/api/parent/children/[studentId]/progress`, [Usulan] `/dashboard/parent`, `/parent/children` | UJ-62, 63, 64 |
+| FR-ORT-01 | 3.2.2 (1.d.1), 1.6 | `src/lib/auth.ts`, `src/app/page.tsx`, `src/app/dashboard/parent/*` | UJ-60, 61 |
+| FR-ORT-02 | 3.2.2 (1.d.2), 1.2, 1.4 (c), 1.6 | `/api/parent/children`, `/api/parent/children/[studentId]/progress`, `src/app/dashboard/parent/*` | UJ-62, 63, 64 |
 | FR-ORT-03 | 3.2.2 (1.d.3), 1.2, 1.6 | `/api/parent/children/[studentId]/assignments`, [Usulan] `/parent/progress` | UJ-65 |
 | FR-ORT-04 | 3.2.2 (1.d.4), 1.4 (c), 1.6 | `/api/parent/children/[studentId]/grades`, [Usulan] `/parent/progress` | UJ-66 |
 | FR-UMM-01 | 1.6 | `src/contexts/LanguageContext.tsx`, `src/components/ui/language-switcher/`, `src/lib/dictionaries/` | UJ-67, 68 |

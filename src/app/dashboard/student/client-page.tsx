@@ -4,7 +4,7 @@ import { CircleCheck, ClipboardList, ListChecks } from 'lucide-react'
 import Link from 'next/link'
 import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
 import { DeadlineDate, DurationDate, useDeadlineStatus } from '@/components/deadline'
-import { FocusBlock, FocusMeta, FocusTitle } from '@/components/focus-block'
+import { FocusBlock, FocusMeta, FocusSkeleton, FocusTitle } from '@/components/focus-block'
 import { buttonClasses } from '@/components/ui/button'
 import { MonoDate } from '@/components/ui/mono-date'
 import { Row, RowList } from '@/components/ui/rows'
@@ -18,19 +18,6 @@ import { useFetch, useNow } from '@/lib/use-fetch'
 import type { StudentAssignment, StudentGrade, StudentQuiz } from '@/types/api'
 
 const sectionGap = 'mt-10 sm:mt-12'
-
-function FocusSkeleton({ label }: { label: string }) {
-  const { dict } = useLanguage()
-  return (
-    <FocusBlock label={label}>
-      <div role="status" aria-live="polite">
-        <span className="sr-only">{dict.common.loading}</span>
-        <div aria-hidden="true" className="h-8 w-64 max-w-full animate-pulse rounded-[8px] bg-inverse-surface" />
-        <div aria-hidden="true" className="mt-3 h-5 w-40 animate-pulse rounded-[8px] bg-inverse-surface" />
-      </div>
-    </FocusBlock>
-  )
-}
 
 export default function StudentDashboardClient({ user }: { user: ShellUser }) {
   const { dict, locale } = useLanguage()
