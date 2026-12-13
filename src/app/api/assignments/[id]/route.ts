@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { jsonError, readJson, requireApiRole, validationError, type ApiUser } from '@/lib/api-guard'
 import { attachmentFolder, lockAssignmentForChange, scorePercentage } from '@/lib/assignment-submission'
+import { isDeleteBlocked } from '@/lib/delete-guard'
 import { isUuid } from '@/lib/ids'
 import { DEADLINE_PAST_MESSAGE, updateAssignmentSchema } from '@/lib/schemas/assignment'
 import { StorageNotConfigured, checkUploadedFile, removeFileByUrl } from '@/lib/storage'
@@ -145,7 +146,8 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return NextResponse.json({ deleted: true })
   } catch (error) {
     if (error instanceof AssignmentGone) return jsonError(404, 'Assignment not found')
-    if (error instanceof HasSubmissions) {
+    // isDeleteBlocked: jaring pengaman bila ada nilai yang merujuk tugas ini tanpa pengumpulan (KT-26).
+    if (error instanceof HasSubmissions || isDeleteBlocked(error)) {
       return jsonError(409, 'Students have submitted this assignment; deactivate it instead of deleting it', {
         code: 'has_submissions',
       })

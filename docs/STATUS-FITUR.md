@@ -18,7 +18,7 @@ Arti status:
 | Kebutuhan fungsional (FR) | 21 | 4 | 0 | 5 | 30 |
 | Kebutuhan nonfungsional (NFR) | 8 | 7 | 0 | 3 | 18 |
 | Bug lama B1 s.d. B10 | 7 diperbaiki | 2 | 1 masih ada | | 10 |
-| Bug baru B11 s.d. B27 | 14 diperbaiki | | 3 terbuka | | 17 |
+| Bug baru B11 s.d. B27 | 15 diperbaiki | | 2 terbuka | | 17 |
 | Skenario uji black box (UJ) | 54 lulus | 3 lulus sebagian | | 22 gagal atau belum bisa diuji | 79 |
 
 Gambaran singkat:
@@ -40,7 +40,7 @@ Gambaran singkat:
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
 | FR-ADM-01 | Login admin | **Selesai** | Login dengan role ADMIN masuk ke `/dashboard/admin`. Password salah, email salah, dan role salah ditolak dengan pesan yang sama. Akun nonaktif ditolak. Halaman dijaga `requireAdmin()` | Tidak ada |
-| FR-ADM-02 | Kelola data guru | **Belum** | Tabel `User` dan `TeacherProfile`. Dashboard admin terus terang menulis bahwa halaman pengelolaan belum tersedia | Halaman dan API kelola guru belum ada (404). Hapus guru berbahaya karena nilai siswa ikut terhapus (B13) |
+| FR-ADM-02 | Kelola data guru | **Belum** | Tabel `User` dan `TeacherProfile`. Dashboard admin terus terang menulis bahwa halaman pengelolaan belum tersedia | Halaman dan API kelola guru belum ada (404). Hapus guru yang sudah punya data belajar kini ditolak basis data (B13 diperbaiki, KT-26); API hapus di langkah 21 membalasnya dengan 409 |
 | FR-ADM-03 | Kelola siswa dan penempatan kelas | **Belum** | Relasi siswa-kelas ada di skema dan seed | Halaman, API, pindah kelas, dan filter per kelas belum ada |
 | FR-ADM-04 | Kelola orang tua dan tautan ke siswa | **Belum** | Tabel `ParentStudent` (unik per pasangan), seed menautkan 11 pasangan (`parent1` punya dua anak) | Halaman dan API kelola akun serta tautan belum ada |
 | FR-ADM-05 | Kelola mata pelajaran | **Belum** | Model `Subject` lengkap. Seed: 10 mapel x 3 kelas = 30 baris (KT-08) | Halaman dan API belum ada. Mapel nonaktif tetap muncul di form guru (B19) |
@@ -136,12 +136,12 @@ Gambaran singkat:
 |---|---|---|---|
 | B11 | **Tinggi** | **Diperbaiki** (`fix/halaman-galat`). Orang tua setelah login masuk ke 404 tanpa menu, sehingga tidak bisa logout | `src/lib/auth-utils.ts:27-28`, `src/app/auth/login/page.tsx:20` |
 | B12 | **Tinggi** | `elearning-portal.zip` di repo (commit `d7aa73e`, sudah di-push) berisi `.env` dan `.env.local` lengkap dengan `NEXTAUTH_SECRET` dan `DATABASE_URL` | root repo |
-| B13 | **Tinggi** | `onDelete: Cascade`: menghapus guru, kelas, atau mapel ikut menghapus nilai siswa. Harus beres sebelum fitur hapus admin dibuat | `prisma/schema.prisma:125,152,154,178,205,293` dll. |
+| B13 | **Tinggi** | **Diperbaiki** (`fix/cascade-hapus`, KT-26). `onDelete: Cascade`: menghapus guru, kelas, atau mapel ikut menghapus nilai siswa. Kini relasi ke data belajar memakai `Restrict`, jadi basis data menolak hapus seperti itu | `prisma/schema.prisma:131,159-163,180-184,209-213,266-276,307-309,320-332` dll. |
 | B14 | Rendah | **Diperbaiki** (`fix/api-foundation`). Role salah dijawab 401, seharusnya 403 | `api/teacher/data/route.ts:10`, POST `api/assignments` dan `api/quizzes` |
 | B15 | Sedang | **Diperbaiki** (`fix/api-foundation`). Kelas tidak dicek sepasang dengan mapel, sehingga konten bisa dikirim ke kelas mana pun | POST `api/materials`, `api/assignments`, `api/quizzes` |
 | B16 | Sedang | **Diperbaiki** (`chore/seed-mts`). Nilai tugas yang sama tampil 99 di halaman tugas dan 85 di rekap karena seed mengacak keduanya terpisah. Seed kini menyalin `Submission.score` ke `Grade`; penilaian guru (langkah 12, `feat/penilaian-tugas`) menulis keduanya dalam satu transaksi, dan nilai di halaman tugas sama dengan rekap | `src/lib/seed.ts` |
 | B17 | Sedang | **Diperbaiki** (`chore/seed-mts`). Seed kuis hanya 1 soal 1 opsi dengan nilai maksimum 50, skor acak, tanpa baris `Grade` | `src/lib/seed.ts:182-246` |
-| B18 | Sedang | **Diperbaiki** (`chore/seed-mts`). Seed kelas 1-6, tahun 2024-2025, mapel bernama "Subject 1..10" | `src/lib/seed.ts:30-31`, `prisma/schema.prisma:104` |
+| B18 | Sedang | **Diperbaiki** (`chore/seed-mts`). Seed kelas 1-6, tahun 2024-2025, mapel bernama "Subject 1..10" | `src/lib/seed.ts:30-31`, `prisma/schema.prisma:110` |
 | B19 | Sedang | **Diperbaiki** (`fix/api-foundation`). Mapel atau kelas nonaktif tetap muncul di form guru | `api/teacher/data/route.ts:23-26` |
 | B20 | Rendah | **Diperbaiki** (`fix/halaman-galat`). Halaman galat NextAuth `/auth/error` tidak ada (404) | `src/lib/auth.ts:107` |
 | B21 | Rendah | **Diperbaiki** (`fix/halaman-galat`). Halaman 404 dan galat tidak dwibahasa. Metadata judul hardcode | `src/app` (tidak ada `not-found.tsx`), `src/app/layout.tsx:19-23` |
@@ -205,8 +205,8 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 14 | M3 Tugas | `feat/kelola-tugas` | 1 | FR-GRU-03, FR-GRU-04 | Selesai (PR #17) |
 | 15 | M2 Orang tua | `feat/api-orang-tua` | 1 | B9 | Selesai (PR #18) |
 | 16 | M2 Orang tua | `feat/dashboard-orang-tua` | 1 | FR-ORT-01, FR-ORT-02 | Selesai (PR #20) |
-| 17 | M2 Orang tua | `feat/orang-tua-tugas-nilai` | 1 | FR-ORT-03, FR-ORT-04 | Selesai, menunggu PR |
-| 18 | M4 Admin | `fix/cascade-hapus` | 0,5 | B13 | Belum mulai |
+| 17 | M2 Orang tua | `feat/orang-tua-tugas-nilai` | 1 | FR-ORT-03, FR-ORT-04 | Selesai (PR #21) |
+| 18 | M4 Admin | `fix/cascade-hapus` | 0,5 | B13, KT-26 | Selesai, menunggu PR |
 | 19 | M4 Admin | `feat/admin-kelas` | 1 | FR-ADM-06 | Belum mulai |
 | 20 | M4 Admin | `feat/admin-mapel` | 1 | FR-ADM-05, B19 | Belum mulai |
 | 21 | M4 Admin | `feat/admin-akun` | 2 | FR-ADM-02, FR-ADM-03 | Belum mulai |
@@ -457,16 +457,20 @@ Hasil: diuji di browser pada 1280, 390, dan 320 px dalam dua bahasa, tanpa geser
 
 #### Langkah 18. `fix/cascade-hapus`
 
-Butuh: keputusan hapus atau nonaktifkan.
+Keputusan: KT-26 a), diputuskan pemilik proyek 13 Des 2026. Data yang sudah punya data belajar hanya bisa dinonaktifkan; hapus permanen hanya untuk data yang masih kosong.
 
-- [ ] Ganti `onDelete: Cascade` yang berbahaya menjadi `Restrict` atau `SetNull`
-- [ ] Aturan: data yang sudah punya turunan hanya bisa dinonaktifkan, dan hapus permanen dibalas 409
+- [x] Ganti 19 relasi `onDelete: Cascade` dan 2 relasi `SetNull` (guru penilai pengumpulan, opsi jawaban kuis) menjadi `Restrict` (21 relasi: materi, tugas, dan kuis ke mapel, kelas, dan guru; pengumpulan ke siswa, tugas, kuis, dan guru penilai; jawaban kuis ke soal dan opsi; nilai ke siswa, mapel, tugas, kuis, dan guru; mapel ke kelas). `SetNull` tetap untuk guru pengampu mapel
+- [x] Aturan: data yang sudah punya turunan hanya bisa dinonaktifkan, dan hapus permanen dibalas 409. `isDeleteBlocked` (`src/lib/delete-guard.ts`) mengubah penolakan basis data menjadi 409; sudah dipasang sebagai jaring pengaman di hapus tugas dan kuis, dan akan dipakai API hapus admin di langkah 19 sampai 21
+- [x] Seed tetap jalan (urutan pengosongannya sudah dari anak ke induk)
+
+Hasil: diuji di basis data uji terpisah (`elearning_portal_b13`, dihapus setelah uji) dan di basis data lokal. Dengan skema lama, menghapus kelas VII-A ikut menghapus 2 nilai, 4 pengumpulan, 6 materi, dan 3 tugas; dengan skema baru basis data menolak (P2003) dan semua jumlah tetap. Hapus kelas VII-A, mapel IPA VII-A, akun `teacher1`, dan akun `student1` ditolak. Yang tetap bisa dihapus: kelas kosong, akun orang tua (tautan ke anak ikut hilang, akun anak tetap), siswa dan guru yang belum punya data (mapel yang diampu guru itu tetap ada tanpa guru). Seed dijalankan dua kali berturut-turut di basis data uji tanpa galat. API di server lokal: hapus tugas yang sudah dikumpulkan 409 `has_submissions`; tugas dan kuis baru bisa dihapus (200), soal kuis yang belum dikerjakan bisa diganti (200); kuis yang sudah mulai dikerjakan 409 `has_attempts`; tugas atau kuis yang dirujuk nilai tanpa pengumpulan 409, bukan 500, dan nilainya tetap ada. Data uji dihapus lagi. Kelas yang masih punya mapel juga ditolak (mapel ke kelas Restrict), jadi mapel yang masih kosong dihapus lebih dulu. Catatan: kelas yang berisi siswa tetapi belum punya mapel maupun konten masih bisa dihapus oleh basis data (relasi siswa-kelas M:N implisit Prisma selalu Cascade), jadi API hapus kelas di langkah 19 wajib menolaknya.
 
 #### Langkah 19. `feat/admin-kelas`
 
 Butuh: KT-07.
 
 - [ ] Halaman `/admin/classes` dan API CRUD kelas. Tingkat di luar 7, 8, 9 ditolak 400
+- [ ] Hapus kelas yang masih punya siswa, mapel, atau data belajar ditolak 409. Siswa dihitung di aplikasi karena relasi M:N implisit Prisma tidak bisa Restrict: kunci baris kelas (`SELECT ... FOR UPDATE`) lalu hitung siswa dalam transaksi yang sama dengan hapus; sisanya `isDeleteBlocked` (KT-26)
 - [ ] Label tingkat tampil VII, VIII, IX
 - [ ] Menu admin di sidebar
 
@@ -478,6 +482,7 @@ Butuh: KT-08.
 
 - [ ] Halaman `/admin/subjects`: nama, kelas, guru pengampu
 - [ ] Mapel dan kelas nonaktif tidak muncul di form guru (B19)
+- [ ] Hapus mapel yang sudah punya materi, tugas, kuis, atau nilai ditolak 409 lewat `isDeleteBlocked` (KT-26)
 
 Uji: UJ-14, UJ-15.
 
@@ -488,6 +493,7 @@ Butuh: KT-18, KT-22, keputusan reset password.
 - [ ] Halaman `/admin/users` dengan tab Guru, Siswa, Orang tua
 - [ ] Tambah akun (password di-hash), email duplikat 409, field kosong 400, ubah akun, nonaktifkan akun, cari akun
 - [ ] Siswa wajib dipilihkan kelas. Ada fitur pindah kelas
+- [ ] Hapus akun guru atau siswa yang sudah punya data belajar ditolak 409 lewat `isDeleteBlocked`; akun orang tua boleh dihapus (KT-26)
 
 Uji: UJ-05 s.d. UJ-10, UJ-44.
 
