@@ -2,12 +2,8 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
 import { lockWritableSubject } from '@/lib/ownership'
+import { materialInclude } from '@/lib/materials'
 import { createMaterialSchema } from '@/lib/schemas/material'
-
-const materialInclude = {
-  subject: { include: { class: true } },
-  teacher: { select: { name: true, email: true } },
-} as const
 
 export async function GET() {
   const { user, response } = await requireApiRole(['TEACHER', 'ADMIN'])

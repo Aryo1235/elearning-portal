@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 23 (`feat/admin-statistik`, PR #28, 14 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 24 (`feat/materi-edit-hapus`, PR #29, 14 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -19,7 +19,7 @@ Arti status:
 | Kebutuhan nonfungsional (NFR) | 9 | 6 | 0 | 3 | 18 |
 | Bug lama B1 s.d. B10 | 8 diperbaiki | 2 | 0 masih ada | | 10 |
 | Bug baru B11 s.d. B27 | 15 diperbaiki | | 2 terbuka | | 17 |
-| Skenario uji black box (UJ) | 73 lulus | 2 lulus sebagian | | 4 belum bisa diuji | 79 |
+| Skenario uji black box (UJ) | 74 lulus | 2 lulus sebagian | | 3 belum bisa diuji | 79 |
 
 Gambaran singkat:
 
@@ -31,7 +31,8 @@ Gambaran singkat:
 - **Kelola tugas (langkah 14):** guru mengubah tugas (termasuk tenggat dan lampiran), menonaktifkan, dan menghapusnya. Tugas yang sudah dikumpulkan siswa hanya bisa dinonaktifkan.
 - **Orang tua (langkah 15 sampai 17):** Beranda dengan ringkasan anak, halaman Tugas anak (status dan ketuntasan, lewat tenggat ditandai merah), dan halaman Nilai anak (riwayat per mapel dengan umpan balik guru dan pilihan mapel). Orang tua dengan beberapa anak memilih anak di setiap halaman.
 - **Admin (langkah 19 sampai 23):** halaman Kelas untuk menambah, mengubah, menonaktifkan, dan menghapus kelas VII, VIII, IX, halaman Mata pelajaran untuk mengelola mapel per kelas, menetapkan guru pengampu, dan mengatur KKM, dan halaman Akun pengguna untuk membuat, mengubah, mereset kata sandi, menonaktifkan, dan menghapus akun guru, siswa, dan orang tua, termasuk menempatkan dan memindah kelas siswa serta menghubungkan setiap orang tua dengan anaknya. Beranda admin menampilkan jumlah akun guru, siswa, dan orang tua, jumlah kelas, dan jumlah mapel langsung dari database (langkah 23).
-- **Yang belum ada:** ubah dan hapus materi (langkah 24), serta materi video dan dokumen (langkah 25).
+- **Kelola materi (langkah 24):** guru mengubah dan menghapus materi buatannya dari dialog materi; judul baru, status Draf, dan penghapusan langsung terlihat di halaman siswa.
+- **Yang belum ada:** materi video dan dokumen (langkah 25).
 - **Validasi server:** materi, kuis, dan tugas sudah divalidasi zod (tugas sejak langkah 10, B7 selesai). Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
@@ -52,7 +53,7 @@ Gambaran singkat:
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
 | FR-GRU-01 | Login guru | **Selesai** | Login TEACHER masuk ke `/dashboard/teacher`, role salah ditolak, halaman dijaga | Tidak ada |
-| FR-GRU-02 | Kelola materi | **Sebagian** | Daftar materi (Draf/Terbit) dan dialog isi. **Buat materi berfungsi** (B1 diperbaiki): hanya untuk mapel yang diampu, kelas diambil dari mapel, judul/status/jenis/URL divalidasi | Belum ada unggah berkas PDF dan input URL video di form (B2). Belum ada ubah dan hapus |
+| FR-GRU-02 | Kelola materi | **Sebagian** | Daftar materi (Draf/Terbit) dan dialog isi. **Buat materi berfungsi** (B1 diperbaiki): hanya untuk mapel yang diampu, kelas diambil dari mapel, judul/status/jenis/URL divalidasi. **Ubah materi dan Hapus materi** di dialog materi (langkah 24): hanya pembuatnya (guru lain 403), mapel dan kelas tetap, hapus permanen dengan konfirmasi | Belum ada unggah berkas PDF dan input URL video di form (B2, langkah 25) |
 | FR-GRU-03 | Buat dan kelola tugas | **Selesai** | Daftar tugas (berjalan/lewat tenggat/nonaktif), form lengkap dengan validasi di browser, tugas tersimpan dan tampil di siswa, jumlah pengumpulan per tugas. Guru bisa melampirkan satu berkas saat membuat tugas (KT-24). Di halaman tugas guru bisa Ubah tugas (termasuk lampiran), Nonaktifkan/Aktifkan, dan Hapus. Tugas yang sudah dikumpulkan siswa tidak bisa dihapus, hanya dinonaktifkan. Nilai maksimal dan cara pengumpulan tetap bisa diubah; nilai yang sudah diberikan tetap dan persentasenya dihitung ulang (KT-25) | Kelas dan mapel tugas tidak bisa dipindah; buat tugas baru bila salah kelas |
 | FR-GRU-04 | Tentukan tenggat tugas | **Selesai** | Input tenggat wajib, siswa melihat tenggat. **Server menolak tenggat kosong, bukan tanggal, atau yang sudah lewat (400) dengan pesan di bawah kolom Tenggat**. Tenggat bisa diubah dan siswa langsung melihat tenggat baru | Tidak ada |
 | FR-GRU-05 | Buat dan kelola kuis pilihan ganda | **Selesai** | Daftar kuis aktif/nonaktif, form soal dengan 2-6 opsi dan kunci, batas waktu opsional, kuis tampil di siswa kelas itu. Server menolak kuis tanpa soal, soal kurang dari 2 opsi, opsi kembar, dan tipe selain pilihan ganda (400); hanya mapel yang diampu (403). **Di halaman kuis guru bisa Ubah kuis (termasuk mengubah satu soal), Nonaktifkan/Aktifkan, dan Hapus kuis dengan konfirmasi.** Setelah ada siswa yang mulai, soal, kunci, dan batas waktu terkunci dan kuis hanya bisa dinonaktifkan (KT-21 a) | Tidak ada |
@@ -185,6 +186,7 @@ Gambaran singkat:
 | Kelola akun guru, siswa, dan orang tua, penempatan kelas siswa | `feat/admin-akun` | **Selesai**, di-merge lewat PR #26 |
 | Hubungkan orang tua dengan anaknya dari form akun orang tua | `feat/admin-tautan-orang-tua` | **Selesai**, di-merge lewat PR #27 |
 | Angka ringkas di Beranda admin: jumlah akun per role, kelas, dan mapel | `feat/admin-statistik` | **Selesai**, di-merge lewat PR #28 |
+| Ubah dan hapus materi oleh guru pembuatnya | `feat/materi-edit-hapus` | **Selesai**, di-merge lewat PR #29 |
 
 ## 6. Rencana kerja
 
@@ -226,7 +228,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 21 | M4 Admin | `feat/admin-akun` | 2 | FR-ADM-02, FR-ADM-03, FR-ADM-06 (kriteria c) | Selesai (PR #26) |
 | 22 | M4 Admin | `feat/admin-tautan-orang-tua` | 0,5 | FR-ADM-04, KT-29 | Selesai (PR #27) |
 | 23 | M4 Admin | `feat/admin-statistik` | 0,5 | KT-15 | Selesai (PR #28) |
-| 24 | M5 Materi | `feat/materi-edit-hapus` | 1 | FR-GRU-02 | Belum mulai |
+| 24 | M5 Materi | `feat/materi-edit-hapus` | 1 | FR-GRU-02 | Selesai (PR #29) |
 | 25 | M5 Materi | `feat/materi-video-dokumen` | 1 | FR-GRU-02, FR-SIS-02, B2 | Belum mulai |
 | 26 | Kapan saja | `chore/rapikan-repo` | 0,5 | B26, NFR-04 (bersama B12 di langkah 0), NFR-11 (kecuali migrasi Prisma, menunggu keputusan pemilik repo) | Belum mulai |
 | 27 | M6 | `docs/hasil-uji-black-box` | 2 | Bab 4 skripsi | Belum mulai |
@@ -550,9 +552,15 @@ Hasil: 36 pemeriksaan API lolos. Tanpa login 401; guru, siswa, dan orang tua 403
 
 #### Langkah 24. `feat/materi-edit-hapus`
 
-- [ ] PATCH dan DELETE `/api/materials/[id]` dengan cek pembuat, plus tombol Ubah dan Hapus di dialog guru
+- [x] PATCH dan DELETE `/api/materials/[id]` dengan cek pembuat (guru lain 403, materi yang tidak ada 404), plus tombol Ubah materi dan Hapus materi di dialog materi guru
+- [x] Form ubah memakai form tambah materi: judul, status, jenis, ringkasan, dan isi terisi dari materi tersimpan; kelas dan mapel tampil sebagai teks karena tidak bisa dipindah (sama seperti tugas dan kuis). Hanya isian yang berubah yang dikirim; simpan tanpa perubahan sama dengan Batal
+- [x] Hapus permanen setelah konfirmasi "Hapus materi ini?". Materi tidak dirujuk data siswa mana pun, jadi selalu bisa dihapus
+- [x] Pesan "Perubahan materi ... tersimpan." dan "Materi ... sudah dihapus." di bawah judul halaman. Setelah disimpan fokus kembali ke baris materinya (juga bila pindah antara Draf dan Sudah terbit); setelah dihapus, atau bila materi ternyata sudah dihapus dari tab lain, fokus pindah ke Tambah materi
+- [x] Tambahan dari review: teks berisi surrogate UTF-16 tunggal ditolak 400 di tambah dan ubah materi (sebelumnya 500, juga di POST yang sudah ada); dialog materi membaca isi dari daftar terbaru, jadi dialog yang dibuka saat daftar dimuat ulang ikut diperbarui, tombol Ubah dan Hapus ditahan sampai data baru datang, dan dialog materi yang ternyata sudah dihapus tertutup sendiri dengan fokus ke Tambah materi; fokus tidak lagi direbut dari dialog yang dibuka sebelum daftar baru datang
 
 Uji: UJ-24.
+
+Hasil: 73 pemeriksaan API lolos. Tanpa login 401; siswa, orang tua, admin, dan guru lain 403; id bukan UUID, UUID acak, dan id berisi NUL 404. Ditolak 400: body kosong, hanya `subjectId`, judul kosong, spasi saja, null, 201 karakter, berisi NUL, atau angka, status dan jenis tidak dikenal, alamat `ftp:` dan `javascript:`, ringkasan 2001 karakter, isi berisi NUL, judul, ringkasan, isi, atau alamat berisi surrogate tunggal (juga di POST), JSON rusak, dan body berupa array; baris materi tidak berubah. UJ-24: judul materi Terbit di VII-A diubah dan `student1` langsung melihat judul baru; `subjectId` di body diabaikan; ringkasan dan isi bisa dikosongkan; materi yang dijadikan Draf hilang dari siswa dan muncul lagi setelah Terbit; setelah dihapus materi hilang dari daftar guru dan siswa dan barisnya tidak ada di database, lalu hapus atau ubah lagi 404. Lima kali ubah dan hapus bersamaan: tidak pernah 500 (ubah dijawab 200 atau 404) dan materi selalu terhapus. Di browser pada 1280, 390, dan 320 px dalam dua bahasa: alur ubah, batal, simpan tanpa perubahan, judul berisi spasi saja ("Judul wajib diisi."), konfirmasi hapus (Escape menutupnya), hapus, dan materi yang dihapus dari tab lain saat form terbuka; tanpa geser ke samping dan tanpa galat di konsol. Dengan daftar yang sengaja diperlambat 2,5 detik: dialog yang dibuka sebelum daftar baru datang menahan Ubah dan Hapus lalu menampilkan isi terbaru tanpa kehilangan fokus, dan materi yang sudah dihapus menutup dialognya dengan fokus ke Tambah materi. Tambah materi lewat form tetap berjalan. Data uji dihapus lagi.
 
 #### Langkah 25. `feat/materi-video-dokumen`
 
@@ -560,6 +568,7 @@ Butuh: KT-09.
 
 - [ ] Input URL video, lalu siswa melihat embed YouTube atau tombol "Buka video"
 - [ ] Unggah dokumen materi memakai helper dari langkah 13
+- [ ] Hapus materi (langkah 24) dan ganti berkas materi juga menghapus berkas lama dari penyimpanan, hanya bila berkas itu diunggah ke folder materi milik guru tersebut. Saat ini `fileUrl` bisa diisi alamat apa pun, jadi menghapus berdasarkan alamat saja bisa menghapus berkas orang lain
 
 Uji: UJ-20, UJ-21, UJ-45.
 
@@ -617,7 +626,7 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 
 Dari 79 skenario di SRS bagian 8:
 
-- **Lulus (73):**
+- **Lulus (74):**
   - UJ-01 s.d. 04: login admin.
   - UJ-05 s.d. 10: tambah guru yang langsung bisa login, email kembar ditolak, ubah dan nonaktifkan guru, tambah siswa di VII-A, siswa tanpa kelas ditolak, pindah kelas (langkah 21).
   - UJ-11 s.d. 13: orang tua baru dihubungkan ke `student1` dan langsung melihatnya, pasangan yang sama ditolak dengan pesan "Sudah terhubung" di form, tautan dilepas dan akses orang tua langsung tertutup (langkah 22).
@@ -625,6 +634,7 @@ Dari 79 skenario di SRS bagian 8:
   - UJ-16, 17: tambah kelas tingkat VIII, tingkat di luar VII-IX ditolak 400 (langkah 19).
   - UJ-18, 19: login guru.
   - UJ-22, 23, 25: validasi judul materi, mapel yang tidak diampu, materi Draf tidak tampil ke siswa.
+  - UJ-24: judul materi diubah dan langsung terlihat siswa, lalu materi dihapus dan hilang dari guru dan siswa (langkah 24).
   - UJ-26, 27, 31: tugas dan kuis valid tersimpan, tugas untuk kelas yang tidak diampu ditolak.
   - UJ-28, 29: tugas tanpa judul dan tugas dengan tenggat lampau ditolak (langkah 10).
   - UJ-30: tenggat tugas dimundurkan dan langsung terlihat siswa (langkah 14).
@@ -648,4 +658,4 @@ Dari 79 skenario di SRS bagian 8:
   - UJ-77: orang tua ditolak di API.
   - UJ-78, 79: logout dari dashboard mana pun, tombol Back setelah logout (UJ-79 diuji ulang 14 Des 2026 di Chrome: Back setelah logout kembali ke halaman masuk dan sesi kosong).
 - **Lulus sebagian (2):** UJ-50 (berkas di atas 50 MB ditolak dengan pesan ukuran; `.exe` diterima karena jenis berkas tidak dibatasi, KT-09) dan UJ-32 (kuis tanpa soal ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris, bukan "Minimal satu soal").
-- **Belum bisa diuji (4):** UJ-24, ubah dan hapus materi (langkah 24); UJ-20, 21, 45, materi video dan dokumen (langkah 25). Penyebabnya fitur belum ada.
+- **Belum bisa diuji (3):** UJ-20, 21, 45, materi video dan dokumen (langkah 25). Penyebabnya fitur belum ada.
