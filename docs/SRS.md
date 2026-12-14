@@ -4,7 +4,7 @@
 | Atribut | Isi |
 |---|---|
 | Versi dokumen | 1.0 |
-| Tanggal | 8 Desember 2026, pembaruan terakhir 14 Desember 2026 (langkah 22, `feat/admin-tautan-orang-tua`) |
+| Tanggal | 8 Desember 2026, pembaruan terakhir 14 Desember 2026 (langkah 23, `feat/admin-statistik`) |
 | Status | Draf untuk ditinjau |
 | Acuan format | Adaptasi IEEE 830-1998 dan ISO/IEC/IEEE 29148:2018 |
 | Dasar penyusunan | Naskah skripsi (Prodi Teknologi Informasi, Universitas Bina Sarana Informatika, 2026) dan kode sumber repositori `elearning-portal` per tanggal dokumen |
@@ -189,7 +189,7 @@ Keterangan kolom:
 
 - **Prioritas**: Wajib (harus ada agar tujuan skripsi tercapai), Penting (diperlukan agar sistem layak dipakai), Opsional. Padanan dengan skala MoSCoW di PRD: Wajib = M (Must), Penting = S (Should), Opsional = C (Could).
 - **Sumber**: rujukan utama setiap FR adalah daftar kebutuhan fungsional skripsi Bab 3.2.2 butir 1 (a = Admin, b = Guru, c = Siswa, d = Orang Tua; angka = nomor butir). Bab lain dicantumkan sebagai rujukan pendukung.
-- **Status**: Selesai, Sebagian, atau Belum, berdasarkan pemeriksaan kode sampai langkah 22 (`feat/admin-tautan-orang-tua`, PR #27, 14 Des 2026). Kode cacat B1 sampai B10 dijelaskan di Lampiran B, ditambah B13, B14, dan B19 yang juga dirujuk dokumen ini. Daftar lengkap B11 ke atas ada di STATUS-FITUR.md bagian 4.2.
+- **Status**: Selesai, Sebagian, atau Belum, berdasarkan pemeriksaan kode sampai langkah 23 (`feat/admin-statistik`, PR #28, 14 Des 2026). Kode cacat B1 sampai B10 dijelaskan di Lampiran B, ditambah B13, B14, dan B19 yang juga dirujuk dokumen ini. Daftar lengkap B11 ke atas ada di STATUS-FITUR.md bagian 4.2.
 
 ### 3.1 Admin
 
@@ -991,11 +991,11 @@ Ketentuan umum: setiap halaman terproteksi menampilkan navigasi per role (`src/c
 |---|---|---|---|---|---|
 | Publik | `/auth/login` | `src/app/auth/login/page.tsx` | Pilih role, email, password, switcher | Ada | FR-*-01, FR-UMM-01 |
 | Semua | `/` | `src/app/page.tsx` | Redirect per role | Ada | FR-UMM-03 |
-| Admin | `/dashboard/admin` | `src/app/dashboard/admin/*` | Blok fokus ke Kelola akun. Semua halaman kelola data admin sudah ada, jadi daftar halaman yang belum dibangun dihapus (`feat/admin-tautan-orang-tua`) | Ada (guard ADMIN); jumlah akun per role menyusul (KT-15, langkah 23) | FR-UMM-03 |
+| Admin | `/dashboard/admin` | `src/app/dashboard/admin/*` | Angka ringkas dari GET `/api/admin/stats` (`feat/admin-statistik`, KT-15 b): blok fokus berisi jumlah akun guru, siswa, dan orang tua (akun nonaktif ikut dihitung dan disebut terpisah) dengan tombol Kelola akun; di bawahnya jumlah kelas dan mapel, aktif dan nonaktif, masing-masing mengarah ke halaman kelolanya | Ada (guard ADMIN) | FR-UMM-03 |
 | Admin | `/admin/users` | `src/app/admin/users/*` | Tab Guru, Siswa, Orang tua (`?peran=guru`, `siswa`, `orangtua`): tambah, ubah, reset kata sandi, nonaktifkan, dan hapus akun; cari nama atau email (orang tua juga menurut nama anak); saring siswa per kelas; pindah kelas siswa; hubungkan dan lepas anak di form akun orang tua | Ada (`feat/admin-akun`, `feat/admin-tautan-orang-tua`) | FR-ADM-02, 03, 04 |
 | Admin | `/admin/classes` | `src/app/admin/classes/*` | Tambah, ubah, nonaktifkan, dan hapus kelas VII-IX | Ada (`feat/admin-kelas`) | FR-ADM-06 |
 | Admin | `/admin/subjects` | `src/app/admin/subjects/*` | Pilih kelas, tambah, ubah, nonaktifkan, dan hapus mapel; tetapkan guru pengampu dan KKM | Ada (`feat/admin-mapel`) | FR-ADM-05 |
-| Admin | `/admin/analytics` | | Statistik | Belum; tidak ada di skripsi (KT-15) | - |
+| Admin | `/admin/analytics` | | Statistik | Tidak dibuat (KT-15 b); tidak ada di skripsi. Penggantinya angka ringkas di `/dashboard/admin` | - |
 | Guru | `/dashboard/teacher` | `src/app/dashboard/teacher/*` | Ringkasan tugas aktif dan yang menunggu dinilai | Ada, dari data nyata | - |
 | Guru | `/teacher/materials` | `src/app/teacher/materials/page.tsx` | Daftar, tambah, ubah, hapus materi | Sebagian | FR-GRU-02 |
 | Guru | `/teacher/assignments` | `src/app/teacher/assignments/*` | Daftar, buat, ubah, nonaktifkan, hapus tugas | Selesai | FR-GRU-03, 04 |
@@ -1063,12 +1063,12 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | POST | `/api/admin/users` | ADMIN | Tambah akun. Body `{ role, name, email, password, classId?, studentIds? }` (`createUserSchema`); `classId` wajib untuk siswa dan harus kelas aktif (KT-18 a); `studentIds` (id akun siswa, boleh kosong, paling banyak 50; hanya dibaca untuk role PARENT, role lain mengabaikannya seperti `classId` pada guru) langsung menghubungkan orang tua baru ke anaknya (FR-ADM-04, KT-29); email disimpan huruf kecil; kata sandi bebas asal tidak kosong (batas bcrypt 72 byte), disimpan sebagai hash bcrypt (KT-28) | 400 per field, 400 `student_not_found` bila id di `studentIds` bukan akun siswa, 409 `duplicate` bila email dipakai akun mana pun (UJ-06) |
 | PATCH | `/api/admin/users/[id]` | ADMIN | Ubah sebagian: `name`, `email`, `password` (reset oleh admin; sesi lama akun itu berakhir), `isActive`, `classId` (siswa saja; mengganti kelas siswa), `linkStudentIds` dan `unlinkStudentIds` (orang tua saja; anak yang dihubungkan dan dilepas, berisi perubahan saja; melepas anak yang tidak terhubung tidak dianggap galat). Semua perubahan dalam satu transaksi | 400 (termasuk `student_not_found`, dan id yang sama di kedua daftar), 404 (juga untuk akun admin), 409 `duplicate`, 409 `already_linked` beserta `studentIds` bila anak sudah terhubung (UJ-12) |
 | DELETE | `/api/admin/users/[id]` | ADMIN | Hapus akun yang belum punya data belajar (KT-26, KT-28) | 409 `in_use` beserta jumlahnya; 404 (juga untuk akun admin) |
+| GET | `/api/admin/stats` | ADMIN | Angka ringkas Beranda admin (KT-15 b): `{ accounts: { TEACHER, STUDENT, PARENT }, classes, subjects }`, masing-masing `{ active, inactive }`. Akun admin tidak dihitung. Kelima angka dibaca dalam satu transaksi REPEATABLE READ, jadi berasal dari keadaan database yang sama | 401, 403 bukan admin |
 
 #### 6.2.2 Endpoint yang Dibutuhkan [Usulan]
 
 | Method | Path | Role | Fungsi | FR |
 |---|---|---|---|---|
-| GET | `/api/admin/stats` | ADMIN | Angka dashboard | - |
 | PATCH, DELETE | `/api/materials/[id]` | TEACHER | Ubah, hapus materi | FR-GRU-02 |
 | POST | `/api/materials/upload` | TEACHER | Alamat unggah berkas materi (memakai `src/lib/storage.ts`) | FR-GRU-02 |
 
@@ -1283,7 +1283,7 @@ Keterlacakan NFR ke uji: NFR-01 (diperiksa langsung di tabel `User`), NFR-02 (UJ
 | KT-12 | Atribut profil (NIP, NIS/NISN, telepon) | Profil hanya `userId` | a) Tambah atribut. b) Biarkan | b) **Diputuskan 14 Des 2026: b)** ERD skripsi tidak memuat NIP, NIS/NISN, atau telepon; skema tidak diubah |
 | KT-13 | KKM (`passingScore`) dan nilai huruf (`gradeLetter`) | Tidak dibahas skripsi; seed lama mengisi ambang A/B/C/D tanpa sumber (seed baru tidak mengisi `gradeLetter`) | a) Hapus dari tampilan. b) Pakai ketentuan resmi sekolah (perlu data dari sekolah) | a), kecuali sekolah memberikan ketentuan **Diputuskan 9 Des 2026: b) dengan angka sementara**: KKM disimpan per mapel (`Subject.kkm`), semua mapel 75 [Asumsi] karena tidak ada angka nasional (KKM/KKTP ditetapkan sekolah) dan sekolah belum memberi angka resmi. Isian KKM per kuis dihapus dari form. Nilai huruf tidak dipakai. Label Tuntas/Belum tuntas ditampilkan bersama nilai kuis (FR-SIS-07). Sejak `feat/admin-mapel` admin mengubah KKM per mapel di halaman Mata pelajaran (KT-27) |
 | KT-14 | Sumber kebenaran nilai | Nilai tersimpan di `Submission.score` dan `Grade` | a) `Grade` untuk rekap, `Submission` untuk detail. b) Hapus `Grade`, rekap dari `Submission` | a) **Diputuskan 9 Des 2026: a)** |
-| KT-15 | Halaman `/admin/analytics` | Tautan sudah dihapus di `feat/redesign-ui`; halamannya tidak ada di skripsi. Angka ringkas di dashboard admin menunggu langkah 23 (`feat/admin-statistik`) | a) Hapus tautan. b) Ganti dengan angka ringkas di dashboard admin | b) |
+| KT-15 | Halaman `/admin/analytics` | Tautan sudah dihapus di `feat/redesign-ui`; halamannya tidak ada di skripsi | a) Hapus tautan. b) Ganti dengan angka ringkas di dashboard admin | b) **Diputuskan 14 Des 2026: b)** Diterapkan di `feat/admin-statistik`: Beranda admin menampilkan jumlah akun guru, siswa, dan orang tua, jumlah kelas, dan jumlah mapel dari database (GET `/api/admin/stats`); halaman analitik tidak dibuat |
 | KT-16 | Masa berlaku sesi (NFR-03) | Skripsi tidak mengatur. Kode: JWT 30 hari tanpa cek ulang status akun | a) Maksimal 8 jam dan cek `isActive` setiap permintaan. b) Pertahankan 30 hari, cek `isActive` saja | a) **Diputuskan 9 Des 2026: a)** |
 | KT-17 | Target kinerja dan kompatibilitas (NFR-07, NFR-08, NFR-13, NFR-14) | Skripsi hanya menyebut "browser modern" dan "sistem operasi yang mendukung proses pengembangan aplikasi" tanpa angka | a) Pakai target di Bagian 7 (halaman < 3 detik, API < 1 detik, penilaian < 2 detik; empat browser; Linux/Windows/macOS). b) Sesuaikan dengan perangkat yang tersedia di sekolah | a), lalu disesuaikan setelah uji di lingkungan sekolah |
 | KT-18 | Penempatan kelas saat membuat akun siswa (FR-ADM-03 c, UJ-09) | Skripsi tidak mengatur | a) Kelas wajib dipilih saat membuat siswa. b) Siswa boleh dibuat tanpa kelas lalu ditempatkan kemudian | a) **Diputuskan 14 Des 2026: a)** Diterapkan di `feat/admin-akun` |

@@ -222,7 +222,7 @@ Format: *Sebagai <role>, saya ingin <aksi>, agar <manfaat>.* Setiap story meruju
 
 ## 7. Cakupan Fitur, Prioritas, dan Status
 
-Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `6bef652` ditambah langkah 22 `feat/admin-tautan-orang-tua` (PR #27, 14 Des 2026).
+Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `a8e2b82` ditambah langkah 23 `feat/admin-statistik` (PR #28, 14 Des 2026).
 
 Pemetaan ke skala prioritas SRS (Bagian 3):
 
@@ -273,11 +273,11 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | Fitur | Prioritas | Status | Catatan |
 |---|---|---|---|
 | Unggah berkas sungguhan (materi dokumen dan tugas bertipe FILE/BOTH) ke penyimpanan server | M | Sebagian | Tugas selesai di `feat/unggah-berkas`: berkas disimpan di Supabase Storage (KT-09 b), tanpa batas jenis untuk saat ini, paling besar 50 MB (NFR-16). Seed punya satu tugas FILE. Unggah dokumen materi (FR-GRU-02) dikerjakan di M5 |
-| Statistik nyata di dashboard admin, guru, siswa | S | Sebagian | Dashboard guru dan siswa menghitung ringkasan dari API tugas, kuis, dan nilai (sejak `feat/redesign-ui`). Dashboard admin belum menampilkan angka; jumlah akun per role dikerjakan di langkah 23 (`feat/admin-statistik`, KT-15) |
+| Statistik nyata di dashboard admin, guru, siswa | S | Selesai | Dashboard guru dan siswa menghitung ringkasan dari API tugas, kuis, dan nilai (sejak `feat/redesign-ui`). Dashboard admin menampilkan jumlah akun guru, siswa, dan orang tua, jumlah kelas, dan jumlah mapel dari GET `/api/admin/stats` (langkah 23, `feat/admin-statistik`, KT-15 b) |
 | Timer hitung mundur kuis | M | Selesai | Hitung mundur dari jam server, kirim otomatis saat waktu habis, server menerima sampai 60 detik setelah batas (KT-20 a). Jawaban tersimpan di server setiap dipilih; bila waktu habis tanpa dikirim, jawaban tersimpan itu yang dinilai. Dikerjakan bersama penilaian otomatis (`feat/penilaian-otomatis-kuis`) |
 | Ekspor nilai ke CSV untuk guru | C | Belum | Tombol tanpa fungsi sudah dihapus di `feat/redesign-ui`; fitur belum dibuat |
 | Filter nilai di halaman guru | C | Selesai | Kolom cari di `/teacher/grades` menyaring nilai menurut nama siswa atau mapel (`feat/redesign-ui`) |
-| Hapus tautan `/admin/analytics` dan ganti dengan angka ringkas di dashboard admin (KT-15) | S | Sebagian | Tautan sudah dihapus di `feat/redesign-ui` (tidak ada lagi `analytics` di `src`). Halaman analitik tidak dibangun. Angka ringkas di dashboard admin dikerjakan di langkah 23 (`feat/admin-statistik`) |
+| Hapus tautan `/admin/analytics` dan ganti dengan angka ringkas di dashboard admin (KT-15) | S | Selesai | Tautan sudah dihapus di `feat/redesign-ui` (tidak ada lagi `analytics` di `src`). Halaman analitik tidak dibangun (KT-15 b). Penggantinya angka ringkas di dashboard admin (langkah 23, `feat/admin-statistik`) |
 | Nilai huruf (A/B/C/D) | W | Tidak dipakai (seed tidak mengisi) | Tidak dibahas skripsi |
 | Pembayaran SPP, absensi biometrik | W | - | Di luar cakupan (Bab 1.6) |
 
@@ -305,7 +305,7 @@ Kebutuhan nonfungsional lain di SRS (keamanan, kinerja, usability, keandalan, ba
 | G4 | Guru menilai tugas dan memberi umpan balik | **Ditutup** di `feat/penilaian-tugas`: halaman `/teacher/assignments/[id]` dan PATCH `/api/submissions/[id]/grade` menulis `Submission` dan `Grade` dalam satu transaksi | `src/app/api/submissions/[id]/grade/route.ts` |
 | G5 | Guru melihat hasil kuis siswa | **Ditutup** di `feat/hasil-kuis-guru`: halaman `/teacher/quizzes/[id]` dan GET `/api/quizzes/[id]/results` menampilkan hasil per siswa | `src/app/api/quizzes/[id]/results/route.ts` |
 | G6 | Orang tua memantau perkembangan, ketuntasan tugas, dan nilai anak | **Ditutup** di `feat/api-orang-tua`, `feat/dashboard-orang-tua`, dan `feat/orang-tua-tugas-nilai`: orang tua punya Beranda, Tugas, dan Nilai anak | `src/app/dashboard/parent/`, `src/app/parent/`, `src/lib/parent.ts` |
-| G7 | Admin mengelola guru, siswa, orang tua, mapel, kelas VII-IX | **Ditutup** di `feat/admin-kelas`, `feat/admin-mapel`, `feat/admin-akun`, dan `feat/admin-tautan-orang-tua`: `/admin/classes`, `/admin/subjects`, dan `/admin/users` untuk akun guru, siswa, dan orang tua beserta anak setiap orang tua. Angka ringkas di dashboard admin menyusul (langkah 23) | `src/app/admin/`, `src/app/api/admin/` |
+| G7 | Admin mengelola guru, siswa, orang tua, mapel, kelas VII-IX | **Ditutup** di `feat/admin-kelas`, `feat/admin-mapel`, `feat/admin-akun`, `feat/admin-tautan-orang-tua`, dan `feat/admin-statistik`: `/admin/classes`, `/admin/subjects`, dan `/admin/users` untuk akun guru, siswa, dan orang tua beserta anak setiap orang tua. Beranda admin menampilkan jumlah akun per role, kelas, dan mapel dari GET `/api/admin/stats` (langkah 23, KT-15 b) | `src/app/admin/`, `src/app/api/admin/`, `src/app/dashboard/admin/` |
 | G8 | Hak akses sesuai role | **Diperbaiki untuk halaman** di `feat/redesign-ui` (`requireAdmin()`, `requireTeacher()`, `requireStudent()` dipanggil). Belum ada `middleware.ts`. Dulu: `requireAdmin()` dikomentari sehingga dashboard admin terbuka untuk siapa saja. Halaman materi guru dan siswa tidak memanggil guard. Tidak ada `middleware.ts` | `src/app/dashboard/admin/page.tsx:5`, `src/app/teacher/materials/page.tsx:5`, `src/app/student/materials/page.tsx:5` |
 | G9 | Guru mengelola materi dokumen/video/teks | **Sebagian ditutup** di `fix/api-foundation`: buat materi teks berjalan, dan kepemilikan dicek lewat `teacher.userId` (`src/lib/ownership.ts`). Unggah dokumen dan URL video belum ada (B2, langkah 25) | `src/app/teacher/materials/page.tsx`, `src/app/api/materials/route.ts:56-70`, `prisma/schema.prisma:132-133` |
 | G10 | "Kelola" materi, tugas, kuis (tambah, ubah, hapus) | **Sebagian**: kuis (`feat/kelola-kuis`) dan tugas (`feat/kelola-tugas`) sudah punya PATCH dan DELETE beserta tombolnya. Materi belum bisa diubah dan dihapus (langkah 24, `feat/materi-edit-hapus`) | `src/app/teacher/materials/page.tsx:197-210`, `src/app/teacher/assignments/client-page.tsx:205-210`, `src/app/teacher/quizzes/client-page.tsx:236-241` |
@@ -372,7 +372,7 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 
 ### M4. CRUD Admin dan relasi orang tua-siswa
 
-- **Status**: Sebagian (langkah 18 sampai 22 selesai, PR #22 s.d. #24, #26, dan #27; langkah 23 belum). Sudah selesai: `requireAdmin()`, logout `signOut`, dan hapus tautan `/admin/analytics` (`feat/redesign-ui`), `/admin/classes` (`feat/admin-kelas`), `/admin/subjects` (`feat/admin-mapel`), `/admin/users` dan penempatan siswa (`feat/admin-akun`), tautan orang tua dan anak (`feat/admin-tautan-orang-tua`). Belum: angka ringkas dashboard admin.
+- **Status**: Selesai (langkah 18 sampai 23, PR #22 s.d. #24 dan #26 s.d. #28). Sudah selesai: `requireAdmin()`, logout `signOut`, dan hapus tautan `/admin/analytics` (`feat/redesign-ui`), `/admin/classes` (`feat/admin-kelas`), `/admin/subjects` (`feat/admin-mapel`), `/admin/users` dan penempatan siswa (`feat/admin-akun`), tautan orang tua dan anak (`feat/admin-tautan-orang-tua`), angka ringkas dashboard admin (`feat/admin-statistik`).
 - **Lingkup**
   - Halaman dan endpoint `/admin/users` (guru, siswa, orang tua), `/admin/classes`, `/admin/subjects`.
   - Penempatan siswa ke kelas dan penghubungan orang tua ke siswa.
@@ -479,7 +479,7 @@ Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-29). Tabel i
 | KT-12 | Atribut profil (NIP, NIS/NISN, telepon). Profil hanya berisi `userId` | a) Tambah atribut. b) Biarkan | b) **Diputuskan 14 Des 2026: b)** ERD skripsi tidak memuatnya | M4 |
 | KT-13 | KKM (`passingScore`) dan nilai huruf (`gradeLetter`). Tidak dibahas skripsi | a) Hapus dari tampilan. b) Pakai ketentuan resmi sekolah (perlu data dari sekolah) | a), kecuali sekolah memberikan ketentuan | 7.2 (nilai huruf), M5 **Diputuskan 9 Des 2026: KKM per mapel, sementara 75 untuk semua mapel sampai ada angka resmi sekolah; nilai huruf tidak dipakai** |
 | KT-14 | Sumber kebenaran nilai: `Submission.score` dan `Grade` | a) `Grade` untuk rekap, `Submission` untuk detail. b) Hapus `Grade`, rekap dari `Submission` | a) | M1, M3, R7 **Diputuskan 9 Des 2026: a)** |
-| KT-15 | Halaman `/admin/analytics` (tautan sudah dihapus di `feat/redesign-ui`, tidak ada di skripsi) | a) Hapus tautan. b) Ganti dengan angka ringkas di dashboard admin | b), dikerjakan di langkah 23 | 7.2, M4, K6 |
+| KT-15 | Halaman `/admin/analytics` (tautan sudah dihapus di `feat/redesign-ui`, tidak ada di skripsi) | a) Hapus tautan. b) Ganti dengan angka ringkas di dashboard admin | b), diputuskan dan diterapkan 14 Des 2026 di langkah 23 (`feat/admin-statistik`) | 7.2, M4, K6 |
 
 ---
 
