@@ -222,7 +222,7 @@ Format: *Sebagai <role>, saya ingin <aksi>, agar <manfaat>.* Setiap story meruju
 
 ## 7. Cakupan Fitur, Prioritas, dan Status
 
-Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `a8e2b82` ditambah langkah 23 `feat/admin-statistik` (PR #28, 14 Des 2026).
+Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `c285be8` ditambah langkah 24 `feat/materi-edit-hapus` (PR #29, 14 Des 2026).
 
 Pemetaan ke skala prioritas SRS (Bagian 3):
 
@@ -244,7 +244,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-ADM-05 | Kelola data mata pelajaran | M | Selesai | `feat/admin-mapel`: halaman `/admin/subjects` dan API mapel admin; mapel per kelas (KT-08 a), guru pengampu boleh kosong, KKM 0-100 diubah admin, nama kembar di kelas yang sama ditolak (KT-27); hapus hanya mapel kosong (KT-26) |
 | FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Selesai | `feat/admin-kelas`: halaman `/admin/classes` dan API kelas admin; tingkat hanya VII, VIII, IX (selain itu 400), kelas kembar di tahun ajaran yang sama 409, hapus hanya kelas kosong (KT-26). Penetapan mapel per kelas ada di FR-ADM-05 (`feat/admin-mapel`) dan penempatan siswa di FR-ADM-03 (`feat/admin-akun`) |
 | FR-GRU-01 | Login Guru | M | Selesai | |
-| FR-GRU-02 | Kelola materi (dokumen/video/teks) | M | Sebagian | Daftar, lihat, dan buat materi berjalan (B1 diperbaiki di `fix/api-foundation`, masukan divalidasi zod). Tidak ada edit, hapus, maupun unggah file |
+| FR-GRU-02 | Kelola materi (dokumen/video/teks) | M | Sebagian | Daftar, lihat, dan buat materi berjalan (B1 diperbaiki di `fix/api-foundation`, masukan divalidasi zod). Ubah dan hapus materi oleh pembuatnya selesai di `feat/materi-edit-hapus` (UJ-24). Belum ada unggah berkas dan URL video (B2, langkah 25) |
 | FR-GRU-03 | Buat dan kelola tugas | M | Selesai | Buat, ubah, nonaktifkan, dan hapus, divalidasi di server dan hanya untuk mapel yang diampu (`fix/validasi-tugas`, `feat/kelola-tugas`). Guru bisa melampirkan satu berkas (KT-24, `feat/unggah-berkas`). Tugas yang sudah dikumpulkan siswa hanya bisa dinonaktifkan; nilai maksimal dan cara pengumpulannya tetap bisa diubah (KT-25) |
 | FR-GRU-04 | Tentukan deadline tugas | M | Selesai | Deadline wajib dan harus setelah waktu sekarang, diperiksa di server (`fix/validasi-tugas`). Bisa diubah dan langsung terlihat siswa (`feat/kelola-tugas`) |
 | FR-GRU-05 | Buat dan kelola kuis pilihan ganda | M | Selesai | Buat kuis dengan 2-6 opsi per soal dan validasi server lengkap (`feat/validasi-kuis-server`). Ubah, nonaktifkan, dan hapus dari halaman kuis; soal, kunci, dan batas waktu terkunci serta kuis tidak bisa dihapus setelah ada siswa yang mulai mengerjakan (KT-21 a, `feat/kelola-kuis`) |
@@ -308,7 +308,7 @@ Kebutuhan nonfungsional lain di SRS (keamanan, kinerja, usability, keandalan, ba
 | G7 | Admin mengelola guru, siswa, orang tua, mapel, kelas VII-IX | **Ditutup** di `feat/admin-kelas`, `feat/admin-mapel`, `feat/admin-akun`, `feat/admin-tautan-orang-tua`, dan `feat/admin-statistik`: `/admin/classes`, `/admin/subjects`, dan `/admin/users` untuk akun guru, siswa, dan orang tua beserta anak setiap orang tua. Beranda admin menampilkan jumlah akun per role, kelas, dan mapel dari GET `/api/admin/stats` (langkah 23, KT-15 b) | `src/app/admin/`, `src/app/api/admin/`, `src/app/dashboard/admin/` |
 | G8 | Hak akses sesuai role | **Diperbaiki untuk halaman** di `feat/redesign-ui` (`requireAdmin()`, `requireTeacher()`, `requireStudent()` dipanggil). Belum ada `middleware.ts`. Dulu: `requireAdmin()` dikomentari sehingga dashboard admin terbuka untuk siapa saja. Halaman materi guru dan siswa tidak memanggil guard. Tidak ada `middleware.ts` | `src/app/dashboard/admin/page.tsx:5`, `src/app/teacher/materials/page.tsx:5`, `src/app/student/materials/page.tsx:5` |
 | G9 | Guru mengelola materi dokumen/video/teks | **Sebagian ditutup** di `fix/api-foundation`: buat materi teks berjalan, dan kepemilikan dicek lewat `teacher.userId` (`src/lib/ownership.ts`). Unggah dokumen dan URL video belum ada (B2, langkah 25) | `src/app/teacher/materials/page.tsx`, `src/app/api/materials/route.ts:56-70`, `prisma/schema.prisma:132-133` |
-| G10 | "Kelola" materi, tugas, kuis (tambah, ubah, hapus) | **Sebagian**: kuis (`feat/kelola-kuis`) dan tugas (`feat/kelola-tugas`) sudah punya PATCH dan DELETE beserta tombolnya. Materi belum bisa diubah dan dihapus (langkah 24, `feat/materi-edit-hapus`) | `src/app/teacher/materials/page.tsx:197-210`, `src/app/teacher/assignments/client-page.tsx:205-210`, `src/app/teacher/quizzes/client-page.tsx:236-241` |
+| G10 | "Kelola" materi, tugas, kuis (tambah, ubah, hapus) | **Ditutup**: kuis (`feat/kelola-kuis`), tugas (`feat/kelola-tugas`), dan materi (`feat/materi-edit-hapus`) punya PATCH dan DELETE beserta tombolnya. Materi hanya bisa diubah dan dihapus oleh pembuatnya | `src/app/api/materials/[id]/route.ts`, `src/app/teacher/materials/client-page.tsx`, `src/app/api/assignments/[id]/route.ts`, `src/app/api/quizzes/[id]/route.ts` |
 | G11 | Siswa kelas VII, VIII, IX | Seed dan komentar schema sudah 7-9 (`chore/seed-mts`). Validasi di API kelas admin menolak tingkat selain 7, 8, 9 dengan 400 (`feat/admin-kelas`, UJ-17, `src/lib/schemas/class.ts`); basis data belum punya CHECK | `src/lib/dictionaries/id.ts:35`, `src/app/layout.tsx:10` |
 | G12 | Kuis pilihan ganda dengan satu kunci jawaban | **Ditutup** di `feat/validasi-kuis-server`: enum hanya MULTIPLE_CHOICE, server memastikan tepat satu kunci | `prisma/schema.prisma` (enum QuestionType), `src/app/api/quizzes/route.ts` |
 | G13 | Nilai kuis skala 0-100 | Seed sudah `maxScore = 100` tanpa skor kuis palsu (`chore/seed-mts`). Isian `maxScore` dan KKM sudah dihapus dari form, dan server selalu menyimpan 100 serta mengabaikan bobot `Question.score` (`feat/validasi-kuis-server`) | `src/app/api/quizzes/route.ts` |
@@ -390,7 +390,7 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 
 ### M5. Penyesuaian data kelas VII-IX dan perbaikan sisa
 
-- **Status**: Sebagian. Sudah selesai: seed VII-IX, kuis seed, dan skala 0-100 (`chore/seed-mts`, `feat/validasi-kuis-server`), perbaikan buat materi (`fix/api-foundation`), terjemahan halaman dan guard halaman materi (`feat/redesign-ui`). Belum: ubah dan hapus materi (langkah 24), unggah dokumen dan tautan video materi (langkah 25), dan teks "elementary" di README (langkah 26).
+- **Status**: Sebagian. Sudah selesai: seed VII-IX, kuis seed, dan skala 0-100 (`chore/seed-mts`, `feat/validasi-kuis-server`), perbaikan buat materi (`fix/api-foundation`), terjemahan halaman dan guard halaman materi (`feat/redesign-ui`), ubah dan hapus materi (`feat/materi-edit-hapus`). Belum: unggah dokumen dan tautan video materi (langkah 25), dan teks "elementary" di README (langkah 26).
 - **Lingkup**
   - Seed kelas VII/VIII/IX, mapel IPA, tahun ajaran 2026/2027 [Asumsi].
   - Kuis seed dengan beberapa soal dan 4 opsi per soal.
