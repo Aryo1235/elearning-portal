@@ -222,7 +222,7 @@ Format: *Sebagai <role>, saya ingin <aksi>, agar <manfaat>.* Setiap story meruju
 
 ## 7. Cakupan Fitur, Prioritas, dan Status
 
-Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `033fc92` (setelah PR #24, langkah 20 `feat/admin-mapel`).
+Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `896c9a1` ditambah langkah 21 `feat/admin-akun` (PR #26, 14 Des 2026).
 
 Pemetaan ke skala prioritas SRS (Bagian 3):
 
@@ -238,11 +238,11 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | ID | Kebutuhan | Prioritas | Status | Catatan kondisi kode |
 |---|---|---|---|---|
 | FR-ADM-01 | Login Admin | M | Selesai | Login NextAuth Credentials berjalan. `/dashboard/admin` dijaga `requireAdmin()` sejak `feat/redesign-ui` (B5) |
-| FR-ADM-02 | Kelola data guru (CRUD) | M | Belum | Halaman dan API kelola guru belum ada (langkah 21, `feat/admin-akun`). Halaman admin yang sudah ada baru Kelas dan Mata pelajaran |
-| FR-ADM-03 | Kelola data siswa + penempatan kelas | M | Belum | Halaman, API, dan penempatan kelas siswa belum ada (langkah 21) |
-| FR-ADM-04 | Kelola data orang tua + hubungkan ke siswa [Turunan untuk penghubungan] | M | Belum | Tabel `ParentStudent` sudah ada, belum ada UI/API |
+| FR-ADM-02 | Kelola data guru (CRUD) | M | Selesai | `feat/admin-akun`: halaman `/admin/users` (tab Guru) dan API akun admin; tambah, ubah, reset kata sandi, nonaktifkan, cari nama atau email; email kembar 409; guru yang punya data belajar atau masih mengampu mapel hanya bisa dinonaktifkan (KT-26, KT-28) |
+| FR-ADM-03 | Kelola data siswa + penempatan kelas | M | Selesai | `feat/admin-akun`: tab Siswa; kelas wajib saat membuat siswa (KT-18 a), pindah kelas langsung mengubah isi yang dilihat siswa, saring per kelas |
+| FR-ADM-04 | Kelola data orang tua + hubungkan ke siswa [Turunan untuk penghubungan] | M | Sebagian | Akun orang tua dikelola di tab Orang tua (`feat/admin-akun`). Tabel `ParentStudent` sudah ada, tetapi UI/API untuk menghubungkan orang tua ke anak belum ada (langkah 22) |
 | FR-ADM-05 | Kelola data mata pelajaran | M | Selesai | `feat/admin-mapel`: halaman `/admin/subjects` dan API mapel admin; mapel per kelas (KT-08 a), guru pengampu boleh kosong, KKM 0-100 diubah admin, nama kembar di kelas yang sama ditolak (KT-27); hapus hanya mapel kosong (KT-26) |
-| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Sebagian | `feat/admin-kelas`: halaman `/admin/classes` dan API kelas admin; tingkat hanya VII, VIII, IX (selain itu 400), kelas kembar di tahun ajaran yang sama 409, hapus hanya kelas kosong (KT-26). Penetapan mapel per kelas sudah ada (FR-ADM-05, `feat/admin-mapel`); penempatan siswa menyusul (FR-ADM-03) |
+| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Selesai | `feat/admin-kelas`: halaman `/admin/classes` dan API kelas admin; tingkat hanya VII, VIII, IX (selain itu 400), kelas kembar di tahun ajaran yang sama 409, hapus hanya kelas kosong (KT-26). Penetapan mapel per kelas ada di FR-ADM-05 (`feat/admin-mapel`) dan penempatan siswa di FR-ADM-03 (`feat/admin-akun`) |
 | FR-GRU-01 | Login Guru | M | Selesai | |
 | FR-GRU-02 | Kelola materi (dokumen/video/teks) | M | Sebagian | Daftar, lihat, dan buat materi berjalan (B1 diperbaiki di `fix/api-foundation`, masukan divalidasi zod). Tidak ada edit, hapus, maupun unggah file |
 | FR-GRU-03 | Buat dan kelola tugas | M | Selesai | Buat, ubah, nonaktifkan, dan hapus, divalidasi di server dan hanya untuk mapel yang diampu (`fix/validasi-tugas`, `feat/kelola-tugas`). Guru bisa melampirkan satu berkas (KT-24, `feat/unggah-berkas`). Tugas yang sudah dikumpulkan siswa hanya bisa dinonaktifkan; nilai maksimal dan cara pengumpulannya tetap bisa diubah (KT-25) |
@@ -305,7 +305,7 @@ Kebutuhan nonfungsional lain di SRS (keamanan, kinerja, usability, keandalan, ba
 | G4 | Guru menilai tugas dan memberi umpan balik | **Ditutup** di `feat/penilaian-tugas`: halaman `/teacher/assignments/[id]` dan PATCH `/api/submissions/[id]/grade` menulis `Submission` dan `Grade` dalam satu transaksi | `src/app/api/submissions/[id]/grade/route.ts` |
 | G5 | Guru melihat hasil kuis siswa | **Ditutup** di `feat/hasil-kuis-guru`: halaman `/teacher/quizzes/[id]` dan GET `/api/quizzes/[id]/results` menampilkan hasil per siswa | `src/app/api/quizzes/[id]/results/route.ts` |
 | G6 | Orang tua memantau perkembangan, ketuntasan tugas, dan nilai anak | **Ditutup** di `feat/api-orang-tua`, `feat/dashboard-orang-tua`, dan `feat/orang-tua-tugas-nilai`: orang tua punya Beranda, Tugas, dan Nilai anak | `src/app/dashboard/parent/`, `src/app/parent/`, `src/lib/parent.ts` |
-| G7 | Admin mengelola guru, siswa, orang tua, mapel, kelas VII-IX | **Sebagian**: `/admin/classes` (`feat/admin-kelas`) dan `/admin/subjects` (`feat/admin-mapel`) sudah ada. Kelola akun guru, siswa, orang tua, dan tautan orang tua belum ada (langkah 21 dan 22). Dashboard admin tidak lagi menautkan halaman yang belum ada | `src/app/admin/`, `src/app/api/admin/` |
+| G7 | Admin mengelola guru, siswa, orang tua, mapel, kelas VII-IX | **Sebagian**: `/admin/classes` (`feat/admin-kelas`), `/admin/subjects` (`feat/admin-mapel`), dan `/admin/users` untuk akun guru, siswa, dan orang tua (`feat/admin-akun`) sudah ada. Tautan orang tua dan anak belum ada (langkah 22). Dashboard admin tidak menautkan halaman yang belum ada | `src/app/admin/`, `src/app/api/admin/` |
 | G8 | Hak akses sesuai role | **Diperbaiki untuk halaman** di `feat/redesign-ui` (`requireAdmin()`, `requireTeacher()`, `requireStudent()` dipanggil). Belum ada `middleware.ts`. Dulu: `requireAdmin()` dikomentari sehingga dashboard admin terbuka untuk siapa saja. Halaman materi guru dan siswa tidak memanggil guard. Tidak ada `middleware.ts` | `src/app/dashboard/admin/page.tsx:5`, `src/app/teacher/materials/page.tsx:5`, `src/app/student/materials/page.tsx:5` |
 | G9 | Guru mengelola materi dokumen/video/teks | **Sebagian ditutup** di `fix/api-foundation`: buat materi teks berjalan, dan kepemilikan dicek lewat `teacher.userId` (`src/lib/ownership.ts`). Unggah dokumen dan URL video belum ada (B2, langkah 25) | `src/app/teacher/materials/page.tsx`, `src/app/api/materials/route.ts:56-70`, `prisma/schema.prisma:132-133` |
 | G10 | "Kelola" materi, tugas, kuis (tambah, ubah, hapus) | **Sebagian**: kuis (`feat/kelola-kuis`) dan tugas (`feat/kelola-tugas`) sudah punya PATCH dan DELETE beserta tombolnya. Materi belum bisa diubah dan dihapus (langkah 24, `feat/materi-edit-hapus`) | `src/app/teacher/materials/page.tsx:197-210`, `src/app/teacher/assignments/client-page.tsx:205-210`, `src/app/teacher/quizzes/client-page.tsx:236-241` |
@@ -372,7 +372,7 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 
 ### M4. CRUD Admin dan relasi orang tua-siswa
 
-- **Status**: Sebagian (langkah 18 sampai 20 selesai, PR #22 s.d. #24; langkah 21 sampai 23 belum). Sudah selesai: `requireAdmin()`, logout `signOut`, dan hapus tautan `/admin/analytics` (`feat/redesign-ui`), `/admin/classes` (`feat/admin-kelas`), `/admin/subjects` (`feat/admin-mapel`). Belum: `/admin/users`, penempatan siswa, tautan orang tua, dan angka ringkas dashboard admin.
+- **Status**: Sebagian (langkah 18 sampai 21 selesai, PR #22 s.d. #24 dan #26; langkah 22 dan 23 belum). Sudah selesai: `requireAdmin()`, logout `signOut`, dan hapus tautan `/admin/analytics` (`feat/redesign-ui`), `/admin/classes` (`feat/admin-kelas`), `/admin/subjects` (`feat/admin-mapel`), `/admin/users` dan penempatan siswa (`feat/admin-akun`). Belum: tautan orang tua dan angka ringkas dashboard admin.
 - **Lingkup**
   - Halaman dan endpoint `/admin/users` (guru, siswa, orang tua), `/admin/classes`, `/admin/subjects`.
   - Penempatan siswa ke kelas dan penghubungan orang tua ke siswa.
@@ -461,7 +461,7 @@ Metrik dampak di sekolah, seperti waktu rekap nilai guru atau tingkat ketepatan 
 
 ### 11.3 Pertanyaan terbuka
 
-Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-27). Tabel ini memuat keputusan yang paling berdampak ke PRD, dengan ID, opsi, dan huruf opsi yang sama. KT-16 s.d. KT-27 (masa sesi, target kinerja, penempatan kelas, isian tugas BOTH, batas waktu kuis, perubahan kuis, pendaftaran akun, relasi orang tua-siswa, lampiran tugas, perubahan tugas, hapus data induk, isian mata pelajaran) hanya dirinci di SRS. Kolom terakhir menunjukkan bagian PRD yang terdampak.
+Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-28). Tabel ini memuat keputusan yang paling berdampak ke PRD, dengan ID, opsi, dan huruf opsi yang sama. KT-16 s.d. KT-28 (masa sesi, target kinerja, penempatan kelas, isian tugas BOTH, batas waktu kuis, perubahan kuis, pendaftaran akun, relasi orang tua-siswa, lampiran tugas, perubahan tugas, hapus data induk, isian mata pelajaran, aturan form dan hapus akun) hanya dirinci di SRS. KT-18 a dan KT-22 a diputuskan 14 Des 2026 dan diterapkan di `feat/admin-akun`. Kolom terakhir menunjukkan bagian PRD yang terdampak.
 
 | ID | Topik | Opsi | Rekomendasi sementara [Usulan] | Terdampak di PRD |
 |---|---|---|---|---|
@@ -476,7 +476,7 @@ Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-27). Tabel i
 | KT-09 | Penyimpanan berkas dan batas unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video | 7.2, M3, M5, R6 **Diputuskan 11 Des 2026: b)**, video lewat tautan masih usulan |
 | KT-10 | Tipe materi `IMAGE` dan "refleksi materi" (tidak disebut skripsi) | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi. `IMAGE` boleh dipertahankan sebagai dokumen | M5 **Diputuskan 9 Des 2026: a)** |
 | KT-11 | Bahasa default. Dulu kode default `en`, sekolah berbahasa Indonesia | a) Default `id`. b) Default `en` | a) **Diterapkan di `feat/redesign-ui`** (perlu dikonfirmasi pemilik proyek) | Asumsi 7, M5 |
-| KT-12 | Atribut profil (NIP, NIS/NISN, telepon). Profil hanya berisi `userId` | a) Tambah atribut. b) Biarkan | Tergantung isi ERD di skripsi | M4 |
+| KT-12 | Atribut profil (NIP, NIS/NISN, telepon). Profil hanya berisi `userId` | a) Tambah atribut. b) Biarkan | b) **Diputuskan 14 Des 2026: b)** ERD skripsi tidak memuatnya | M4 |
 | KT-13 | KKM (`passingScore`) dan nilai huruf (`gradeLetter`). Tidak dibahas skripsi | a) Hapus dari tampilan. b) Pakai ketentuan resmi sekolah (perlu data dari sekolah) | a), kecuali sekolah memberikan ketentuan | 7.2 (nilai huruf), M5 **Diputuskan 9 Des 2026: KKM per mapel, sementara 75 untuk semua mapel sampai ada angka resmi sekolah; nilai huruf tidak dipakai** |
 | KT-14 | Sumber kebenaran nilai: `Submission.score` dan `Grade` | a) `Grade` untuk rekap, `Submission` untuk detail. b) Hapus `Grade`, rekap dari `Submission` | a) | M1, M3, R7 **Diputuskan 9 Des 2026: a)** |
 | KT-15 | Halaman `/admin/analytics` (tautan sudah dihapus di `feat/redesign-ui`, tidak ada di skripsi) | a) Hapus tautan. b) Ganti dengan angka ringkas di dashboard admin | b), dikerjakan di langkah 23 | 7.2, M4, K6 |

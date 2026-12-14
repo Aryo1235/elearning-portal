@@ -2,6 +2,7 @@ import { NextAuthOptions, Session } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
+import { createHash } from "node:crypto"
 import { UserRole } from "@prisma/client"
 
 /**
@@ -10,6 +11,15 @@ import { UserRole } from "@prisma/client"
  * akun yang dinonaktifkan admin atau diubah role-nya langsung kehilangan akses.
  */
 export const SESSION_MAX_AGE_SECONDS = 8 * 60 * 60
+
+/**
+ * Sidik singkat hash password yang disimpan di token sesi. Bila admin mereset password (PATCH
+ * /api/admin/users/[id]), hash di database berubah, sidiknya tidak cocok lagi, dan sesi yang dibuka dengan password
+ * lama langsung berakhir. Yang disimpan hanya potongan SHA-256 dari hash bcrypt, bukan hash itu sendiri.
+ */
+function passwordStamp(hash: string) {
+  return createHash("sha256").update(hash).digest("base64url").slice(0, 16)
+}
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -26,8 +36,9 @@ export const authOptions: NextAuthOptions = {
         }
 
         try {
+          // Email disimpan dalam huruf kecil (src/lib/schemas/user.ts), jadi "Guru@School.com" tetap bisa masuk.
           const user = await prisma.user.findUnique({
-            where: { email: credentials.email },
+            where: { email: credentials.email.trim().toLowerCase() },
             include: {
               teacherProfile: true,
               studentProfile: {
@@ -57,6 +68,7 @@ export const authOptions: NextAuthOptions = {
             email: user.email,
             name: user.name,
             role: user.role,
+            passwordStamp: passwordStamp(user.password),
             // Include additional profile data based on role
             ...(user.role === "TEACHER" && { teacherProfile: user.teacherProfile }),
             ...(user.role === "STUDENT" && { studentProfile: user.studentProfile }),
@@ -79,6 +91,7 @@ export const authOptions: NextAuthOptions = {
         token.role = user.role
         token.id = user.id
         token.loginAt = Date.now()
+        token.passwordStamp = user.passwordStamp
         token.active = true
         // Store additional user data in token
         if (user.role === "TEACHER" && user.teacherProfile) {
@@ -94,17 +107,22 @@ export const authOptions: NextAuthOptions = {
       }
 
       // Setiap kali sesi dibaca (halaman atau API): cek umur sesi lalu status akun di database.
-      // Token lama tanpa loginAt (sesi 30 hari sebelum perubahan ini) dianggap habis.
+      // Token lama tanpa loginAt (sesi 30 hari sebelum perubahan ini) atau tanpa sidik password (sesi sebelum
+      // admin bisa mereset password) dianggap habis.
       const expired = !token.loginAt || Date.now() - token.loginAt > SESSION_MAX_AGE_SECONDS * 1000
-      if (expired || !token.id) {
+      if (expired || !token.id || !token.passwordStamp) {
         token.active = false
         return token
       }
       const account = await prisma.user.findUnique({
         where: { id: token.id },
-        select: { isActive: true, role: true },
+        select: { isActive: true, role: true, password: true },
       })
-      token.active = !!account && account.isActive && account.role === token.role
+      token.active =
+        !!account &&
+        account.isActive &&
+        account.role === token.role &&
+        passwordStamp(account.password) === token.passwordStamp
       return token
     },
     async session({ session, token }) {

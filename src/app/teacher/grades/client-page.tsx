@@ -30,7 +30,8 @@ export default function TeacherGradesClient({ user }: { user: ShellUser }) {
   )
   const itemType = (g: TeacherGrade) => (g.assignment ? t.assignment : t.quiz)
   const itemTitle = (g: TeacherGrade) => g.assignment?.title ?? g.quiz?.title
-  const className = (g: TeacherGrade) => g.student.classes[0]?.name ?? '-'
+  // Kelas mapel tempat nilai diperoleh, bukan kelas siswa sekarang (siswa bisa dipindah kelas oleh admin).
+  const className = (g: TeacherGrade) => g.subject.class.name
 
   // Lead berisi fakta dari data: jumlah nilai dan jumlah siswa yang dinilai.
   const studentCount = new Set(all.map((g) => g.student.user.email)).size

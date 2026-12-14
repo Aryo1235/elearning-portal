@@ -78,15 +78,17 @@ export async function lockTargetClass(tx: Prisma.TransactionClient, classId: str
 }
 
 /**
- * Guru pengampu: harus profil guru dengan akun guru yang aktif. Baris akunnya dikunci FOR SHARE, jadi akun tidak
- * bisa dinonaktifkan sampai mapel tersimpan.
+ * Guru pengampu: harus profil guru dengan akun guru yang aktif. Hanya baris akunnya (User) yang dikunci FOR SHARE,
+ * jadi akun tidak bisa dinonaktifkan atau dihapus sampai mapel tersimpan. Baris TeacherProfile sengaja tidak
+ * dikunci: hapus akun mengunci User dulu lalu menghapus TeacherProfile (cascade), dan mengunci keduanya di sini
+ * dengan urutan sebaliknya membuat deadlock.
  */
 export async function lockTargetTeacher(tx: Prisma.TransactionClient, teacherId: string) {
   const rows = await tx.$queryRaw<{ isActive: boolean; role: string }[]>`
     SELECT u."isActive", u.role::text AS role
     FROM "TeacherProfile" t JOIN "User" u ON u.id = t."userId"
     WHERE t.id = ${teacherId}
-    FOR SHARE`
+    FOR SHARE OF u`
   if (rows.length === 0 || rows[0].role !== 'TEACHER') throw new InvalidReference('teacherId', TEACHER_NOT_FOUND)
   if (!rows[0].isActive) throw new InvalidReference('teacherId', TEACHER_INACTIVE)
 }

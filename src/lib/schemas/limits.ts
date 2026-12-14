@@ -48,3 +48,12 @@ export const SUBJECT_LIMITS = {
   maxKkm: 100,
   defaultKkm: 75,
 } as const
+
+/** Batas isian akun guru, siswa, dan orang tua (FR-ADM-02, FR-ADM-03), dipakai bersama oleh server dan form admin. */
+export const USER_LIMITS = {
+  name: 100,
+  /** Panjang maksimal alamat email menurut RFC 5321. */
+  email: 254,
+  /** bcrypt hanya membaca 72 byte pertama; password yang lebih panjang ditolak supaya sisanya tidak diam-diam diabaikan. */
+  passwordMaxBytes: 72,
+} as const
