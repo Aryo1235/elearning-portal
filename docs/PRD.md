@@ -132,7 +132,7 @@ Format: *Sebagai <role>, saya ingin <aksi>, agar <manfaat>.* Setiap story meruju
 | US-ADM-03 | Sebagai Admin, saya ingin mengelola akun siswa dan menempatkannya di kelas VII, VIII, atau IX, agar siswa hanya melihat materi, tugas, dan kuis kelasnya | [FR-ADM-03] | Siswa yang ditempatkan di kelas tertentu melihat konten kelas itu saja setelah login |
 | US-ADM-04 | Sebagai Admin, saya ingin mengelola akun orang tua dan menghubungkannya ke satu atau lebih akun siswa, agar orang tua bisa memantau anaknya | [FR-ADM-04] | Relasi tersimpan di `ParentStudent`. Pasangan orang tua-siswa yang sama tidak bisa dibuat dua kali. Orang tua hanya melihat anak yang terhubung |
 | US-ADM-05 | Sebagai Admin, saya ingin mengelola data mata pelajaran beserta guru pengampunya, agar guru hanya membuat konten untuk mapel yang diampu | [FR-ADM-05] | Mapel baru muncul di pilihan mapel pada form guru pengampu |
-| US-ADM-06 | Sebagai Admin, saya ingin mengelola data kelas dengan tingkat VII, VIII, dan IX, agar struktur kelas sesuai jenjang MTs | [FR-ADM-06] | Tingkat kelas hanya bisa bernilai VII, VIII, atau IX (disimpan 7/8/9 [Usulan]). Nilai lain ditolak |
+| US-ADM-06 | Sebagai Admin, saya ingin mengelola data kelas dengan tingkat VII, VIII, dan IX, agar struktur kelas sesuai jenjang MTs | [FR-ADM-06] | Tingkat kelas hanya bisa bernilai VII, VIII, atau IX (disimpan 7/8/9, KT-07 a). Nilai lain ditolak |
 
 ### 5.2 Guru
 
@@ -141,7 +141,7 @@ Format: *Sebagai <role>, saya ingin <aksi>, agar <manfaat>.* Setiap story meruju
 | US-GRU-01 | Sebagai Guru, saya ingin login dengan role Guru, agar bisa mengakses fitur pengajaran | [FR-GRU-01] | Diarahkan ke `/dashboard/teacher` setelah login berhasil |
 | US-GRU-02 | Sebagai Guru, saya ingin mengunggah, mengubah, menerbitkan, dan menghapus materi berupa dokumen, video, atau teks untuk mapel dan kelas tertentu, agar siswa punya satu sumber materi | [FR-GRU-02] | Materi berstatus PUBLISHED terlihat oleh siswa di kelas tujuan. Materi DRAFT tidak terlihat oleh siswa |
 | US-GRU-03 | Sebagai Guru, saya ingin membuat, mengubah, dan menghapus tugas untuk kelas tertentu, agar tugas tidak lagi tersebar di grup pesan | [FR-GRU-03] | Tugas muncul di daftar tugas siswa kelas tujuan. Guru hanya bisa membuat tugas untuk mapel/kelas yang diampu |
-| US-GRU-04 | Sebagai Guru, saya ingin menentukan deadline setiap tugas, agar siswa tahu batas waktu pengumpulan | [FR-GRU-04] | Deadline tampil di halaman siswa. Pengumpulan setelah deadline ditandai terlambat (`isLate`) [Usulan, lihat KT-05] |
+| US-GRU-04 | Sebagai Guru, saya ingin menentukan deadline setiap tugas, agar siswa tahu batas waktu pengumpulan | [FR-GRU-04] | Deadline tampil di halaman siswa. Pengumpulan setelah deadline ditandai terlambat (`isLate`) (KT-05 a, diputuskan 10 Des 2026) |
 | US-GRU-05 | Sebagai Guru, saya ingin membuat dan mengelola kuis pilihan ganda untuk kelas tertentu, agar evaluasi dilakukan di sistem | [FR-GRU-05] | Kuis dengan minimal satu soal tersimpan dan tampil ke siswa kelas tujuan |
 | US-GRU-06 | Sebagai Guru, saya ingin menandai tepat satu kunci jawaban untuk setiap soal pilihan ganda, agar sistem bisa menilai otomatis | [FR-GRU-06] | Soal tanpa kunci atau dengan lebih dari satu kunci ditolak saat disimpan. Kunci jawaban tidak pernah dikirim ke browser siswa |
 | US-GRU-07 | Sebagai Guru, saya ingin melihat daftar siswa yang sudah mengerjakan kuis beserta nilainya, agar saya tahu hasil kelas tanpa mengoreksi manual | [FR-GRU-07] | Daftar per kuis berisi nama siswa, waktu kirim, jumlah benar, dan nilai |
@@ -202,7 +202,7 @@ Format: *Sebagai <role>, saya ingin <aksi>, agar <manfaat>.* Setiap story meruju
 1. Guru membuat tugas: judul, deskripsi, mapel, kelas, deadline, jenis pengumpulan (teks, file, atau keduanya). [FR-GRU-03, FR-GRU-04]
 2. Siswa kelas tujuan melihat tugas di daftar beserta sisa waktu. [FR-SIS-03]
 3. Siswa mengisi jawaban teks dan/atau mengunggah file, lalu mengirim. [FR-SIS-04]
-4. Sistem menyimpan pengumpulan. Bila dikirim setelah deadline, pengumpulan ditandai terlambat (`isLate = true`). [Usulan, lihat KT-05]
+4. Sistem menyimpan pengumpulan. Bila dikirim setelah deadline, pengumpulan ditandai terlambat (`isLate = true`). (KT-05 a, diputuskan 10 Des 2026)
 5. Orang tua melihat status tugas anak berubah menjadi "dikumpulkan", atau tetap "belum dikumpulkan" bila belum. [FR-ORT-03]
 6. Guru membuka daftar pengumpulan untuk tugas itu, membuka satu pengumpulan, mengisi nilai dan umpan balik, lalu menyimpan. [FR-GRU-08]
 7. Siswa melihat nilai dan umpan balik di halaman tugas dan di rekap nilai. [FR-SIS-08]
@@ -222,7 +222,7 @@ Format: *Sebagai <role>, saya ingin <aksi>, agar <manfaat>.* Setiap story meruju
 
 ## 7. Cakupan Fitur, Prioritas, dan Status
 
-Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di commit `d7aa73e` dan perubahan lokal yang belum di-commit.
+Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `033fc92` (setelah PR #24, langkah 20 `feat/admin-mapel`).
 
 Pemetaan ke skala prioritas SRS (Bagian 3):
 
@@ -237,9 +237,9 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 
 | ID | Kebutuhan | Prioritas | Status | Catatan kondisi kode |
 |---|---|---|---|---|
-| FR-ADM-01 | Login Admin | M | Selesai | Login NextAuth Credentials berjalan. Namun `/dashboard/admin` tidak dijaga (lihat FR-UMM-03) |
-| FR-ADM-02 | Kelola data guru (CRUD) | M | Belum | Tidak ada halaman `/admin/*` dan tidak ada endpoint |
-| FR-ADM-03 | Kelola data siswa + penempatan kelas | M | Belum | Sama seperti di atas |
+| FR-ADM-01 | Login Admin | M | Selesai | Login NextAuth Credentials berjalan. `/dashboard/admin` dijaga `requireAdmin()` sejak `feat/redesign-ui` (B5) |
+| FR-ADM-02 | Kelola data guru (CRUD) | M | Belum | Halaman dan API kelola guru belum ada (langkah 21, `feat/admin-akun`). Halaman admin yang sudah ada baru Kelas dan Mata pelajaran |
+| FR-ADM-03 | Kelola data siswa + penempatan kelas | M | Belum | Halaman, API, dan penempatan kelas siswa belum ada (langkah 21) |
 | FR-ADM-04 | Kelola data orang tua + hubungkan ke siswa [Turunan untuk penghubungan] | M | Belum | Tabel `ParentStudent` sudah ada, belum ada UI/API |
 | FR-ADM-05 | Kelola data mata pelajaran | M | Selesai | `feat/admin-mapel`: halaman `/admin/subjects` dan API mapel admin; mapel per kelas (KT-08 a), guru pengampu boleh kosong, KKM 0-100 diubah admin, nama kembar di kelas yang sama ditolak (KT-27); hapus hanya mapel kosong (KT-26) |
 | FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Sebagian | `feat/admin-kelas`: halaman `/admin/classes` dan API kelas admin; tingkat hanya VII, VIII, IX (selain itu 400), kelas kembar di tahun ajaran yang sama 409, hapus hanya kelas kosong (KT-26). Penetapan mapel per kelas sudah ada (FR-ADM-05, `feat/admin-mapel`); penempatan siswa menyusul (FR-ADM-03) |
@@ -250,7 +250,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-GRU-05 | Buat dan kelola kuis pilihan ganda | M | Selesai | Buat kuis dengan 2-6 opsi per soal dan validasi server lengkap (`feat/validasi-kuis-server`). Ubah, nonaktifkan, dan hapus dari halaman kuis; soal, kunci, dan batas waktu terkunci serta kuis tidak bisa dihapus setelah ada siswa yang mulai mengerjakan (KT-21 a, `feat/kelola-kuis`) |
 | FR-GRU-06 | Tentukan kunci jawaban | M | Selesai | Radio kunci di form; server menolak soal tanpa tepat satu kunci (`feat/validasi-kuis-server`) |
 | FR-GRU-07 | Lihat hasil dan nilai kuis siswa | M | Selesai | Halaman `/teacher/quizzes/[id]` dan GET `/api/quizzes/[id]/results` (hanya guru pemilik): per siswa waktu kirim, jumlah benar, nilai, ketuntasan, serta siswa yang sedang dan belum mengerjakan (`feat/hasil-kuis-guru`) |
-| FR-GRU-08 | Nilai tugas + umpan balik | M | Sebagian | Halaman pengumpulan per tugas, beri dan ubah nilai serta umpan balik; `Submission` dan `Grade` dalam satu transaksi (`feat/penilaian-tugas`). Rekap orang tua menunggu M2 |
+| FR-GRU-08 | Nilai tugas + umpan balik | M | Selesai | Halaman pengumpulan per tugas, beri dan ubah nilai serta umpan balik; `Submission` dan `Grade` dalam satu transaksi (`feat/penilaian-tugas`). Orang tua melihat nilai dan umpan balik di `/parent/grades` (`feat/orang-tua-tugas-nilai`, UJ-40) |
 | FR-SIS-01 | Login Siswa | M | Selesai | |
 | FR-SIS-02 | Lihat dan akses materi | M | Sebagian | Materi teks dan tombol unduh berjalan. Tidak ada pemutar video. Halaman sudah dijaga di server |
 | FR-SIS-03 | Lihat tugas dari guru | M | Selesai | Daftar, sisa waktu, status (Terlambat, Belum dinilai, nilai), jawaban yang dikirim, dan umpan balik guru tampil (`feat/pengumpulan-tugas-teks`) |
@@ -265,7 +265,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-ORT-04 | Lihat nilai anak | M | Selesai | Halaman `/parent/grades`: riwayat nilai per mapel dengan rata-rata, KKM, dan umpan balik guru, sama dengan rekap siswa (UJ-66). Tambahan pilihan mapel atas persetujuan pemilik proyek |
 | FR-UMM-01 | Dwibahasa ID/EN | M | Selesai | Semua halaman yang ada memakai kamus `id`/`en`, default Indonesia, pilihan tersimpan (diuji di `feat/redesign-ui`) |
 | FR-UMM-02 | Penilaian otomatis kuis PG | M | Selesai | `src/lib/grading.ts`: `nilai = benar / total x 100`, diuji dengan tabel SRS 4.5 (`feat/penilaian-otomatis-kuis`) |
-| FR-UMM-03 | Kontrol akses berbasis role [Turunan] | M | Sebagian | Semua halaman yang ada memakai `requireX()` (dashboard admin dan dua halaman materi diperbaiki di `feat/redesign-ui`). Semua route API kini membalas 401 tanpa sesi dan 403 untuk role salah (`fix/api-foundation`). Celah tersisa: validasi field tugas (B7 bagian tugas), orang tua belum punya halaman data, tanpa middleware. Sesi dicek ulang sejak `fix/sesi-isactive`; validasi kuis sejak `feat/validasi-kuis-server` |
+| FR-UMM-03 | Kontrol akses berbasis role [Turunan] | M | Selesai | Semua halaman memakai `requireX()` dan semua route API memakai `requireApiRole()` (401 tanpa sesi, 403 role salah; `feat/redesign-ui`, `fix/api-foundation`). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu, dengan isian divalidasi zod (`feat/validasi-kuis-server`, `fix/validasi-tugas`). Orang tua punya halaman sendiri dan hanya membaca data anak tertaut (`feat/api-orang-tua`, `feat/orang-tua-tugas-nilai`). Sesi dicek ulang sejak `fix/sesi-isactive`. Belum ada `middleware.ts`, tetapi itu bukan kriteria penerimaan. Halaman dan API baru di langkah 21 sampai 25 juga wajib dijaga |
 | FR-UMM-04 | Logout [Turunan] | M | Selesai | Keluar dari sidebar atau menu akun mengarah ke `/auth/login`; halaman terproteksi setelahnya dialihkan ke login (diuji di `feat/redesign-ui`) |
 
 ### 7.2 Fitur pendukung di luar katalog
@@ -273,11 +273,11 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | Fitur | Prioritas | Status | Catatan |
 |---|---|---|---|
 | Unggah berkas sungguhan (materi dokumen dan tugas bertipe FILE/BOTH) ke penyimpanan server | M | Sebagian | Tugas selesai di `feat/unggah-berkas`: berkas disimpan di Supabase Storage (KT-09 b), tanpa batas jenis untuk saat ini, paling besar 50 MB (NFR-16). Seed punya satu tugas FILE. Unggah dokumen materi (FR-GRU-02) dikerjakan di M5 |
-| Statistik nyata di dashboard admin, guru, siswa | S | Belum | Semua angka saat ini `0` hardcode |
+| Statistik nyata di dashboard admin, guru, siswa | S | Sebagian | Dashboard guru dan siswa menghitung ringkasan dari API tugas, kuis, dan nilai (sejak `feat/redesign-ui`). Dashboard admin belum menampilkan angka; jumlah akun per role dikerjakan di langkah 23 (`feat/admin-statistik`, KT-15) |
 | Timer hitung mundur kuis | M | Selesai | Hitung mundur dari jam server, kirim otomatis saat waktu habis, server menerima sampai 60 detik setelah batas (KT-20 a). Jawaban tersimpan di server setiap dipilih; bila waktu habis tanpa dikirim, jawaban tersimpan itu yang dinilai. Dikerjakan bersama penilaian otomatis (`feat/penilaian-otomatis-kuis`) |
-| Ekspor nilai ke CSV untuk guru | C | Belum | Tombol ada, tanpa fungsi |
-| Filter nilai di halaman guru | C | Belum | Tombol ada, tanpa fungsi |
-| Hapus tautan `/admin/analytics` dan ganti dengan angka ringkas di dashboard admin (KT-15) | S | Belum | Tautan ada di `src/components/navigation.tsx:40` dan `src/app/dashboard/admin/client-page.tsx:108`, halamannya tidak ada. Halaman analitik tidak dibangun. Dikerjakan di M4 |
+| Ekspor nilai ke CSV untuk guru | C | Belum | Tombol tanpa fungsi sudah dihapus di `feat/redesign-ui`; fitur belum dibuat |
+| Filter nilai di halaman guru | C | Selesai | Kolom cari di `/teacher/grades` menyaring nilai menurut nama siswa atau mapel (`feat/redesign-ui`) |
+| Hapus tautan `/admin/analytics` dan ganti dengan angka ringkas di dashboard admin (KT-15) | S | Sebagian | Tautan sudah dihapus di `feat/redesign-ui` (tidak ada lagi `analytics` di `src`). Halaman analitik tidak dibangun. Angka ringkas di dashboard admin dikerjakan di langkah 23 (`feat/admin-statistik`) |
 | Nilai huruf (A/B/C/D) | W | Tidak dipakai (seed tidak mengisi) | Tidak dibahas skripsi |
 | Pembayaran SPP, absensi biometrik | W | - | Di luar cakupan (Bab 1.6) |
 
@@ -299,21 +299,21 @@ Kebutuhan nonfungsional lain di SRS (keamanan, kinerja, usability, keandalan, ba
 
 | No | Dijanjikan skripsi | Kondisi kode | Bukti |
 |---|---|---|---|
-| G1 | Penilaian otomatis kuis PG, `Skor = benar / total x 100`, tampil langsung (Bab 2.1.4, 3.3) | Tidak ada kode penilaian. Tombol kirim hanya `alert('Quiz submitted! (Grading not implemented in demo)')` | `src/app/student/quizzes/client-page.tsx:83` |
-| G2 | Jawaban siswa dibandingkan per soal dengan kunci (`jawaban_siswa[i] = kunci_jawaban[i]`) | Tidak ada tabel untuk jawaban siswa per soal. `Answer` adalah opsi jawaban dan kunci, bukan jawaban siswa | `prisma/schema.prisma:239-276` |
-| G3 | Siswa mengumpulkan tugas lewat sistem | Tombol kirim hanya `alert('Submission feature coming soon! 🚀')`. Area unggah hanya `<div>` | `src/app/student/assignments/client-page.tsx:62`, `:237-240` |
-| G4 | Guru menilai tugas dan memberi umpan balik | Kolom `Submission.feedback` ada, tetapi tidak ada form maupun endpoint. Tidak ada kode yang menulis ke `Grade` selain seed | `prisma/schema.prisma:252-276`, `src/app/teacher/grades/client-page.tsx` |
-| G5 | Guru melihat hasil kuis siswa | Hanya `_count.submissions` di daftar kuis | `src/app/api/quizzes/route.ts` |
-| G6 | Orang tua memantau perkembangan, ketuntasan tugas, dan nilai anak | Tidak ada folder `src/app/parent` maupun `src/app/dashboard/parent`. Login orang tua diarahkan ke route yang tidak ada | `src/app/page.tsx:20`, `src/app/auth/login/page.tsx:57`, `src/lib/auth-utils.ts:28` |
-| G7 | Admin mengelola guru, siswa, orang tua, mapel, kelas VII-IX | Tidak ada folder `src/app/admin`. Link dashboard admin mengarah ke `/admin/users`, `/admin/classes`, `/admin/subjects`, `/admin/analytics` yang tidak ada | `src/app/dashboard/admin/client-page.tsx:81,90,99,108` |
+| G1 | Penilaian otomatis kuis PG, `Skor = benar / total x 100`, tampil langsung (Bab 2.1.4, 3.3) | **Ditutup** di `feat/penilaian-otomatis-kuis`: `src/lib/grading.ts` dipanggil POST `/api/quizzes/[id]/submit`, dan nilai langsung tampil. Dulu: tombol kirim hanya `alert(...)` | `src/lib/grading.ts`, `src/app/api/quizzes/[id]/submit/route.ts` |
+| G2 | Jawaban siswa dibandingkan per soal dengan kunci (`jawaban_siswa[i] = kunci_jawaban[i]`) | **Ditutup** di `feat/validasi-kuis-server`: tabel `QuizAnswer` menyimpan jawaban siswa per soal dan diisi saat kirim kuis. Dulu: `Answer` hanya opsi jawaban dan kunci | `prisma/schema.prisma` (model `QuizAnswer`) |
+| G3 | Siswa mengumpulkan tugas lewat sistem | **Ditutup** di `feat/pengumpulan-tugas-teks` dan `feat/unggah-berkas`: siswa mengirim jawaban teks dan/atau berkas lewat POST `/api/assignments/[id]/submit` dan `/upload`. Dulu: tombol kirim hanya `alert(...)` | `src/app/api/assignments/[id]/submit/route.ts`, `src/app/api/assignments/[id]/upload/route.ts` |
+| G4 | Guru menilai tugas dan memberi umpan balik | **Ditutup** di `feat/penilaian-tugas`: halaman `/teacher/assignments/[id]` dan PATCH `/api/submissions/[id]/grade` menulis `Submission` dan `Grade` dalam satu transaksi | `src/app/api/submissions/[id]/grade/route.ts` |
+| G5 | Guru melihat hasil kuis siswa | **Ditutup** di `feat/hasil-kuis-guru`: halaman `/teacher/quizzes/[id]` dan GET `/api/quizzes/[id]/results` menampilkan hasil per siswa | `src/app/api/quizzes/[id]/results/route.ts` |
+| G6 | Orang tua memantau perkembangan, ketuntasan tugas, dan nilai anak | **Ditutup** di `feat/api-orang-tua`, `feat/dashboard-orang-tua`, dan `feat/orang-tua-tugas-nilai`: orang tua punya Beranda, Tugas, dan Nilai anak | `src/app/dashboard/parent/`, `src/app/parent/`, `src/lib/parent.ts` |
+| G7 | Admin mengelola guru, siswa, orang tua, mapel, kelas VII-IX | **Sebagian**: `/admin/classes` (`feat/admin-kelas`) dan `/admin/subjects` (`feat/admin-mapel`) sudah ada. Kelola akun guru, siswa, orang tua, dan tautan orang tua belum ada (langkah 21 dan 22). Dashboard admin tidak lagi menautkan halaman yang belum ada | `src/app/admin/`, `src/app/api/admin/` |
 | G8 | Hak akses sesuai role | **Diperbaiki untuk halaman** di `feat/redesign-ui` (`requireAdmin()`, `requireTeacher()`, `requireStudent()` dipanggil). Belum ada `middleware.ts`. Dulu: `requireAdmin()` dikomentari sehingga dashboard admin terbuka untuk siapa saja. Halaman materi guru dan siswa tidak memanggil guard. Tidak ada `middleware.ts` | `src/app/dashboard/admin/page.tsx:5`, `src/app/teacher/materials/page.tsx:5`, `src/app/student/materials/page.tsx:5` |
-| G9 | Guru mengelola materi dokumen/video/teks | Buat materi selalu gagal: form tidak mengirim `subjectId`/`classId` (400), dan cek kepemilikan membandingkan `Subject.teacherId` (TeacherProfile.id) dengan `User.id` (403). Tidak ada unggah file | `src/app/teacher/materials/page.tsx`, `src/app/api/materials/route.ts:56-70`, `prisma/schema.prisma:132-133` |
-| G10 | "Kelola" materi, tugas, kuis (tambah, ubah, hapus) | Tidak ada endpoint PUT/PATCH/DELETE. Tombol edit/hapus tanpa handler | `src/app/teacher/materials/page.tsx:197-210`, `src/app/teacher/assignments/client-page.tsx:205-210`, `src/app/teacher/quizzes/client-page.tsx:236-241` |
-| G11 | Siswa kelas VII, VIII, IX | Seed dan komentar schema sudah 7-9 (`chore/seed-mts`). Validasi aplikasi belum ada | `src/lib/dictionaries/id.ts:35`, `src/app/layout.tsx:10` |
+| G9 | Guru mengelola materi dokumen/video/teks | **Sebagian ditutup** di `fix/api-foundation`: buat materi teks berjalan, dan kepemilikan dicek lewat `teacher.userId` (`src/lib/ownership.ts`). Unggah dokumen dan URL video belum ada (B2, langkah 25) | `src/app/teacher/materials/page.tsx`, `src/app/api/materials/route.ts:56-70`, `prisma/schema.prisma:132-133` |
+| G10 | "Kelola" materi, tugas, kuis (tambah, ubah, hapus) | **Sebagian**: kuis (`feat/kelola-kuis`) dan tugas (`feat/kelola-tugas`) sudah punya PATCH dan DELETE beserta tombolnya. Materi belum bisa diubah dan dihapus (langkah 24, `feat/materi-edit-hapus`) | `src/app/teacher/materials/page.tsx:197-210`, `src/app/teacher/assignments/client-page.tsx:205-210`, `src/app/teacher/quizzes/client-page.tsx:236-241` |
+| G11 | Siswa kelas VII, VIII, IX | Seed dan komentar schema sudah 7-9 (`chore/seed-mts`). Validasi di API kelas admin menolak tingkat selain 7, 8, 9 dengan 400 (`feat/admin-kelas`, UJ-17, `src/lib/schemas/class.ts`); basis data belum punya CHECK | `src/lib/dictionaries/id.ts:35`, `src/app/layout.tsx:10` |
 | G12 | Kuis pilihan ganda dengan satu kunci jawaban | **Ditutup** di `feat/validasi-kuis-server`: enum hanya MULTIPLE_CHOICE, server memastikan tepat satu kunci | `prisma/schema.prisma` (enum QuestionType), `src/app/api/quizzes/route.ts` |
 | G13 | Nilai kuis skala 0-100 | Seed sudah `maxScore = 100` tanpa skor kuis palsu (`chore/seed-mts`). Isian `maxScore` dan KKM sudah dihapus dari form, dan server selalu menyimpan 100 serta mengabaikan bobot `Question.score` (`feat/validasi-kuis-server`) | `src/app/api/quizzes/route.ts` |
 | G14 | Seed kuis layak diuji | **Selesai** (`chore/seed-mts`): 4 kuis, masing-masing 10 soal dengan 4 opsi dan tepat 1 kunci | `src/lib/seed.ts` |
-| G15 | Antarmuka dwibahasa | Switcher ada, tetapi halaman materi, kuis, dan nilai memakai teks Inggris tetap | `src/app/student/quizzes/client-page.tsx`, `src/app/student/grades/client-page.tsx`, `src/app/teacher/materials/page.tsx` |
+| G15 | Antarmuka dwibahasa | **Ditutup** di `feat/redesign-ui`: semua halaman yang ada memakai kamus `id`/`en` (FR-UMM-01, UJ-67) | `src/app/student/quizzes/client-page.tsx`, `src/app/student/grades/client-page.tsx`, `src/app/teacher/materials/page.tsx` |
 | G16 | Respons akses ditolak yang jelas (relevan untuk Black Box Testing) | **Ditutup** di `fix/api-foundation` (`src/lib/api-guard.ts`). Dulu: `requireX()` dipanggil di dalam `try/catch` di API, sehingga akses tanpa izin dibalas 500, bukan 401/403 | `src/app/api/materials/route.ts`, `src/app/api/student/materials/route.ts` |
 
 ---
@@ -324,9 +324,10 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 
 ### M1. Pengerjaan kuis dan penilaian otomatis
 
+- **Status**: Selesai (langkah 5 sampai 8, PR #8 s.d. #11; timer digabung ke langkah 6).
 - **Lingkup**
   - Tabel baru untuk jawaban siswa per soal, `QuizAnswer` (submissionId, questionId, answerId). Sudah dibuat di `feat/validasi-kuis-server`.
-  - Endpoint kirim jawaban kuis, mis. `POST /api/quizzes/[id]/submit`. [Usulan]
+  - Endpoint kirim jawaban kuis `POST /api/quizzes/[id]/submit` (`feat/penilaian-otomatis-kuis`).
   - Fungsi penilaian di server yang mengikuti pseudocode Bab 3.3 apa adanya: tidak berbobot, soal kosong dihitung salah.
   - Simpan nilai ke `Submission.score` dan buat record `Grade`.
   - Tampilkan nilai di layar siswa setelah kirim.
@@ -346,7 +347,8 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 
 ### M2. Dashboard Orang Tua
 
-- **Lingkup**: halaman `/dashboard/parent` (dan bila perlu `/parent/children`, `/parent/progress` sesuai menu yang sudah ada), endpoint data anak yang hanya mengembalikan siswa yang terhubung lewat `ParentStudent`, ringkasan nilai, dan status ketuntasan tugas per anak.
+- **Status**: Selesai (langkah 15 sampai 17, PR #18, #20, #21).
+- **Lingkup**: halaman `/dashboard/parent` dengan pemilih anak, `/parent/assignments`, dan `/parent/grades` (menu Beranda, Tugas, Nilai), endpoint data anak yang hanya mengembalikan siswa yang terhubung lewat `ParentStudent`, ringkasan nilai, dan status ketuntasan tugas per anak.
 - **ID kebutuhan**: FR-ORT-01, FR-ORT-02, FR-ORT-03, FR-ORT-04, FR-UMM-03.
 - **Definisi selesai**
   - Login `parent1@school.com` tidak lagi berakhir di 404.
@@ -355,9 +357,10 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 
 ### M3. Pengumpulan tugas, penilaian, dan umpan balik
 
+- **Status**: Selesai (langkah 10 sampai 14, PR #13 s.d. #17; nilai dan umpan balik untuk orang tua selesai di langkah 17, PR #21).
 - **Lingkup**
-  - Endpoint dan form pengumpulan tugas (teks, file, atau keduanya sesuai `submissionType`). Penanda `isLate` diisi otomatis [Usulan, lihat KT-05]. Pengumpulan ulang mengikuti KT-06.
-  - Unggah berkas untuk tugas bertipe FILE/BOTH, dengan batas tipe dan ukuran sesuai NFR-16 (KT-09).
+  - Endpoint dan form pengumpulan tugas (teks, file, atau keduanya sesuai `submissionType`). Penanda `isLate` diisi otomatis (KT-05 a, diputuskan 10 Des 2026). Pengumpulan ulang mengikuti KT-06.
+  - Unggah berkas untuk tugas bertipe FILE/BOTH ke Supabase Storage, paling besar 50 MB, jenis tidak dibatasi untuk saat ini (KT-09 b, NFR-16).
   - Halaman daftar pengumpulan per tugas untuk guru, form nilai dan feedback yang menulis ke `Submission` dan `Grade`.
   - Edit dan hapus tugas.
 - **ID kebutuhan**: FR-SIS-03, FR-SIS-04, FR-GRU-03, FR-GRU-04, FR-GRU-08, FR-SIS-08, FR-ORT-03.
@@ -365,10 +368,11 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
   - Alert "Submission feature coming soon" sudah dihapus.
   - Pengumpulan tersimpan dan terlihat oleh guru.
   - Nilai dan feedback dari guru terlihat oleh siswa dan orang tuanya.
-  - Pengumpulan setelah deadline tertandai terlambat. [Usulan, lihat KT-05]
+  - Pengumpulan setelah deadline tertandai terlambat. (KT-05 a, diputuskan 10 Des 2026)
 
 ### M4. CRUD Admin dan relasi orang tua-siswa
 
+- **Status**: Sebagian (langkah 18 sampai 20 selesai, PR #22 s.d. #24; langkah 21 sampai 23 belum). Sudah selesai: `requireAdmin()`, logout `signOut`, dan hapus tautan `/admin/analytics` (`feat/redesign-ui`), `/admin/classes` (`feat/admin-kelas`), `/admin/subjects` (`feat/admin-mapel`). Belum: `/admin/users`, penempatan siswa, tautan orang tua, dan angka ringkas dashboard admin.
 - **Lingkup**
   - Halaman dan endpoint `/admin/users` (guru, siswa, orang tua), `/admin/classes`, `/admin/subjects`.
   - Penempatan siswa ke kelas dan penghubungan orang tua ke siswa.
@@ -386,6 +390,7 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 
 ### M5. Penyesuaian data kelas VII-IX dan perbaikan sisa
 
+- **Status**: Sebagian. Sudah selesai: seed VII-IX, kuis seed, dan skala 0-100 (`chore/seed-mts`, `feat/validasi-kuis-server`), perbaikan buat materi (`fix/api-foundation`), terjemahan halaman dan guard halaman materi (`feat/redesign-ui`). Belum: ubah dan hapus materi (langkah 24), unggah dokumen dan tautan video materi (langkah 25), dan teks "elementary" di README (langkah 26).
 - **Lingkup**
   - Seed kelas VII/VIII/IX, mapel IPA, tahun ajaran 2026/2027 [Asumsi].
   - Kuis seed dengan beberapa soal dan 4 opsi per soal.
@@ -442,39 +447,39 @@ Metrik dampak di sekolah, seperti waktu rekap nilai guru atau tingkat ketepatan 
 | R5 | Pengumpulan ganda (tidak ada unique constraint di `Submission`) | Nilai ganda di rekap | **Ditangani**: unik (`studentId`, `quizId`) di `feat/validasi-kuis-server` (KT-04) dan unik (`studentId`, `assignmentId`) di `feat/pengumpulan-tugas-teks` (KT-06) |
 | R6 | Unggah file butuh tempat penyimpanan | Fitur materi dan tugas berbentuk file tertunda | **Ditangani**: Supabase Storage, bucket `berkas` (KT-09 b). Kuota paket gratis 1 GB dan 50 MB per berkas. Bucket publik: berkas bisa dibuka siapa pun yang punya link-nya |
 | R7 | Nilai tersimpan di dua tempat (`Submission.score` dan `Grade`) | Rekap siswa dan orang tua bisa tidak sinkron | **Ditangani**: `Grade` sumber rekap (KT-14 a); kuis (`feat/penilaian-otomatis-kuis`) dan tugas (`feat/penilaian-tugas`) menulis keduanya dalam satu transaksi, unik per siswa per tugas/kuis. |
-| R8 | Celah akses (dashboard admin terbuka, status 500) | Skenario Black Box negatif gagal | Perbaiki di M4 dan M5 sebelum M6 |
+| R8 | Celah akses (dashboard admin terbuka, status 500) | Skenario Black Box negatif gagal | **Ditangani**: dashboard admin dijaga `requireAdmin()` sejak `feat/redesign-ui` (B5), dan API membalas 401/403 sejak `fix/api-foundation` (B4, B14). UJ-73 s.d. UJ-77 lulus |
 
 ### 11.2 Asumsi
 
 1. Satu siswa berada di satu kelas pada satu tahun ajaran, walaupun schema mengizinkan banyak kelas (relasi M:N). [Asumsi]
-2. Satu orang tua bisa terhubung ke lebih dari satu anak, dan satu siswa bisa punya lebih dari satu akun orang tua. Ini sesuai schema `ParentStudent`. [Asumsi]
+2. Satu orang tua bisa terhubung ke lebih dari satu anak, dan satu siswa bisa punya lebih dari satu akun orang tua. Ini sesuai schema `ParentStudent`. Diputuskan 12 Des 2026 (KT-23 a).
 3. Akun dibuat oleh Admin. Tidak ada pendaftaran mandiri. [Asumsi]
-4. Satu mapel per kelas diampu satu guru, sesuai `Subject.teacherId`. [Asumsi]
+4. Satu mapel per kelas diampu paling banyak satu guru (`Subject.teacherId`); guru pengampu boleh kosong (KT-27 a, diputuskan 13 Des 2026).
 5. Mata pelajaran yang dimuat di sistem diawali dengan IPA, sesuai nama produk. Mapel lain dapat ditambah Admin. [Asumsi]
 6. Sistem dijalankan dan diuji di lingkungan lokal atau server sekolah. Lokasi hosting produksi tidak disebut skripsi. [Asumsi]
-7. Bahasa default antarmuka saat ini Bahasa Inggris (kondisi kode). Rekomendasinya diubah ke Bahasa Indonesia (KT-11). [Asumsi]
+7. Bahasa default antarmuka Bahasa Indonesia sejak `feat/redesign-ui` (mengikuti DESIGN.md), dan pilihan pengguna tersimpan di browser. Sesuai rekomendasi KT-11 a; perlu dikonfirmasi pemilik proyek sebagai keputusan.
 
 ### 11.3 Pertanyaan terbuka
 
-Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-27). Tabel ini memuat keputusan yang paling berdampak ke PRD, dengan ID, opsi, dan huruf opsi yang sama. KT-16 s.d. KT-23 (masa sesi, target kinerja, penempatan kelas, isian tugas BOTH, batas waktu kuis, perubahan kuis, pendaftaran akun, relasi orang tua-siswa) hanya dirinci di SRS. Kolom terakhir menunjukkan bagian PRD yang terdampak.
+Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-27). Tabel ini memuat keputusan yang paling berdampak ke PRD, dengan ID, opsi, dan huruf opsi yang sama. KT-16 s.d. KT-27 (masa sesi, target kinerja, penempatan kelas, isian tugas BOTH, batas waktu kuis, perubahan kuis, pendaftaran akun, relasi orang tua-siswa, lampiran tugas, perubahan tugas, hapus data induk, isian mata pelajaran) hanya dirinci di SRS. Kolom terakhir menunjukkan bagian PRD yang terdampak.
 
 | ID | Topik | Opsi | Rekomendasi sementara [Usulan] | Terdampak di PRD |
 |---|---|---|---|---|
-| KT-01 | Tipe soal `TRUE_FALSE` dan `SHORT_ANSWER` di enum `QuestionType`. Skripsi hanya membahas pilihan ganda satu kunci | a) Hapus `TRUE_FALSE` dan `SHORT_ANSWER`. b) Pertahankan `TRUE_FALSE` sebagai pilihan ganda 2 opsi (dinilai algoritma yang sama) dan tambahkan penjelasan ke skripsi. c) Pertahankan `SHORT_ANSWER` dengan penilaian manual dan tambahkan penjelasan ke skripsi | a), paling aman terhadap skripsi | G12, M1 |
-| KT-02 | Skala nilai kuis: seed lama memakai `maxScore = 50` dan `Question.score = 10` (bobot), sedangkan rumus skripsi menghasilkan 0-100 tanpa bobot | a) `maxScore` tetap 100, `Question.score` diabaikan/dihapus. b) Pakai bobot dan ubah rumus di skripsi | a), agar sesuai Bab 3.3 | G13, M1, M5 |
+| KT-01 | Tipe soal `TRUE_FALSE` dan `SHORT_ANSWER` di enum `QuestionType`. Skripsi hanya membahas pilihan ganda satu kunci | a) Hapus `TRUE_FALSE` dan `SHORT_ANSWER`. b) Pertahankan `TRUE_FALSE` sebagai pilihan ganda 2 opsi (dinilai algoritma yang sama) dan tambahkan penjelasan ke skripsi. c) Pertahankan `SHORT_ANSWER` dengan penilaian manual dan tambahkan penjelasan ke skripsi | a), paling aman terhadap skripsi | G12, M1 **Diputuskan 9 Des 2026: a)** |
+| KT-02 | Skala nilai kuis: seed lama memakai `maxScore = 50` dan `Question.score = 10` (bobot), sedangkan rumus skripsi menghasilkan 0-100 tanpa bobot | a) `maxScore` tetap 100, `Question.score` diabaikan/dihapus. b) Pakai bobot dan ubah rumus di skripsi | a), agar sesuai Bab 3.3 | G13, M1, M5 **Diputuskan 9 Des 2026: a)** |
 | KT-03 | Pembulatan nilai. `Submission.score` bertipe `Int`, sedangkan rumus dapat menghasilkan pecahan (mis. 2/3 x 100) | a) Bulatkan ke bilangan bulat terdekat. b) Ubah ke Float/Decimal 2 desimal | a) untuk `Submission.score`, 2 desimal untuk `Grade.percentage` | M1, K2 **Diputuskan 9 Des 2026: a)** |
 | KT-04 | Pengerjaan ulang kuis | a) Satu kali. b) Boleh ulang, nilai tertinggi. c) Boleh ulang, nilai terakhir. d) Diatur guru per kuis | a), paling sederhana dan mudah diuji | M1, R5 **Diputuskan 9 Des 2026: a)** |
 | KT-05 | Pengumpulan tugas setelah deadline | a) Diterima dan ditandai terlambat (`isLate`). b) Ditolak. c) Diatur guru per tugas. d) Diterima dengan pengurangan nilai | a), memakai field yang sudah ada dan tetap memberi informasi ke orang tua | US-GRU-04, 6.2, M3 **Diputuskan 10 Des 2026: a)** |
 | KT-06 | Pengumpulan ulang tugas | a) Boleh menimpa sebelum dinilai. b) Hanya satu kali | a) | M3, R5 **Diputuskan 10 Des 2026: a)** |
-| KT-07 | Tingkat kelas dan relasi siswa-kelas. Seed kini VII-IX (dulu 1-6) dengan relasi M:N, skripsi VII-IX | a) Validasi `gradeLevel` ∈ {7, 8, 9}. b) Enum `GradeLevel`. Untuk relasi: pertahankan M:N atau ubah ke N:1 | a), pertahankan M:N dengan aturan satu kelas aktif per siswa | US-ADM-06, M5, Asumsi 1 |
-| KT-08 | Model mata pelajaran. `Subject` terikat ke satu kelas, sehingga IPA di tiga tingkat menjadi tiga record | a) Pertahankan (mapel = mapel per kelas). b) Pisah master `Subject` dan tabel pengampu `ClassSubject` | a), jelaskan di kamus data | M4, Asumsi 4 |
+| KT-07 | Tingkat kelas dan relasi siswa-kelas. Seed kini VII-IX (dulu 1-6) dengan relasi M:N, skripsi VII-IX | a) Validasi `gradeLevel` ∈ {7, 8, 9}. b) Enum `GradeLevel`. Untuk relasi: pertahankan M:N atau ubah ke N:1 | a), pertahankan M:N dengan aturan satu kelas aktif per siswa | US-ADM-06, M5, Asumsi 1 **Diputuskan 9 Des 2026: a)** |
+| KT-08 | Model mata pelajaran. `Subject` terikat ke satu kelas, sehingga IPA di tiga tingkat menjadi tiga record | a) Pertahankan (mapel = mapel per kelas). b) Pisah master `Subject` dan tabel pengampu `ClassSubject` | a), jelaskan di kamus data | M4, Asumsi 4 **Diputuskan 9 Des 2026: a)** |
 | KT-09 | Penyimpanan berkas dan batas unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video | 7.2, M3, M5, R6 **Diputuskan 11 Des 2026: b)**, video lewat tautan masih usulan |
-| KT-10 | Tipe materi `IMAGE` dan "refleksi materi" (tidak disebut skripsi) | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi. `IMAGE` boleh dipertahankan sebagai dokumen | M5 |
-| KT-11 | Bahasa default. Kode default `en`, sekolah berbahasa Indonesia | a) Default `id`. b) Default `en` | a) | Asumsi 7, M5 |
+| KT-10 | Tipe materi `IMAGE` dan "refleksi materi" (tidak disebut skripsi) | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi. `IMAGE` boleh dipertahankan sebagai dokumen | M5 **Diputuskan 9 Des 2026: a)** |
+| KT-11 | Bahasa default. Dulu kode default `en`, sekolah berbahasa Indonesia | a) Default `id`. b) Default `en` | a) **Diterapkan di `feat/redesign-ui`** (perlu dikonfirmasi pemilik proyek) | Asumsi 7, M5 |
 | KT-12 | Atribut profil (NIP, NIS/NISN, telepon). Profil hanya berisi `userId` | a) Tambah atribut. b) Biarkan | Tergantung isi ERD di skripsi | M4 |
 | KT-13 | KKM (`passingScore`) dan nilai huruf (`gradeLetter`). Tidak dibahas skripsi | a) Hapus dari tampilan. b) Pakai ketentuan resmi sekolah (perlu data dari sekolah) | a), kecuali sekolah memberikan ketentuan | 7.2 (nilai huruf), M5 **Diputuskan 9 Des 2026: KKM per mapel, sementara 75 untuk semua mapel sampai ada angka resmi sekolah; nilai huruf tidak dipakai** |
 | KT-14 | Sumber kebenaran nilai: `Submission.score` dan `Grade` | a) `Grade` untuk rekap, `Submission` untuk detail. b) Hapus `Grade`, rekap dari `Submission` | a) | M1, M3, R7 **Diputuskan 9 Des 2026: a)** |
-| KT-15 | Halaman `/admin/analytics` (ada tautan, tidak ada di skripsi) | a) Hapus tautan. b) Ganti dengan angka ringkas di dashboard admin | b) | 7.2, M4, K6 |
+| KT-15 | Halaman `/admin/analytics` (tautan sudah dihapus di `feat/redesign-ui`, tidak ada di skripsi) | a) Hapus tautan. b) Ganti dengan angka ringkas di dashboard admin | b), dikerjakan di langkah 23 | 7.2, M4, K6 |
 
 ---
 
