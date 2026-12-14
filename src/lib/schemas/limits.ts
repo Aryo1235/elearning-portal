@@ -56,4 +56,6 @@ export const USER_LIMITS = {
   email: 254,
   /** bcrypt hanya membaca 72 byte pertama; password yang lebih panjang ditolak supaya sisanya tidak diam-diam diabaikan. */
   passwordMaxBytes: 72,
+  /** Batas teknis jumlah anak yang dihubungkan atau dilepas dalam satu kali simpan (FR-ADM-04), bukan aturan sekolah. */
+  childrenPerSave: 50,
 } as const

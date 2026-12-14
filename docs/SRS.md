@@ -4,7 +4,7 @@
 | Atribut | Isi |
 |---|---|
 | Versi dokumen | 1.0 |
-| Tanggal | 8 Desember 2026, pembaruan terakhir 14 Desember 2026 (langkah 21, `feat/admin-akun`) |
+| Tanggal | 8 Desember 2026, pembaruan terakhir 14 Desember 2026 (langkah 22, `feat/admin-tautan-orang-tua`) |
 | Status | Draf untuk ditinjau |
 | Acuan format | Adaptasi IEEE 830-1998 dan ISO/IEC/IEEE 29148:2018 |
 | Dasar penyusunan | Naskah skripsi (Prodi Teknologi Informasi, Universitas Bina Sarana Informatika, 2026) dan kode sumber repositori `elearning-portal` per tanggal dokumen |
@@ -177,7 +177,7 @@ Versi yang dipakai kode saat ini (`package.json`): Next.js 16.1.1, React 19.2.3,
 1. Sekolah menyediakan server atau layanan hosting yang dapat menjalankan Node.js dan PostgreSQL. [Asumsi]
 2. Akun pengguna dibuat oleh Admin; tidak ada pendaftaran mandiri (KT-22 a, diputuskan 14 Des 2026).
 3. Satu siswa berada di tepat satu kelas aktif per tahun ajaran, walaupun skema mengizinkan relasi banyak-ke-banyak (KT-07 a). Memindah siswa di halaman akun admin mengganti seluruh kelasnya dengan satu kelas baru (KT-28).
-4. Satu orang tua dapat terhubung ke lebih dari satu anak, dan satu anak dapat memiliki lebih dari satu akun orang tua. Skema `ParentStudent` mendukung hal ini. Diputuskan 12 Des 2026 (KT-23 a)
+4. Satu orang tua dapat terhubung ke lebih dari satu anak, dan satu anak dapat memiliki lebih dari satu akun orang tua. Skema `ParentStudent` mendukung hal ini. Diputuskan 12 Des 2026 (KT-23 a). Akun orang tua boleh dibuat tanpa anak lalu dihubungkan kemudian, dan siswa nonaktif juga boleh dihubungkan (KT-29, diputuskan 14 Des 2026).
 5. Materi video disediakan sebagai tautan (misalnya YouTube) atau berkas unggahan. Berkas disimpan di Supabase Storage (KT-09 b, diputuskan 11 Des 2026).
 6. Ketersediaan sistem bergantung pada koneksi internet pengguna dan server.
 
@@ -189,7 +189,7 @@ Keterangan kolom:
 
 - **Prioritas**: Wajib (harus ada agar tujuan skripsi tercapai), Penting (diperlukan agar sistem layak dipakai), Opsional. Padanan dengan skala MoSCoW di PRD: Wajib = M (Must), Penting = S (Should), Opsional = C (Could).
 - **Sumber**: rujukan utama setiap FR adalah daftar kebutuhan fungsional skripsi Bab 3.2.2 butir 1 (a = Admin, b = Guru, c = Siswa, d = Orang Tua; angka = nomor butir). Bab lain dicantumkan sebagai rujukan pendukung.
-- **Status**: Selesai, Sebagian, atau Belum, berdasarkan pemeriksaan kode sampai langkah 21 (`feat/admin-akun`, PR #26, 14 Des 2026). Kode cacat B1 sampai B10 dijelaskan di Lampiran B, ditambah B13, B14, dan B19 yang juga dirujuk dokumen ini. Daftar lengkap B11 ke atas ada di STATUS-FITUR.md bagian 4.2.
+- **Status**: Selesai, Sebagian, atau Belum, berdasarkan pemeriksaan kode sampai langkah 22 (`feat/admin-tautan-orang-tua`, PR #27, 14 Des 2026). Kode cacat B1 sampai B10 dijelaskan di Lampiran B, ditambah B13, B14, dan B19 yang juga dirujuk dokumen ini. Daftar lengkap B11 ke atas ada di STATUS-FITUR.md bagian 4.2.
 
 ### 3.1 Admin
 
@@ -243,7 +243,7 @@ Keterangan kolom:
 | Prakondisi | Admin login; akun siswa sudah ada |
 | Alur utama | 1) Buka tab Orang Tua. 2) Isi nama, email, password awal. 3) Pilih satu atau lebih siswa yang dihubungkan. 4) Simpan |
 | Kriteria penerimaan | a) Orang tua baru dapat login. b) Setelah dihubungkan, orang tua melihat data anak tersebut dan tidak melihat siswa lain. c) Menghubungkan pasangan orang tua-siswa yang sama dua kali ditolak (unik `parentId, studentId`). d) Memutus hubungan langsung menghilangkan akses ke data anak itu |
-| Status | **Sebagian**. Kriteria a: akun orang tua bisa ditambah, diubah, dinonaktifkan, dan dihapus di tab Orang tua (`/admin/users?peran=orangtua`, `feat/admin-akun`), lengkap dengan jumlah anak terhubung, dan akun baru langsung bisa login. Tabel `ParentStudent` ada (`prisma/schema.prisma:95-105`) dan diisi oleh seed (11 tautan: `parentN` ke `studentN`, ditambah `parent1` ke `student8`), tetapi halaman dan endpoint untuk menghubungkan dan memutus orang tua-anak (kriteria b sampai d) belum ada (langkah 22) |
+| Status | **Selesai** (`feat/admin-akun`, `feat/admin-tautan-orang-tua`). Kriteria a: akun orang tua ditambah, diubah, dinonaktifkan, dan dihapus di tab Orang tua (`/admin/users?peran=orangtua`) dan langsung bisa login. Kriteria b sampai d: form akun orang tua punya bagian Anak yang terhubung. Admin memilih satu atau lebih siswa (dikelompokkan per kelas) saat menambah atau mengubah akun, lalu menyimpan (`POST /api/admin/users` dengan `studentIds`; `PATCH /api/admin/users/[id]` dengan `linkStudentIds` dan `unlinkStudentIds`). Orang tua langsung melihat anak yang terhubung dan tetap ditolak 403 untuk siswa lain. Siswa yang sudah terhubung tampil "sudah terhubung" di pilihan dan tidak bisa dipilih lagi; bila tetap dikirim (mis. admin lain menghubungkannya lebih dulu) API menjawab 409 dengan kode `already_linked` beserta id siswanya, form menampilkan "Sudah terhubung: nama", dan perubahan lain di permintaan itu tidak tersimpan. Unik (`parentId`, `studentId`) tetap dijaga basis data. Melepas anak langsung menutup akses orang tua ke data anak itu, juga pada sesi yang sedang terbuka. Akun orang tua boleh dibuat tanpa anak (KT-29 a) dan siswa nonaktif boleh dihubungkan (KT-29 b). Baris orang tua di daftar menampilkan nama anaknya, dan pencarian di tab Orang tua juga mencocokkan nama anak |
 
 #### FR-ADM-05 Kelola Data Mata Pelajaran
 
@@ -550,7 +550,7 @@ Keterangan kolom:
 | Prakondisi | Tidak ada |
 | Alur utama | Klik tombol bahasa; seluruh label berganti; pilihan tersimpan |
 | Kriteria penerimaan | a) Seluruh label, tombol, pesan galat, dan pesan konfirmasi di semua halaman berganti bahasa. b) Pilihan bertahan setelah reload dan login ulang di browser yang sama. c) Konten buatan pengguna (judul materi, soal) tidak diterjemahkan. d) Bahasa default Indonesia [Asumsi] (KT-11) |
-| Status | **Selesai** untuk halaman yang sudah ada. Tombol bahasa di halaman login dan header semua halaman (`src/components/language-toggle.tsx`); kamus `src/lib/dictionaries/id.ts` dan `en.ts` (tipe `Dictionary` memaksa kunci identik). Default `id`, pilihan disimpan di `localStorage` (`src/contexts/LanguageContext.tsx`). Semua teks halaman berasal dari kamus. Diuji: ganti EN ke ID di dashboard, tugas, kuis, nilai siswa; pilihan bertahan setelah pindah halaman dan muat ulang. Halaman 404, galat, dan galat login juga dwibahasa, dan deskripsi halaman ikut bahasa aktif (`fix/halaman-galat`). Halaman orang tua (Beranda, Tugas, Nilai) serta halaman Kelas dan Mata pelajaran admin juga mengambil teks dari kamus. Halaman Akun pengguna admin (`feat/admin-akun`) juga; halaman tautan orang tua (langkah 22) akan memakai kamus yang sama |
+| Status | **Selesai** untuk halaman yang sudah ada. Tombol bahasa di halaman login dan header semua halaman (`src/components/language-toggle.tsx`); kamus `src/lib/dictionaries/id.ts` dan `en.ts` (tipe `Dictionary` memaksa kunci identik). Default `id`, pilihan disimpan di `localStorage` (`src/contexts/LanguageContext.tsx`). Semua teks halaman berasal dari kamus. Diuji: ganti EN ke ID di dashboard, tugas, kuis, nilai siswa; pilihan bertahan setelah pindah halaman dan muat ulang. Halaman 404, galat, dan galat login juga dwibahasa, dan deskripsi halaman ikut bahasa aktif (`fix/halaman-galat`). Halaman orang tua (Beranda, Tugas, Nilai) serta halaman Kelas dan Mata pelajaran admin juga mengambil teks dari kamus. Halaman Akun pengguna admin (`feat/admin-akun`) juga, termasuk bagian Anak yang terhubung di form akun orang tua (`feat/admin-tautan-orang-tua`) |
 
 #### FR-UMM-02 Penilaian Otomatis Kuis Pilihan Ganda
 
@@ -595,8 +595,8 @@ Keterangan kolom:
 
 | Status | Jumlah | ID |
 |---|---|---|
-| Selesai | 27 | FR-ADM-01, FR-ADM-02, FR-ADM-03, FR-ADM-05, FR-ADM-06, FR-GRU-01, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-GRU-08, FR-SIS-01, FR-SIS-03, FR-SIS-04, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-ORT-02, FR-ORT-03, FR-ORT-04, FR-UMM-01, FR-UMM-02, FR-UMM-03, FR-UMM-04 |
-| Sebagian | 3 | FR-ADM-04, FR-GRU-02, FR-SIS-02 |
+| Selesai | 28 | FR-ADM-01, FR-ADM-02, FR-ADM-03, FR-ADM-04, FR-ADM-05, FR-ADM-06, FR-GRU-01, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-GRU-08, FR-SIS-01, FR-SIS-03, FR-SIS-04, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-ORT-02, FR-ORT-03, FR-ORT-04, FR-UMM-01, FR-UMM-02, FR-UMM-03, FR-UMM-04 |
+| Sebagian | 2 | FR-GRU-02, FR-SIS-02 |
 | Belum | 0 | - |
 
 ---
@@ -991,8 +991,8 @@ Ketentuan umum: setiap halaman terproteksi menampilkan navigasi per role (`src/c
 |---|---|---|---|---|---|
 | Publik | `/auth/login` | `src/app/auth/login/page.tsx` | Pilih role, email, password, switcher | Ada | FR-*-01, FR-UMM-01 |
 | Semua | `/` | `src/app/page.tsx` | Redirect per role | Ada | FR-UMM-03 |
-| Admin | `/dashboard/admin` | `src/app/dashboard/admin/*` | Blok fokus ke Kelola akun, daftar halaman admin yang belum dibangun (tautan orang tua dan anak, tanpa tautan) | Ada (guard ADMIN); jumlah akun per role menyusul (KT-15) | FR-UMM-03 |
-| Admin | `/admin/users` | `src/app/admin/users/*` | Tab Guru, Siswa, Orang tua (`?peran=guru`, `siswa`, `orangtua`): tambah, ubah, reset kata sandi, nonaktifkan, dan hapus akun; cari nama atau email; saring siswa per kelas; pindah kelas siswa | Ada (`feat/admin-akun`); tautan orang tua dan anak di langkah 22 | FR-ADM-02, 03, 04 (sebagian) |
+| Admin | `/dashboard/admin` | `src/app/dashboard/admin/*` | Blok fokus ke Kelola akun. Semua halaman kelola data admin sudah ada, jadi daftar halaman yang belum dibangun dihapus (`feat/admin-tautan-orang-tua`) | Ada (guard ADMIN); jumlah akun per role menyusul (KT-15, langkah 23) | FR-UMM-03 |
+| Admin | `/admin/users` | `src/app/admin/users/*` | Tab Guru, Siswa, Orang tua (`?peran=guru`, `siswa`, `orangtua`): tambah, ubah, reset kata sandi, nonaktifkan, dan hapus akun; cari nama atau email (orang tua juga menurut nama anak); saring siswa per kelas; pindah kelas siswa; hubungkan dan lepas anak di form akun orang tua | Ada (`feat/admin-akun`, `feat/admin-tautan-orang-tua`) | FR-ADM-02, 03, 04 |
 | Admin | `/admin/classes` | `src/app/admin/classes/*` | Tambah, ubah, nonaktifkan, dan hapus kelas VII-IX | Ada (`feat/admin-kelas`) | FR-ADM-06 |
 | Admin | `/admin/subjects` | `src/app/admin/subjects/*` | Pilih kelas, tambah, ubah, nonaktifkan, dan hapus mapel; tetapkan guru pengampu dan KKM | Ada (`feat/admin-mapel`) | FR-ADM-05 |
 | Admin | `/admin/analytics` | | Statistik | Belum; tidak ada di skripsi (KT-15) | - |
@@ -1059,16 +1059,15 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 | POST | `/api/admin/subjects` | ADMIN | Tambah mapel. Body `{ name, description?, classId, teacherId?, kkm? }` (`createSubjectSchema`); KKM bawaan 75, guru boleh kosong; mapel baru aktif | 400 nama kosong (UJ-15), KKM di luar 0-100, kelas nonaktif atau tidak ada, guru nonaktif atau tidak ada; 409 `duplicate` nama yang sama di kelas yang sama |
 | PATCH | `/api/admin/subjects/[id]` | ADMIN | Ubah sebagian: `name`, `description`, `classId`, `teacherId` (null melepas guru), `kkm`, `isActive` | 400, 404, 409 `duplicate`, 409 `class_locked` bila kelas diganti padahal mapel sudah punya materi, tugas, kuis, atau nilai |
 | DELETE | `/api/admin/subjects/[id]` | ADMIN | Hapus mapel yang masih kosong (KT-26) | 409 `in_use` beserta jumlahnya bila mapel punya materi, tugas, kuis, atau nilai; 404 |
-| GET | `/api/admin/users` | ADMIN | `{ users, classes }`: akun guru, siswa, dan orang tua (aktif dan nonaktif) dengan kelas siswa dan jumlah data per akun, beserta pilihan kelas; `?role=TEACHER`, `STUDENT`, atau `PARENT` membatasi ke satu role. Akun admin tidak pernah dikirim (FR-ADM-02, 03) | 400 role lain |
-| POST | `/api/admin/users` | ADMIN | Tambah akun. Body `{ role, name, email, password, classId? }` (`createUserSchema`); `classId` wajib untuk siswa dan harus kelas aktif (KT-18 a); email disimpan huruf kecil; kata sandi bebas asal tidak kosong (batas bcrypt 72 byte), disimpan sebagai hash bcrypt (KT-28) | 400 per field, 409 `duplicate` bila email dipakai akun mana pun (UJ-06) |
-| PATCH | `/api/admin/users/[id]` | ADMIN | Ubah sebagian: `name`, `email`, `password` (reset oleh admin; sesi lama akun itu berakhir), `isActive`, `classId` (siswa saja; mengganti kelas siswa) | 400, 404 (juga untuk akun admin), 409 `duplicate` |
+| GET | `/api/admin/users` | ADMIN | `{ users, classes }`: akun guru, siswa, dan orang tua (aktif dan nonaktif) dengan kelas siswa, anak setiap orang tua (`childIds`, id akun siswa) dan jumlah data per akun, beserta pilihan kelas; `?role=TEACHER`, `STUDENT`, atau `PARENT` membatasi ke satu role. Akun admin tidak pernah dikirim (FR-ADM-02, 03) | 400 role lain |
+| POST | `/api/admin/users` | ADMIN | Tambah akun. Body `{ role, name, email, password, classId?, studentIds? }` (`createUserSchema`); `classId` wajib untuk siswa dan harus kelas aktif (KT-18 a); `studentIds` (id akun siswa, boleh kosong, paling banyak 50; hanya dibaca untuk role PARENT, role lain mengabaikannya seperti `classId` pada guru) langsung menghubungkan orang tua baru ke anaknya (FR-ADM-04, KT-29); email disimpan huruf kecil; kata sandi bebas asal tidak kosong (batas bcrypt 72 byte), disimpan sebagai hash bcrypt (KT-28) | 400 per field, 400 `student_not_found` bila id di `studentIds` bukan akun siswa, 409 `duplicate` bila email dipakai akun mana pun (UJ-06) |
+| PATCH | `/api/admin/users/[id]` | ADMIN | Ubah sebagian: `name`, `email`, `password` (reset oleh admin; sesi lama akun itu berakhir), `isActive`, `classId` (siswa saja; mengganti kelas siswa), `linkStudentIds` dan `unlinkStudentIds` (orang tua saja; anak yang dihubungkan dan dilepas, berisi perubahan saja; melepas anak yang tidak terhubung tidak dianggap galat). Semua perubahan dalam satu transaksi | 400 (termasuk `student_not_found`, dan id yang sama di kedua daftar), 404 (juga untuk akun admin), 409 `duplicate`, 409 `already_linked` beserta `studentIds` bila anak sudah terhubung (UJ-12) |
 | DELETE | `/api/admin/users/[id]` | ADMIN | Hapus akun yang belum punya data belajar (KT-26, KT-28) | 409 `in_use` beserta jumlahnya; 404 (juga untuk akun admin) |
 
 #### 6.2.2 Endpoint yang Dibutuhkan [Usulan]
 
 | Method | Path | Role | Fungsi | FR |
 |---|---|---|---|---|
-| POST, DELETE | `/api/admin/parent-links` | ADMIN | Hubungkan/putus orang tua-siswa | FR-ADM-04 |
 | GET | `/api/admin/stats` | ADMIN | Angka dashboard | - |
 | PATCH, DELETE | `/api/materials/[id]` | TEACHER | Ubah, hapus materi | FR-GRU-02 |
 | POST | `/api/materials/upload` | TEACHER | Alamat unggah berkas materi (memakai `src/lib/storage.ts`) | FR-GRU-02 |
@@ -1222,7 +1221,8 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 - **Lulus setelah `feat/admin-mapel`** (API dan browser): UJ-14 (mapel tersimpan di VII-A dengan guru `teacher1` dan langsung muncul di GET `/api/teacher/data` milik `teacher1`; IPA sudah ada di VII-A pada data demo sehingga diuji dengan Prakarya, sedangkan IPA ditolak 409 sebagai nama kembar), UJ-15 (nama kosong atau berisi spasi saja ditolak 400 "Subject name is required" dan tidak tersimpan; form menampilkan "Isi nama mata pelajaran.").
 - **Lulus setelah `feat/dashboard-orang-tua`** (di browser): UJ-60 (`parent1` masuk ke dashboard berisi daftar anak), UJ-62 (`parent1` memilih `student1`: tampil kelas VII-A, 0 dari 2 kuis, rata-rata 85, sama dengan dasbor `student1` sendiri), UJ-63 (id `student2` di URL: pesan "Siswa ini tidak terhubung ke akun Anda." tanpa data, API 403), UJ-64 (akun orang tua sementara tanpa tautan: "Belum ada anak terhubung, hubungi admin."; akun dihapus lagi setelah uji).
 - **Lulus setelah `feat/admin-akun`** (API dan browser): UJ-05 (akun "Guru IPA" tersimpan, tampil di tab Guru, dan langsung bisa login, juga bila email diketik dengan huruf besar), UJ-06 (`teacher1@school.com`, juga `TEACHER1@School.com`, ditolak 409 dan tidak tersimpan; form menampilkan "Email teacher1@school.com sudah terdaftar. Pakai email lain."), UJ-07 (nama diubah dan akun dinonaktifkan: login ditolak dan sesi yang sedang terbuka langsung berakhir), UJ-08 (siswa baru di VII-A hanya melihat materi dan tugas VII-A), UJ-09 (tanpa kelas: "Kelas wajib dipilih.", tidak tersimpan), UJ-10 (dipindah dari VII-A ke VIII-A karena data demo tidak punya VII-B; sesi yang sama langsung hanya melihat materi VIII-A), UJ-44 (diuji ulang lewat halaman akun).
-- **Belum bisa diuji karena fiturnya belum ada (7)**: UJ-11 s.d. UJ-13 (tautan orang tua dan anak; langkah 22), UJ-24 (ubah dan hapus materi; langkah 24), UJ-20, UJ-21, UJ-45 (materi dokumen dan video, B2; langkah 25).
+- **Lulus setelah `feat/admin-tautan-orang-tua`** (API dan browser): UJ-11 (orang tua baru dengan `student1` tersimpan beserta tautannya, langsung bisa login, dan hanya melihat `student1`; data `student2` ditolak 403), UJ-12 (di form `parent1`, `student1` tampil "(sudah terhubung)" dan tidak bisa dipilih; bila pasangan itu tetap dikirim, misalnya karena admin lain menghubungkannya lebih dulu, form menampilkan "Sudah terhubung: nama". API menjawab 409 kode `already_linked` dan tetap satu baris), UJ-13 (tautan `parent1` - `student1` dilepas: sesi `parent1` yang sedang terbuka langsung tidak melihat `student1` dan ketiga endpoint anak dijawab 403; dihubungkan lagi setelah uji). Uji ujung ke ujung: admin membuat siswa dan orang tua, menghubungkan keduanya, lalu orang tua login dan melihat anaknya di VII-A.
+- **Belum bisa diuji karena fiturnya belum ada (4)**: UJ-24 (ubah dan hapus materi; langkah 24), UJ-20, UJ-21, UJ-45 (materi dokumen dan video, B2; langkah 25).
 
 ---
 
@@ -1233,7 +1233,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 | FR-ADM-01 | 3.2.2 (1.a.1), 3.2.2 (3), 1.6 | `src/lib/auth.ts`, `src/app/auth/login/page.tsx`, `/dashboard/admin` | UJ-01, 02, 03, 04 |
 | FR-ADM-02 | 3.2.2 (1.a.2), 1.6 | `/admin/users`, `/api/admin/users`, `/api/admin/users/[id]`; tabel `User`, `TeacherProfile` | UJ-05, 06, 07 |
 | FR-ADM-03 | 3.2.2 (1.a.3), 1.6 (Turunan untuk penempatan kelas) | `/admin/users?peran=siswa`, `/api/admin/users`, `/api/admin/users/[id]` (PATCH `classId`); tabel `StudentProfile`, `_ClassToStudentProfile` | UJ-08, 09, 10 |
-| FR-ADM-04 | 3.2.2 (1.a.4, 1.d.4), 1.4 (c), 1.6 (Turunan untuk penghubungan) | `/admin/users?peran=orangtua` (akun orang tua); [Usulan] `/api/admin/parent-links`; tabel `ParentProfile`, `ParentStudent` | UJ-11, 12, 13 |
+| FR-ADM-04 | 3.2.2 (1.a.4, 1.d.4), 1.4 (c), 1.6 (Turunan untuk penghubungan) | `/admin/users?peran=orangtua` (akun orang tua dan anak yang terhubung); `/api/admin/users` (`studentIds`), `/api/admin/users/[id]` (`linkStudentIds`, `unlinkStudentIds`); tabel `ParentProfile`, `ParentStudent` | UJ-11, 12, 13 |
 | FR-ADM-05 | 3.2.2 (1.a.5), 1.6 (Turunan untuk guru pengampu) | `/admin/subjects`, `/api/admin/subjects`, `/api/admin/subjects/[id]`; tabel `Subject` | UJ-14, 15 |
 | FR-ADM-06 | 3.2.2 (1.a.6), 1.6 | `/admin/classes`, `/api/admin/classes`, `/api/admin/classes/[id]`, pilihan kelas siswa di `/admin/users`; tabel `Class` | UJ-16, 17 |
 | FR-GRU-01 | 3.2.2 (1.b.1), 1.6 | `src/lib/auth.ts`, `/dashboard/teacher` | UJ-18, 19 |
@@ -1297,6 +1297,7 @@ Keterlacakan NFR ke uji: NFR-01 (diperiksa langsung di tabel `User`), NFR-02 (UJ
 | KT-26 | Menghapus data induk yang sudah punya data belajar (FR-ADM-02 sampai FR-ADM-06, B13) | Skripsi tidak mengatur. Skema lama memakai `onDelete: Cascade`, sehingga menghapus guru, kelas, atau mapel ikut menghapus materi, tugas, pengumpulan, dan nilai siswa | a) Tolak (409), hanya bisa dinonaktifkan; hapus permanen hanya untuk data yang masih kosong. b) Tidak ada hapus sama sekali, hanya nonaktifkan. c) Hapus beserta semua datanya dengan konfirmasi | a) **Diputuskan 13 Des 2026: a)** Diterapkan di `fix/cascade-hapus`: relasi ke data belajar menjadi `Restrict` (lihat aturan hapus di Bagian 5). Akun orang tua tetap boleh dihapus karena yang hilang hanya tautan ke anak. Hapus akun (`feat/admin-akun`) mengikuti aturan yang sama: guru atau siswa yang punya data belajar dibalas 409 |
 | KT-27 | Isian mata pelajaran (FR-ADM-05) | Skripsi tidak mengatur apakah guru pengampu wajib, siapa yang mengubah KKM per mapel (KT-13), dan apakah nama mapel boleh kembar | a) Guru pengampu boleh kosong; admin mengubah KKM 0-100 di form mapel; nama yang sama di kelas yang sama ditolak 409. b) Guru wajib; KKM tetap 75; nama kembar boleh | a) **Diputuskan 13 Des 2026: a)** Diterapkan di `feat/admin-mapel` |
 | KT-28 | Aturan form dan hapus akun (FR-ADM-02, FR-ADM-03) | Skripsi tidak mengatur | a) Kata sandi bebas asal tidak kosong (diputuskan 14 Des 2026; batas teknis bcrypt 72 byte); email disimpan dalam huruf kecil dan login tidak membedakan huruf besar dan kecil; admin boleh mereset kata sandi akun lain lewat form ubah dan sesi lama akun itu langsung berakhir; akun guru yang masih mengampu mapel tidak bisa dihapus; akun admin tidak tampil dan tidak bisa diubah dari halaman akun; memindah siswa mengganti seluruh kelasnya dengan satu kelas. b) Aturan lain sesuai keputusan sekolah | a) **Diputuskan 14 Des 2026: a)** dengan kata sandi bebas. Diterapkan di `feat/admin-akun` |
+| KT-29 | Aturan tautan orang tua-anak (FR-ADM-04) | Skripsi tidak mengatur apakah akun orang tua wajib langsung punya anak dan apakah siswa nonaktif boleh dihubungkan | a) Akun orang tua boleh dibuat tanpa anak lalu dihubungkan kemudian. b) Siswa nonaktif juga boleh dihubungkan dan ditandai nonaktif di pilihan. Pilihan lain: wajib minimal satu anak; hanya siswa aktif | **Diputuskan 14 Des 2026: a) dan b)** Diterapkan di `feat/admin-tautan-orang-tua`. Orang tua tanpa anak melihat pesan kosong di berandanya (UJ-64) |
 
 Catatan untuk PRD: tabel pertanyaan terbuka di PRD Bagian 11.3 memuat KT-01 s.d. KT-15 dengan ID dan huruf opsi yang sama. Daftar di lampiran ini yang menjadi acuan.
 

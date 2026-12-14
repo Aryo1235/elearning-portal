@@ -10,7 +10,12 @@ export function isDeleteBlocked(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003'
 }
 
-/** Benar bila database menolak karena nilai unik sudah dipakai (P2002), mis. email yang didaftarkan bersamaan. */
-export function isUniqueViolation(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
+/**
+ * Benar bila database menolak karena nilai unik sudah dipakai (P2002), mis. email yang didaftarkan bersamaan.
+ * `model` membatasi ke tabel tertentu (`meta.modelName`, mis. 'User' untuk email atau 'ParentStudent' untuk tautan
+ * orang tua-anak), supaya satu galat tidak dijawab dengan pesan milik tabel lain.
+ */
+export function isUniqueViolation(error: unknown, model?: Prisma.ModelName): boolean {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') return false
+  return model === undefined || error.meta?.modelName === model
 }
