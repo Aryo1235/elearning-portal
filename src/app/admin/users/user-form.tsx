@@ -10,17 +10,19 @@ import { userInUse } from '@/lib/account-rules'
 import { USER_LIMITS } from '@/lib/schemas/limits'
 import { cn } from '@/lib/utils'
 import type { AdminSubjectClass, AdminUser, AdminUserRole } from '@/types/api'
+import { ChildrenField } from './children-field'
 
-type FieldKey = 'name' | 'email' | 'password' | 'classId'
+type FieldKey = 'name' | 'email' | 'password' | 'classId' | 'children'
 type FormErrors = Partial<Record<FieldKey | 'form', string>>
 
 /** Urutan field di form, untuk memindahkan fokus ke field pertama yang salah. */
-const fieldOrder: FieldKey[] = ['name', 'email', 'password', 'classId']
+const fieldOrder: FieldKey[] = ['name', 'email', 'password', 'classId', 'children']
 const fieldId: Record<FieldKey, string> = {
   name: 'u-name',
   email: 'u-email',
   password: 'u-password',
   classId: 'u-class',
+  children: 'u-child-pick',
 }
 
 /** Pemeriksaan bentuk email yang longgar; server tetap pemeriksa akhir. */
@@ -34,14 +36,19 @@ function describedBy(id: string, error?: string, hint?: boolean) {
 }
 
 /**
- * Form tambah dan ubah akun (FR-ADM-02, FR-ADM-03) di dalam dialog: nama, email, kata sandi, dan kelas untuk siswa
- * (wajib, KT-18 a). Saat mengubah, kata sandi boleh dikosongkan (tidak diganti) atau diisi untuk mereset kata sandi
- * pemilik akun, status aktif ada di form, dan bagian bawah menjelaskan apakah akun boleh dihapus (KT-26).
+ * Form tambah dan ubah akun (FR-ADM-02 sampai FR-ADM-04) di dalam dialog: nama, email, kata sandi, kelas untuk siswa
+ * (wajib, KT-18 a), dan anak yang terhubung untuk orang tua (boleh kosong, KT-29 a). Saat mengubah, kata sandi boleh
+ * dikosongkan (tidak diganti) atau diisi untuk mereset kata sandi pemilik akun, status aktif ada di form, dan bagian
+ * bawah menjelaskan apakah akun boleh dihapus (KT-26).
  */
 export function UserFormDialog({
   role,
   editing,
   currentCounts,
+  currentChildIds,
+  students,
+  listError,
+  onRetryList,
   classes,
   defaultClassId,
   classLabel,
@@ -59,6 +66,13 @@ export function UserFormDialog({
    * sebagai pembanding perubahan, supaya field yang tidak disentuh tidak ikut terkirim.
    */
   currentCounts?: AdminUser['counts']
+  /** Anak orang tua ini menurut daftar terbaru; perubahan di form dihitung terhadap daftar ini, bukan `editing`. */
+  currentChildIds?: string[]
+  /** Semua akun siswa, untuk memilih anak orang tua. */
+  students: AdminUser[]
+  /** Daftar akun gagal dimuat ulang: `students` dan `currentChildIds` adalah hasil terakhir yang berhasil. */
+  listError: boolean
+  onRetryList: () => void
   classes: AdminSubjectClass[]
   /** Kelas yang sedang dipakai sebagai saringan, jadi pilihan awal saat menambah siswa. */
   defaultClassId: string
@@ -74,6 +88,7 @@ export function UserFormDialog({
   const { dict } = useLanguage()
   const t = dict.adminUsers
   const isStudent = role === 'STUDENT'
+  const isParent = role === 'PARENT'
   const [form, setForm] = useState(() => ({
     name: editing?.name ?? '',
     email: editing?.email ?? '',
@@ -81,6 +96,10 @@ export function UserFormDialog({
     classId: editing?.classId ?? defaultClassId,
     isActive: editing?.isActive ?? true,
   }))
+  // Perubahan anak disimpan sebagai niat admin (ditambah, dilepas), bukan daftar lengkap: bila daftar dimuat ulang
+  // sesudah admin lain mengubah tautan, perubahan itu tidak tertimpa dan anak yang ternyata sudah terhubung tidak
+  // dikirim lagi.
+  const [childChanges, setChildChanges] = useState<{ added: string[]; removed: string[] }>({ added: [], removed: [] })
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState<FormErrors>({})
   const [saving, setSaving] = useState(false)
@@ -97,6 +116,33 @@ export function UserFormDialog({
 
   const counts = currentCounts ?? editing?.counts
   const inUse = counts ? userInUse({ role, counts }) : false
+
+  const studentIds = new Set(students.map((s) => s.id))
+  const linkedIds = currentChildIds ?? editing?.childIds ?? []
+  const shownChildIds = [
+    ...linkedIds.filter((id) => !childChanges.removed.includes(id)),
+    ...childChanges.added.filter((id) => !linkedIds.includes(id)),
+  ].filter((id) => studentIds.has(id))
+  const linkIds = childChanges.added.filter((id) => !linkedIds.includes(id) && studentIds.has(id))
+  const unlinkIds = childChanges.removed.filter((id) => linkedIds.includes(id))
+  const studentNames = (ids: string[]) =>
+    ids.flatMap((id) => students.find((s) => s.id === id)?.name ?? []).join(', ')
+
+  const addChild = (id: string) => {
+    setChildChanges((prev) => ({
+      added: linkedIds.includes(id) ? prev.added : [...prev.added.filter((x) => x !== id), id],
+      removed: prev.removed.filter((x) => x !== id),
+    }))
+    setErrors((prev) => ({ ...prev, children: undefined }))
+  }
+
+  const removeChild = (id: string) => {
+    setChildChanges((prev) => ({
+      added: prev.added.filter((x) => x !== id),
+      removed: linkedIds.includes(id) ? [...prev.removed.filter((x) => x !== id), id] : prev.removed,
+    }))
+    setErrors((prev) => ({ ...prev, children: undefined }))
+  }
 
   const close = () => {
     if (!saving) onClose()
@@ -134,10 +180,27 @@ export function UserFormDialog({
   }
 
   /** Penolakan server diterjemahkan ke pesan per field dalam bahasa aktif. */
-  const showRejection = async (response: Response) => {
-    const body = (await response.json().catch(() => ({}))) as { code?: string; fields?: Record<string, string> }
+  const showRejection = async (response: Response, sentLinkIds: string[]) => {
+    const body = (await response.json().catch(() => ({}))) as {
+      code?: string
+      fields?: Record<string, string>
+      studentIds?: string[]
+    }
     if (response.status === 409 && body.code === 'duplicate') {
       showErrors({ email: fill(t.duplicate, { email: form.email.trim().toLowerCase() }) })
+      return
+    }
+    // Anak yang dipilih ternyata sudah terhubung (UJ-12): daftar dimuat ulang, jadi anak itu pindah ke daftar yang
+    // sudah terhubung dan tidak ikut terkirim saat admin menyimpan lagi. Tidak ada perubahan lain yang tersimpan.
+    if (response.status === 409 && body.code === 'already_linked') {
+      const ids = body.studentIds?.length ? body.studentIds : sentLinkIds
+      showErrors({ children: fill(t.alreadyLinked, { names: studentNames(ids) }) })
+      onStale()
+      return
+    }
+    if (response.status === 400 && body.code === 'student_not_found') {
+      showErrors({ children: fill(t.studentGone, { names: studentNames(body.studentIds ?? []) }) })
+      onStale()
       return
     }
     if (response.status === 400) {
@@ -147,6 +210,7 @@ export function UserFormDialog({
       if (fields.email) found.email = form.email.trim() ? t.emailInvalid : t.emailRequired
       if (fields.password) found.password = passwordError(form.password) ?? t.textInvalid
       if (fields.classId) found.classId = classValue ? t.classNotActive : t.classRequired
+      if (fields.studentIds || fields.linkStudentIds || fields.unlinkStudentIds) found.children = t.errorInvalid
       if (Object.keys(found).length === 0) found.form = t.errorInvalid
       showErrors(found)
       if (fields.classId) onStale()
@@ -180,8 +244,17 @@ export function UserFormDialog({
           ...(form.password ? { password: form.password } : {}),
           ...(isStudent && classValue && classValue !== editing.classId ? { classId: classValue } : {}),
           ...(form.isActive !== editing.isActive ? { isActive: form.isActive } : {}),
+          ...(isParent && linkIds.length > 0 ? { linkStudentIds: linkIds } : {}),
+          ...(isParent && unlinkIds.length > 0 ? { unlinkStudentIds: unlinkIds } : {}),
         }
-      : { role, name, email, password: form.password, ...(isStudent ? { classId: classValue } : {}) }
+      : {
+          role,
+          name,
+          email,
+          password: form.password,
+          ...(isStudent ? { classId: classValue } : {}),
+          ...(isParent && linkIds.length > 0 ? { studentIds: linkIds } : {}),
+        }
     if (editing && Object.keys(payload).length === 0) {
       onClose()
       return
@@ -195,7 +268,7 @@ export function UserFormDialog({
         body: JSON.stringify(payload),
       })
       if (!response.ok) {
-        await showRejection(response)
+        await showRejection(response, linkIds)
         return
       }
       onSaved((await response.json()) as AdminUser, !editing)
@@ -225,6 +298,7 @@ export function UserFormDialog({
 
   const addTitle = role === 'TEACHER' ? t.addTitleTeacher : isStudent ? t.addTitleStudent : t.addTitleParent
   const passwordLabel = showPassword ? t.hidePassword : t.showPassword
+  const saveLabel = editing ? dict.assignments.saveChanges : t.saveNew
 
   return (
     <Dialog
@@ -237,7 +311,7 @@ export function UserFormDialog({
             {dict.common.cancel}
           </Button>
           <Button type="submit" form="user-form" disabled={saving}>
-            {saving ? dict.common.saving : editing ? dict.assignments.saveChanges : t.saveNew}
+            {saving ? dict.common.saving : saveLabel}
           </Button>
         </>
       }
@@ -339,6 +413,22 @@ export function UserFormDialog({
               ))}
             </select>
           </Field>
+        )}
+        {isParent && (
+          <ChildrenField
+            students={students}
+            shownIds={shownChildIds}
+            linkedIds={linkedIds}
+            classes={classes}
+            classLabel={classLabel}
+            error={errors.children}
+            loadError={listError}
+            onRetry={onRetryList}
+            saveLabel={saveLabel}
+            disabled={saving}
+            onAdd={addChild}
+            onRemove={removeChild}
+          />
         )}
         {editing && (
           <div>

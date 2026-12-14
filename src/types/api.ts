@@ -345,6 +345,8 @@ export interface AdminUser {
   isActive: boolean
   /** Siswa: kelasnya (KT-07, satu kelas aktif per siswa). null bila belum punya kelas atau bukan siswa. */
   classId: string | null
+  /** Orang tua: akun siswa (User.id) yang terhubung (FR-ADM-04). Kosong untuk role lain. */
+  childIds: string[]
   /**
    * Jumlah data per role. Guru: `subjects` (mapel yang diampu), `content` (materi, tugas, kuis buatannya),
    * `reviews` (pengumpulan yang dinilai dan nilai yang diberikan). Siswa: `submissions`, `grades`, `links` (orang

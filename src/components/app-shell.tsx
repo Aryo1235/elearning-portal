@@ -40,8 +40,8 @@ interface NavItem {
 export const wrapClass = 'mx-auto w-full max-w-[1120px] px-5 sm:px-6 lg:px-10'
 
 /**
- * Menu hanya berisi halaman yang sudah ada (DESIGN.md 4.1). Halaman admin yang belum dibangun (penghubungan orang
- * tua dan anak) muncul di menu setelah selesai.
+ * Menu hanya berisi halaman yang sudah ada (DESIGN.md 4.1). Anak setiap orang tua diatur di form akun orang tua di
+ * halaman Akun pengguna, bukan di menu tersendiri.
  */
 function useNavItems(role: Role): NavItem[] {
   const { dict } = useLanguage()

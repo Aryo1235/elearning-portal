@@ -31,9 +31,10 @@ const rowId = (userId: string) => `user-row-${userId}`
 const tabHref = (key: string) => `/admin/users?${new URLSearchParams({ peran: key })}`
 
 /**
- * Kelola akun guru, siswa, dan orang tua (FR-ADM-02, FR-ADM-03; KT-22 a: semua akun dibuat admin). Jenis akun
- * dipilih lewat `?peran=`; akun dikelompokkan aktif lalu nonaktif dan bisa dicari menurut nama atau email. Akun
- * siswa bisa disaring per kelas. Akun yang sudah punya data belajar hanya bisa dinonaktifkan (KT-26).
+ * Kelola akun guru, siswa, dan orang tua (FR-ADM-02 sampai FR-ADM-04; KT-22 a: semua akun dibuat admin). Jenis akun
+ * dipilih lewat `?peran=`; akun dikelompokkan aktif lalu nonaktif dan bisa dicari menurut nama atau email (orang tua
+ * juga menurut nama anaknya). Akun siswa bisa disaring per kelas. Anak orang tua diatur di form akun orang tua. Akun
+ * yang sudah punya data belajar hanya bisa dinonaktifkan (KT-26).
  */
 export default function AdminUsersClient({ user, tab }: { user: ShellUser; tab?: string }) {
   const { dict } = useLanguage()
@@ -52,6 +53,18 @@ export default function AdminUsersClient({ user, tab }: { user: ShellUser; tab?:
   const role = current.role
   const users = data?.users ?? []
   const classes = data?.classes ?? []
+  // Daftar terakhir yang berhasil dimuat, untuk dialog yang sedang terbuka. Bila muat ulang sesudah menyimpan gagal,
+  // pilihan kelas dan siswa di dialog tidak ikut kosong, jadi anak yang baru dipilih tidak terbuang diam-diam.
+  const [lastGood, setLastGood] = useState<AdminUsersData | null>(null)
+  if (data && data !== lastGood) setLastGood(data)
+  const dialogUsers = lastGood?.users ?? users
+  const dialogClasses = lastGood?.classes ?? classes
+  const students = users.filter((u) => u.role === 'STUDENT')
+  /** Nama anak orang tua, urut abjad, untuk baris daftar dan pencarian. */
+  const childNames = (u: AdminUser) =>
+    u.childIds
+      .flatMap((id) => students.find((s) => s.id === id)?.name ?? [])
+      .sort((a, b) => a.localeCompare(b))
 
   /** Nama kelas, ditambah tahun ajaran bila ada kelas lain dengan nama yang sama (mis. VII-A dua tahun ajaran). */
   const classLabel = (id: string) => {
@@ -106,9 +119,13 @@ export default function AdminUsersClient({ user, tab }: { user: ShellUser; tab?:
       ? ALL_CLASSES
       : classFilter
   const q = query.trim().toLowerCase()
+  const matchesQuery = (u: AdminUser) =>
+    u.name.toLowerCase().includes(q) ||
+    u.email.includes(q) ||
+    (u.role === 'PARENT' && childNames(u).some((name) => name.toLowerCase().includes(q)))
   const shown = inRole.filter(
     (u) =>
-      (!q || u.name.toLowerCase().includes(q) || u.email.includes(q)) &&
+      (!q || matchesQuery(u)) &&
       (activeClassFilter === ALL_CLASSES ||
         (activeClassFilter === NO_CLASS ? !u.classId : u.classId === activeClassFilter)),
   )
@@ -168,7 +185,14 @@ export default function AdminUsersClient({ user, tab }: { user: ShellUser; tab?:
 
   const roleMeta = (u: AdminUser) => {
     if (u.role === 'TEACHER') return u.counts.subjects > 0 ? fill(t.subjectsMeta, { n: u.counts.subjects }) : t.noSubjectsMeta
-    if (u.role === 'PARENT') return u.counts.links > 0 ? fill(t.childrenMeta, { n: u.counts.links }) : t.noChildrenMeta
+    if (u.role === 'PARENT') {
+      const names = childNames(u)
+      if (names.length === 0) return t.noChildrenMeta
+      // Dua nama pertama ditulis, sisanya dihitung, supaya baris tetap satu sampai dua baris di layar sempit.
+      return names.length <= 2
+        ? fill(t.childrenMeta, { names: names.join(', ') })
+        : fill(t.childrenMetaMore, { names: names.slice(0, 2).join(', '), n: names.length - 2 })
+    }
     const cls = u.classId ? classes.find((c) => c.id === u.classId) : undefined
     if (!cls) return t.noClassMeta
     return fill(cls.isActive ? t.classMeta : t.classInactiveMeta, { name: classLabel(cls.id) })
@@ -225,7 +249,7 @@ export default function AdminUsersClient({ user, tab }: { user: ShellUser; tab?:
             <>
               <div className={role === 'STUDENT' ? 'mb-8 max-w-3xl' : 'mb-8 max-w-md'}>
                 <div className={role === 'STUDENT' ? 'grid gap-4 sm:grid-cols-2' : undefined}>
-                  <Field id="user-search" label={t.search}>
+                  <Field id="user-search" label={role === 'PARENT' ? t.searchParents : t.search}>
                     <input
                       id="user-search"
                       type="search"
@@ -303,8 +327,16 @@ export default function AdminUsersClient({ user, tab }: { user: ShellUser; tab?:
           key={formState.mode === 'edit' ? formState.user.id : `add-${role}`}
           role={formState.mode === 'edit' ? formState.user.role : role}
           editing={formState.mode === 'edit' ? formState.user : null}
-          currentCounts={formState.mode === 'edit' ? users.find((u) => u.id === formState.user.id)?.counts : undefined}
-          classes={classes}
+          currentCounts={
+            formState.mode === 'edit' ? dialogUsers.find((u) => u.id === formState.user.id)?.counts : undefined
+          }
+          currentChildIds={
+            formState.mode === 'edit' ? dialogUsers.find((u) => u.id === formState.user.id)?.childIds : undefined
+          }
+          students={dialogUsers.filter((u) => u.role === 'STUDENT')}
+          listError={error}
+          onRetryList={reload}
+          classes={dialogClasses}
           defaultClassId={
             activeClassFilter !== ALL_CLASSES && classes.some((c) => c.id === activeClassFilter && c.isActive)
               ? activeClassFilter
@@ -326,7 +358,9 @@ export default function AdminUsersClient({ user, tab }: { user: ShellUser; tab?:
                 ? fill(t.saved, { name: saved.name })
                 : saved.role === 'STUDENT' && saved.classId
                   ? fill(t.createdStudent, { name: saved.name, className: classLabel(saved.classId), email: saved.email })
-                  : fill(t.created, { name: saved.name, email: saved.email }),
+                  : saved.role === 'PARENT' && saved.childIds.length > 0
+                    ? fill(t.createdParent, { name: saved.name, n: saved.childIds.length, email: saved.email })
+                    : fill(t.created, { name: saved.name, email: saved.email }),
             )
             reload()
           }}

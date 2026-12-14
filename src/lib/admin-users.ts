@@ -24,7 +24,12 @@ export const adminUserSelect = {
       _count: { select: { submissions: true, grades: true, parentLinks: true } },
     },
   },
-  parentProfile: { select: { _count: { select: { studentLinks: true } } } },
+  parentProfile: {
+    select: {
+      studentLinks: { select: { student: { select: { userId: true } } } },
+      _count: { select: { studentLinks: true } },
+    },
+  },
   _count: {
     select: { materials: true, assignments: true, quizzes: true, reviewedSubmissions: true, assignedGrades: true },
   },
@@ -55,6 +60,7 @@ export function toAdminUser(row: UserRow): AdminUser {
     role: row.role as AdminUserRole,
     isActive: row.isActive,
     classId: row.studentProfile ? currentClassId(row.studentProfile.classes) : null,
+    childIds: row.parentProfile?.studentLinks.map((link) => link.student.userId) ?? [],
     counts: {
       subjects: row.teacherProfile?._count.subjects ?? 0,
       content: count.materials + count.assignments + count.quizzes,
@@ -99,6 +105,78 @@ export async function lockUserRow(tx: Prisma.TransactionClient, id: string) {
 export class DuplicateEmail extends Error {}
 
 export const DUPLICATE_EMAIL_MESSAGE = 'This email is already registered'
+
+export const STUDENT_NOT_FOUND_MESSAGE = 'Student account not found'
+export const ALREADY_LINKED_MESSAGE = 'Already linked to this parent'
+
+/** Id di daftar anak yang bukan akun siswa (sudah dihapus, atau akun lain); dijawab 400 di field daftar itu. */
+export class StudentNotFound extends Error {
+  constructor(
+    readonly field: 'studentIds' | 'linkStudentIds',
+    readonly studentIds: string[],
+  ) {
+    super(STUDENT_NOT_FOUND_MESSAGE)
+  }
+}
+
+/** Pasangan orang tua-siswa yang sudah ada (FR-ADM-04 c, UJ-12); dijawab 409 "Sudah terhubung". */
+export class AlreadyLinked extends Error {
+  constructor(readonly studentIds: string[]) {
+    super(ALREADY_LINKED_MESSAGE)
+  }
+}
+
+/**
+ * Kunci akun siswa yang akan dihubungkan ke orang tua (FOR SHARE, urut id supaya dua admin yang menghubungkan
+ * anak yang sama tidak saling menunggu) dan kembalikan id profil siswanya. Akun nonaktif boleh dihubungkan (KT-29 b).
+ * Hanya baris User yang dikunci, sama seperti `lockTargetTeacher`: hapus akun mengunci User dulu lalu menghapus
+ * StudentProfile (cascade), jadi akun tidak bisa dihapus sampai tautan tersimpan dan tidak ada deadlock.
+ */
+export async function lockStudents(
+  tx: Prisma.TransactionClient,
+  field: StudentNotFound['field'],
+  studentIds: string[],
+) {
+  if (studentIds.length === 0) return []
+  const rows = await tx.$queryRaw<{ userId: string; profileId: string }[]>`
+    SELECT u.id AS "userId", s.id AS "profileId"
+    FROM "User" u JOIN "StudentProfile" s ON s."userId" = u.id
+    WHERE u.id = ANY(${studentIds}::text[]) AND u.role = 'STUDENT'
+    ORDER BY u.id
+    FOR SHARE OF u`
+  const found = new Set(rows.map((row) => row.userId))
+  const missing = studentIds.filter((id) => !found.has(id))
+  if (missing.length > 0) throw new StudentNotFound(field, missing)
+  return rows
+}
+
+/**
+ * Hubungkan dan putuskan anak dari profil orang tua `parentProfileId` (FR-ADM-04). Dipanggil setelah baris akun
+ * orang tua dikunci (`lockUserRow`), jadi perubahan tautan untuk orang tua yang sama bergiliran dan pemeriksaan
+ * "sudah terhubung" tidak bisa dilewati permintaan yang bersamaan. Melepas anak yang ternyata sudah tidak terhubung
+ * tidak dianggap galat: hasil akhirnya sama.
+ */
+export async function changeChildren(
+  tx: Prisma.TransactionClient,
+  parentProfileId: string,
+  link: { profileId: string; userId: string }[],
+  unlinkStudentIds: string[],
+) {
+  if (unlinkStudentIds.length > 0) {
+    await tx.parentStudent.deleteMany({
+      where: { parentId: parentProfileId, student: { userId: { in: unlinkStudentIds } } },
+    })
+  }
+  if (link.length === 0) return
+  const existing = await tx.parentStudent.findMany({
+    where: { parentId: parentProfileId, studentId: { in: link.map((s) => s.profileId) } },
+    select: { student: { select: { userId: true } } },
+  })
+  if (existing.length > 0) throw new AlreadyLinked(existing.map((row) => row.student.userId))
+  await tx.parentStudent.createMany({
+    data: link.map((s) => ({ parentId: parentProfileId, studentId: s.profileId })),
+  })
+}
 
 /** Cost bcrypt yang sama dengan seed (NFR-01: minimal 10). */
 export const BCRYPT_COST = 12

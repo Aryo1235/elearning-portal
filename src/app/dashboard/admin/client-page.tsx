@@ -2,17 +2,15 @@
 
 import Link from 'next/link'
 import { UsersRound } from 'lucide-react'
-import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
+import { AppShell, PageHeader, ShellUser } from '@/components/app-shell'
 import { FocusBlock, FocusMeta, FocusTitle } from '@/components/focus-block'
 import { buttonClasses } from '@/components/ui/button'
-import { Row, RowList } from '@/components/ui/rows'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 
 /**
- * Dari halaman kelola data admin (FR-ADM-02 sampai FR-ADM-06), kelola akun, kelas, dan mata pelajaran sudah ada
- * (ketiganya di menu). Blok fokus mengarah ke kelola akun; penghubungan orang tua dan anak (FR-ADM-04) disebut jujur
- * sebagai belum dibangun, tanpa link dan tanpa angka karangan. Jumlah akun per role menyusul bersama API statistik
- * admin (KT-15).
+ * Semua halaman kelola data admin (FR-ADM-02 sampai FR-ADM-06) sudah ada di menu: akun (termasuk anak setiap orang
+ * tua), kelas, dan mata pelajaran. Blok fokus mengarah ke kelola akun. Tidak ada angka karangan; jumlah akun per role
+ * menyusul bersama API statistik admin (KT-15, langkah 23).
  */
 export default function AdminDashboardClient({ user }: { user: ShellUser }) {
   const { dict } = useLanguage()
@@ -37,13 +35,6 @@ export default function AdminDashboardClient({ user }: { user: ShellUser }) {
         <FocusTitle>{t.focusTitle}</FocusTitle>
         <FocusMeta>{t.focusBody}</FocusMeta>
       </FocusBlock>
-
-      <section aria-labelledby="planned-heading" className="mt-10 sm:mt-12">
-        <SectionTitle id="planned-heading">{t.plannedTitle}</SectionTitle>
-        <RowList>
-          <Row title={t.parentLinks} meta={t.parentLinksMeta} />
-        </RowList>
-      </section>
     </AppShell>
   )
 }

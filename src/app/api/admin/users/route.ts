@@ -7,10 +7,12 @@ import {
   DUPLICATE_EMAIL_MESSAGE,
   DuplicateEmail,
   MANAGED_ROLES,
+  StudentNotFound,
   adminUserSelect,
   findDuplicateEmail,
   isManagedRole,
   lockEmail,
+  lockStudents,
   toAdminUser,
 } from '@/lib/admin-users'
 import { InvalidReference, lockTargetClass } from '@/lib/admin-subjects'
@@ -52,8 +54,9 @@ export async function GET(request: Request) {
 }
 
 /**
- * Tambah akun guru, siswa, atau orang tua (UJ-05, UJ-06, UJ-08, UJ-09). Password disimpan sebagai hash bcrypt
+ * Tambah akun guru, siswa, atau orang tua (UJ-05, UJ-06, UJ-08, UJ-09, UJ-11). Password disimpan sebagai hash bcrypt
  * (NFR-01). Email yang sudah dipakai akun mana pun ditolak 409. Siswa langsung masuk ke satu kelas aktif (KT-18 a).
+ * Orang tua langsung terhubung ke anak di `studentIds` (boleh kosong, KT-29 a); id yang bukan akun siswa ditolak 400.
  */
 export async function POST(request: Request) {
   const { response } = await requireApiRole(['ADMIN'])
@@ -69,7 +72,9 @@ export async function POST(request: Request) {
     // Hash dibuat di luar transaksi: bcrypt sengaja lambat dan tidak perlu menahan kunci.
     const password = await bcrypt.hash(input.password, BCRYPT_COST)
     const created = await prisma.$transaction(async (tx) => {
+      // Rujukan dikunci sebelum email, dengan urutan yang sama seperti PATCH (akun, rujukan, lalu email).
       if (input.role === 'STUDENT') await lockTargetClass(tx, input.classId)
+      const children = input.role === 'PARENT' ? await lockStudents(tx, 'studentIds', input.studentIds ?? []) : []
       await lockEmail(tx, input.email)
       if (await findDuplicateEmail(tx, input.email)) throw new DuplicateEmail()
       return tx.user.create({
@@ -82,7 +87,11 @@ export async function POST(request: Request) {
           ...(input.role === 'STUDENT' && {
             studentProfile: { create: { classes: { connect: [{ id: input.classId }] } } },
           }),
-          ...(input.role === 'PARENT' && { parentProfile: { create: {} } }),
+          ...(input.role === 'PARENT' && {
+            parentProfile: {
+              create: { studentLinks: { create: children.map((child) => ({ studentId: child.profileId })) } },
+            },
+          }),
         },
         select: adminUserSelect,
       })
@@ -92,7 +101,14 @@ export async function POST(request: Request) {
     if (error instanceof InvalidReference) {
       return jsonError(400, 'Validation failed', { fields: { [error.field]: error.message } })
     }
-    if (error instanceof DuplicateEmail || isUniqueViolation(error)) {
+    if (error instanceof StudentNotFound) {
+      return jsonError(400, 'Validation failed', {
+        code: 'student_not_found',
+        studentIds: error.studentIds,
+        fields: { [error.field]: error.message },
+      })
+    }
+    if (error instanceof DuplicateEmail || isUniqueViolation(error, 'User')) {
       return jsonError(409, DUPLICATE_EMAIL_MESSAGE, { code: 'duplicate', fields: { email: DUPLICATE_EMAIL_MESSAGE } })
     }
     console.error('Error creating user:', error)

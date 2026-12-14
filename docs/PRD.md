@@ -222,7 +222,7 @@ Format: *Sebagai <role>, saya ingin <aksi>, agar <manfaat>.* Setiap story meruju
 
 ## 7. Cakupan Fitur, Prioritas, dan Status
 
-Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `896c9a1` ditambah langkah 21 `feat/admin-akun` (PR #26, 14 Des 2026).
+Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `6bef652` ditambah langkah 22 `feat/admin-tautan-orang-tua` (PR #27, 14 Des 2026).
 
 Pemetaan ke skala prioritas SRS (Bagian 3):
 
@@ -240,7 +240,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 | FR-ADM-01 | Login Admin | M | Selesai | Login NextAuth Credentials berjalan. `/dashboard/admin` dijaga `requireAdmin()` sejak `feat/redesign-ui` (B5) |
 | FR-ADM-02 | Kelola data guru (CRUD) | M | Selesai | `feat/admin-akun`: halaman `/admin/users` (tab Guru) dan API akun admin; tambah, ubah, reset kata sandi, nonaktifkan, cari nama atau email; email kembar 409; guru yang punya data belajar atau masih mengampu mapel hanya bisa dinonaktifkan (KT-26, KT-28) |
 | FR-ADM-03 | Kelola data siswa + penempatan kelas | M | Selesai | `feat/admin-akun`: tab Siswa; kelas wajib saat membuat siswa (KT-18 a), pindah kelas langsung mengubah isi yang dilihat siswa, saring per kelas |
-| FR-ADM-04 | Kelola data orang tua + hubungkan ke siswa [Turunan untuk penghubungan] | M | Sebagian | Akun orang tua dikelola di tab Orang tua (`feat/admin-akun`). Tabel `ParentStudent` sudah ada, tetapi UI/API untuk menghubungkan orang tua ke anak belum ada (langkah 22) |
+| FR-ADM-04 | Kelola data orang tua + hubungkan ke siswa [Turunan untuk penghubungan] | M | Selesai | Akun orang tua dikelola di tab Orang tua (`feat/admin-akun`). Anak dihubungkan dan dilepas di form akun orang tua (`feat/admin-tautan-orang-tua`); pasangan yang sama ditolak (409 `already_linked`, form menampilkan "Sudah terhubung"), dan melepas anak langsung menutup akses orang tua. Akun orang tua boleh tanpa anak, siswa nonaktif boleh dihubungkan (KT-29) |
 | FR-ADM-05 | Kelola data mata pelajaran | M | Selesai | `feat/admin-mapel`: halaman `/admin/subjects` dan API mapel admin; mapel per kelas (KT-08 a), guru pengampu boleh kosong, KKM 0-100 diubah admin, nama kembar di kelas yang sama ditolak (KT-27); hapus hanya mapel kosong (KT-26) |
 | FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | M | Selesai | `feat/admin-kelas`: halaman `/admin/classes` dan API kelas admin; tingkat hanya VII, VIII, IX (selain itu 400), kelas kembar di tahun ajaran yang sama 409, hapus hanya kelas kosong (KT-26). Penetapan mapel per kelas ada di FR-ADM-05 (`feat/admin-mapel`) dan penempatan siswa di FR-ADM-03 (`feat/admin-akun`) |
 | FR-GRU-01 | Login Guru | M | Selesai | |
@@ -305,7 +305,7 @@ Kebutuhan nonfungsional lain di SRS (keamanan, kinerja, usability, keandalan, ba
 | G4 | Guru menilai tugas dan memberi umpan balik | **Ditutup** di `feat/penilaian-tugas`: halaman `/teacher/assignments/[id]` dan PATCH `/api/submissions/[id]/grade` menulis `Submission` dan `Grade` dalam satu transaksi | `src/app/api/submissions/[id]/grade/route.ts` |
 | G5 | Guru melihat hasil kuis siswa | **Ditutup** di `feat/hasil-kuis-guru`: halaman `/teacher/quizzes/[id]` dan GET `/api/quizzes/[id]/results` menampilkan hasil per siswa | `src/app/api/quizzes/[id]/results/route.ts` |
 | G6 | Orang tua memantau perkembangan, ketuntasan tugas, dan nilai anak | **Ditutup** di `feat/api-orang-tua`, `feat/dashboard-orang-tua`, dan `feat/orang-tua-tugas-nilai`: orang tua punya Beranda, Tugas, dan Nilai anak | `src/app/dashboard/parent/`, `src/app/parent/`, `src/lib/parent.ts` |
-| G7 | Admin mengelola guru, siswa, orang tua, mapel, kelas VII-IX | **Sebagian**: `/admin/classes` (`feat/admin-kelas`), `/admin/subjects` (`feat/admin-mapel`), dan `/admin/users` untuk akun guru, siswa, dan orang tua (`feat/admin-akun`) sudah ada. Tautan orang tua dan anak belum ada (langkah 22). Dashboard admin tidak menautkan halaman yang belum ada | `src/app/admin/`, `src/app/api/admin/` |
+| G7 | Admin mengelola guru, siswa, orang tua, mapel, kelas VII-IX | **Ditutup** di `feat/admin-kelas`, `feat/admin-mapel`, `feat/admin-akun`, dan `feat/admin-tautan-orang-tua`: `/admin/classes`, `/admin/subjects`, dan `/admin/users` untuk akun guru, siswa, dan orang tua beserta anak setiap orang tua. Angka ringkas di dashboard admin menyusul (langkah 23) | `src/app/admin/`, `src/app/api/admin/` |
 | G8 | Hak akses sesuai role | **Diperbaiki untuk halaman** di `feat/redesign-ui` (`requireAdmin()`, `requireTeacher()`, `requireStudent()` dipanggil). Belum ada `middleware.ts`. Dulu: `requireAdmin()` dikomentari sehingga dashboard admin terbuka untuk siapa saja. Halaman materi guru dan siswa tidak memanggil guard. Tidak ada `middleware.ts` | `src/app/dashboard/admin/page.tsx:5`, `src/app/teacher/materials/page.tsx:5`, `src/app/student/materials/page.tsx:5` |
 | G9 | Guru mengelola materi dokumen/video/teks | **Sebagian ditutup** di `fix/api-foundation`: buat materi teks berjalan, dan kepemilikan dicek lewat `teacher.userId` (`src/lib/ownership.ts`). Unggah dokumen dan URL video belum ada (B2, langkah 25) | `src/app/teacher/materials/page.tsx`, `src/app/api/materials/route.ts:56-70`, `prisma/schema.prisma:132-133` |
 | G10 | "Kelola" materi, tugas, kuis (tambah, ubah, hapus) | **Sebagian**: kuis (`feat/kelola-kuis`) dan tugas (`feat/kelola-tugas`) sudah punya PATCH dan DELETE beserta tombolnya. Materi belum bisa diubah dan dihapus (langkah 24, `feat/materi-edit-hapus`) | `src/app/teacher/materials/page.tsx:197-210`, `src/app/teacher/assignments/client-page.tsx:205-210`, `src/app/teacher/quizzes/client-page.tsx:236-241` |
@@ -372,7 +372,7 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 
 ### M4. CRUD Admin dan relasi orang tua-siswa
 
-- **Status**: Sebagian (langkah 18 sampai 21 selesai, PR #22 s.d. #24 dan #26; langkah 22 dan 23 belum). Sudah selesai: `requireAdmin()`, logout `signOut`, dan hapus tautan `/admin/analytics` (`feat/redesign-ui`), `/admin/classes` (`feat/admin-kelas`), `/admin/subjects` (`feat/admin-mapel`), `/admin/users` dan penempatan siswa (`feat/admin-akun`). Belum: tautan orang tua dan angka ringkas dashboard admin.
+- **Status**: Sebagian (langkah 18 sampai 22 selesai, PR #22 s.d. #24, #26, dan #27; langkah 23 belum). Sudah selesai: `requireAdmin()`, logout `signOut`, dan hapus tautan `/admin/analytics` (`feat/redesign-ui`), `/admin/classes` (`feat/admin-kelas`), `/admin/subjects` (`feat/admin-mapel`), `/admin/users` dan penempatan siswa (`feat/admin-akun`), tautan orang tua dan anak (`feat/admin-tautan-orang-tua`). Belum: angka ringkas dashboard admin.
 - **Lingkup**
   - Halaman dan endpoint `/admin/users` (guru, siswa, orang tua), `/admin/classes`, `/admin/subjects`.
   - Penempatan siswa ke kelas dan penghubungan orang tua ke siswa.
@@ -461,7 +461,7 @@ Metrik dampak di sekolah, seperti waktu rekap nilai guru atau tingkat ketepatan 
 
 ### 11.3 Pertanyaan terbuka
 
-Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-28). Tabel ini memuat keputusan yang paling berdampak ke PRD, dengan ID, opsi, dan huruf opsi yang sama. KT-16 s.d. KT-28 (masa sesi, target kinerja, penempatan kelas, isian tugas BOTH, batas waktu kuis, perubahan kuis, pendaftaran akun, relasi orang tua-siswa, lampiran tugas, perubahan tugas, hapus data induk, isian mata pelajaran, aturan form dan hapus akun) hanya dirinci di SRS. KT-18 a dan KT-22 a diputuskan 14 Des 2026 dan diterapkan di `feat/admin-akun`. Kolom terakhir menunjukkan bagian PRD yang terdampak.
+Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-29). Tabel ini memuat keputusan yang paling berdampak ke PRD, dengan ID, opsi, dan huruf opsi yang sama. KT-16 s.d. KT-29 (masa sesi, target kinerja, penempatan kelas, isian tugas BOTH, batas waktu kuis, perubahan kuis, pendaftaran akun, relasi orang tua-siswa, lampiran tugas, perubahan tugas, hapus data induk, isian mata pelajaran, aturan form dan hapus akun, aturan tautan orang tua-anak) hanya dirinci di SRS. KT-18 a dan KT-22 a diputuskan 14 Des 2026 dan diterapkan di `feat/admin-akun`; KT-29 a dan b diputuskan di hari yang sama dan diterapkan di `feat/admin-tautan-orang-tua`. Kolom terakhir menunjukkan bagian PRD yang terdampak.
 
 | ID | Topik | Opsi | Rekomendasi sementara [Usulan] | Terdampak di PRD |
 |---|---|---|---|---|

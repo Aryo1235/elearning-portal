@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 21 (`feat/admin-akun`, PR #26, 14 Des 2026), setelah dokumen dirapikan di `docs/rapikan-status` (PR #25). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 22 (`feat/admin-tautan-orang-tua`, PR #27, 14 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -15,11 +15,11 @@ Arti status:
 
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
-| Kebutuhan fungsional (FR) | 27 | 3 | 0 | 0 | 30 |
+| Kebutuhan fungsional (FR) | 28 | 2 | 0 | 0 | 30 |
 | Kebutuhan nonfungsional (NFR) | 9 | 6 | 0 | 3 | 18 |
 | Bug lama B1 s.d. B10 | 8 diperbaiki | 2 | 0 masih ada | | 10 |
 | Bug baru B11 s.d. B27 | 15 diperbaiki | | 2 terbuka | | 17 |
-| Skenario uji black box (UJ) | 70 lulus | 2 lulus sebagian | | 7 belum bisa diuji | 79 |
+| Skenario uji black box (UJ) | 73 lulus | 2 lulus sebagian | | 4 belum bisa diuji | 79 |
 
 Gambaran singkat:
 
@@ -30,8 +30,8 @@ Gambaran singkat:
 - **Penilaian tugas (langkah 12):** guru membuka daftar pengumpulan per tugas, membaca jawaban, lalu memberi atau mengubah nilai dan umpan balik. Nilai langsung tampil di halaman tugas siswa dan di rekap nilai dengan angka yang sama.
 - **Kelola tugas (langkah 14):** guru mengubah tugas (termasuk tenggat dan lampiran), menonaktifkan, dan menghapusnya. Tugas yang sudah dikumpulkan siswa hanya bisa dinonaktifkan.
 - **Orang tua (langkah 15 sampai 17):** Beranda dengan ringkasan anak, halaman Tugas anak (status dan ketuntasan, lewat tenggat ditandai merah), dan halaman Nilai anak (riwayat per mapel dengan umpan balik guru dan pilihan mapel). Orang tua dengan beberapa anak memilih anak di setiap halaman.
-- **Admin (langkah 19 sampai 21):** halaman Kelas untuk menambah, mengubah, menonaktifkan, dan menghapus kelas VII, VIII, IX, halaman Mata pelajaran untuk mengelola mapel per kelas, menetapkan guru pengampu, dan mengatur KKM, dan halaman Akun pengguna untuk membuat, mengubah, mereset kata sandi, menonaktifkan, dan menghapus akun guru, siswa, dan orang tua, termasuk menempatkan dan memindah kelas siswa.
-- **Yang belum ada:** menghubungkan akun orang tua ke anak dari halaman admin (langkah 22); untuk sekarang tautan berasal dari data demo.
+- **Admin (langkah 19 sampai 22):** halaman Kelas untuk menambah, mengubah, menonaktifkan, dan menghapus kelas VII, VIII, IX, halaman Mata pelajaran untuk mengelola mapel per kelas, menetapkan guru pengampu, dan mengatur KKM, dan halaman Akun pengguna untuk membuat, mengubah, mereset kata sandi, menonaktifkan, dan menghapus akun guru, siswa, dan orang tua, termasuk menempatkan dan memindah kelas siswa serta menghubungkan setiap orang tua dengan anaknya.
+- **Yang belum ada:** angka ringkas di Beranda admin (langkah 23), ubah dan hapus materi (langkah 24), serta materi video dan dokumen (langkah 25).
 - **Validasi server:** materi, kuis, dan tugas sudah divalidasi zod (tugas sejak langkah 10, B7 selesai). Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
@@ -43,7 +43,7 @@ Gambaran singkat:
 | FR-ADM-01 | Login admin | **Selesai** | Login dengan role ADMIN masuk ke `/dashboard/admin`. Password salah, email salah, dan role salah ditolak dengan pesan yang sama. Akun nonaktif ditolak. Halaman dijaga `requireAdmin()` | Tidak ada |
 | FR-ADM-02 | Kelola data guru | **Selesai** | Halaman `/admin/users` tab Guru dan API `/api/admin/users` (langkah 21): tambah, ubah nama dan email, reset kata sandi, nonaktifkan, hapus, cari nama atau email. Email kembar ditolak 409 tanpa membedakan huruf besar dan kecil. Akun nonaktif ditolak saat login dan sesinya langsung berakhir. Guru yang masih mengampu mapel, punya materi, tugas, atau kuis, atau sudah menilai hanya bisa dinonaktifkan (409, KT-26, KT-28) | - |
 | FR-ADM-03 | Kelola siswa dan penempatan kelas | **Selesai** | Tab Siswa (langkah 21): kelas wajib dipilih saat membuat siswa (KT-18 a), pindah kelas lewat form ubah langsung mengubah materi, tugas, dan kuis yang dilihat siswa tanpa login ulang, saring per kelas. Pengumpulan dan nilai lama tetap, dan rekap nilai guru menampilkan kelas mapelnya | - |
-| FR-ADM-04 | Kelola orang tua dan tautan ke siswa | **Sebagian** | Akun orang tua dikelola di tab Orang tua (langkah 21), dengan jumlah anak terhubung. Tabel `ParentStudent` (unik per pasangan), seed menautkan 11 pasangan (`parent1` punya dua anak) | Halaman dan API untuk menghubungkan dan memutus orang tua-anak belum ada (langkah 22) |
+| FR-ADM-04 | Kelola orang tua dan tautan ke siswa | **Selesai** | Akun orang tua dikelola di tab Orang tua (langkah 21). Form akun orang tua punya bagian Anak yang terhubung (langkah 22): pilih siswa per kelas lalu Tambahkan, Lepas untuk memutus, semuanya tersimpan saat Simpan. Siswa yang sudah terhubung tampil "sudah terhubung" dan tidak bisa dipilih; bila tetap dikirim, API menjawab 409 `already_linked` dan form menampilkan "Sudah terhubung: nama". Melepas anak langsung menutup akses orang tua. Baris orang tua menampilkan nama anak, pencarian juga mencocokkan nama anak. Akun orang tua boleh tanpa anak, siswa nonaktif boleh dihubungkan (KT-29) | - |
 | FR-ADM-05 | Kelola mata pelajaran | **Selesai** | Halaman `/admin/subjects` dan API mapel admin (langkah 20): pilih kelas, tambah, ubah, nonaktifkan, hapus; guru pengampu boleh kosong, KKM 0-100, nama kembar di kelas yang sama ditolak (KT-27); kelas hanya bisa diganti selama mapel kosong; hapus hanya mapel kosong (KT-26). Mapel atau kelas nonaktif tidak muncul di form guru (B19). Seed: 10 mapel x 3 kelas = 30 baris (KT-08 a) | Tidak ada |
 | FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | **Selesai** | Halaman `/admin/classes` dan API kelas admin (langkah 19): tambah, ubah, nonaktifkan, hapus; tingkat hanya VII, VIII, IX; kelas kembar ditolak; hapus hanya kelas kosong (KT-26). Kriteria c: kelas aktif tampil di pilihan kelas halaman mapel (langkah 20) dan di pilihan kelas siswa (langkah 21) | - |
 
@@ -86,7 +86,7 @@ Gambaran singkat:
 
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
-| FR-UMM-01 | Dwibahasa Indonesia/Inggris | **Selesai** (halaman yang ada) | Tombol bahasa di login, header, dan halaman galat. Kamus `id`/`en` punya kunci yang sama. Default Indonesia, pilihan tersimpan. Halaman 404, galat, dan galat login dwibahasa. Deskripsi halaman ikut bahasa aktif. Halaman Akun pengguna admin (langkah 21) juga memakai kamus | Halaman tautan orang tua (langkah 22) nanti memakai kamus yang sama |
+| FR-UMM-01 | Dwibahasa Indonesia/Inggris | **Selesai** (halaman yang ada) | Tombol bahasa di login, header, dan halaman galat. Kamus `id`/`en` punya kunci yang sama. Default Indonesia, pilihan tersimpan. Halaman 404, galat, dan galat login dwibahasa. Deskripsi halaman ikut bahasa aktif. Halaman Akun pengguna admin (langkah 21) dan bagian Anak yang terhubung (langkah 22) juga memakai kamus | - |
 | FR-UMM-02 | Penilaian otomatis kuis | **Selesai** | `src/lib/grading.ts`: `Skor = benar / total x 100`, soal kosong dan opsi soal lain dihitung salah. Dipakai POST kirim kuis. Lulus semua baris tabel SRS 4.5 | Tidak ada |
 | FR-UMM-03 | Kontrol akses berbasis role | **Selesai** (halaman dan API yang ada) | Semua halaman dijaga di server dengan `requireX()`, role salah dialihkan ke dashboard sendiri. Semua API membalas 401 tanpa login dan 403 untuk role salah (B4, B14 diperbaiki). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu, dengan isian divalidasi di server (B7 diperbaiki). Orang tua membaca data anak tertaut lewat `/api/parent/*` dan tetap 403 di API siswa (B9 diperbaiki). Sesi paling lama 8 jam dan status akun dicek setiap akses (B8 diperbaiki) | Tidak ada. `middleware.ts` belum ada, tetapi bukan kriteria SRS. Halaman dan API baru di langkah 21 sampai 25 juga wajib dijaga |
 | FR-UMM-04 | Logout | **Selesai** | Tombol Keluar di sidebar, menu akun, dan halaman galat, untuk keempat role. Setelah logout diarahkan ke login. Tombol Back setelah logout tidak membuka halaman lama | Tidak ada |
@@ -183,6 +183,7 @@ Gambaran singkat:
 | Kelola mata pelajaran per kelas | `feat/admin-mapel` | **Selesai**, di-merge lewat PR #24 |
 | Merapikan status di dokumen | `docs/rapikan-status` | **Selesai**, di-merge lewat PR #25 |
 | Kelola akun guru, siswa, dan orang tua, penempatan kelas siswa | `feat/admin-akun` | **Selesai**, di-merge lewat PR #26 |
+| Hubungkan orang tua dengan anaknya dari form akun orang tua | `feat/admin-tautan-orang-tua` | **Selesai**, di-merge lewat PR #27 |
 
 ## 6. Rencana kerja
 
@@ -222,7 +223,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 19 | M4 Admin | `feat/admin-kelas` | 1 | FR-ADM-06 (kriteria a dan b) | Selesai (PR #23) |
 | 20 | M4 Admin | `feat/admin-mapel` | 1 | FR-ADM-05, B19 | Selesai (PR #24) |
 | 21 | M4 Admin | `feat/admin-akun` | 2 | FR-ADM-02, FR-ADM-03, FR-ADM-06 (kriteria c) | Selesai (PR #26) |
-| 22 | M4 Admin | `feat/admin-tautan-orang-tua` | 0,5 | FR-ADM-04 | Belum mulai |
+| 22 | M4 Admin | `feat/admin-tautan-orang-tua` | 0,5 | FR-ADM-04, KT-29 | Selesai (PR #27) |
 | 23 | M4 Admin | `feat/admin-statistik` | 0,5 | KT-15 | Belum mulai |
 | 24 | M5 Materi | `feat/materi-edit-hapus` | 1 | FR-GRU-02 | Belum mulai |
 | 25 | M5 Materi | `feat/materi-video-dokumen` | 1 | FR-GRU-02, FR-SIS-02, B2 | Belum mulai |
@@ -521,9 +522,19 @@ Hasil: 83 pemeriksaan API lolos: 401 tanpa login, 403 untuk guru dan siswa, 400 
 
 #### Langkah 22. `feat/admin-tautan-orang-tua`
 
-- [ ] Hubungkan dan putuskan orang tua dengan satu atau lebih anak. Tautan ganda dijawab "Sudah terhubung"
+Keputusan (14 Des 2026): KT-29 a) akun orang tua boleh dibuat tanpa anak lalu dihubungkan kemudian; KT-29 b) siswa nonaktif juga boleh dihubungkan.
+
+- [x] Bagian Anak yang terhubung di form tambah dan ubah akun orang tua: daftar anak dengan kelasnya dan tombol Lepas, pilihan siswa yang dikelompokkan per kelas, dan tombol Tambahkan anak. Perubahan baru tersimpan saat Simpan, jadi Batal membatalkan semuanya
+- [x] API: `studentIds` di POST `/api/admin/users`, `linkStudentIds` dan `unlinkStudentIds` di PATCH `/api/admin/users/[id]` (berisi perubahan saja, supaya perubahan admin lain tidak tertimpa), semuanya dalam satu transaksi dengan perubahan akun lainnya
+- [x] Hubungkan dan putuskan orang tua dengan satu atau lebih anak. Tautan ganda ditolak (API 409 `already_linked`, form "Sudah terhubung"): siswa yang sudah terhubung tidak bisa dipilih di form, dan bila admin lain menghubungkannya lebih dulu, form menampilkan "Sudah terhubung: nama" lalu memuat ulang daftar anak
+- [x] Kunci baris akun orang tua (FOR UPDATE) dan akun siswa (FOR SHARE) supaya permintaan bersamaan tidak membuat tautan ganda dan siswa yang sedang dihapus tidak bisa dihubungkan
+- [x] Baris orang tua menampilkan nama anak (dua nama, sisanya dihitung), dan pencarian di tab Orang tua juga mencocokkan nama anak
+- [x] Beranda admin tidak lagi menampilkan bagian halaman yang belum dibangun, karena penghubungan orang tua adalah halaman terakhir di daftar itu
+- [x] Tambahan dari review: bila daftar akun gagal dimuat ulang saat form terbuka, form memakai daftar terakhir yang berhasil dan menampilkan "Muat ulang daftar siswa", jadi anak yang belum disimpan tidak terbuang diam-diam; pesan dari server (mis. "Sudah terhubung") didahulukan dari "Pilih siswa dulu."; tombol diberi objek ("Tambahkan anak")
 
 Uji: UJ-11 s.d. UJ-13. Uji ujung ke ujung: admin membuat siswa dan orang tua, menautkan keduanya, lalu orang tua login dan melihat anaknya.
+
+Hasil: 80 pemeriksaan API lolos. Tanpa login 401; siswa, guru, dan orang tua 403. Orang tua tanpa anak dan dengan daftar kosong tersimpan (KT-29 a), dan siswa nonaktif bisa dihubungkan (KT-29 b). Ditolak 400: id guru, id orang tua, UUID acak, bukan UUID, id kembar, 51 id, angka, NUL, daftar berupa teks atau null, id yang sama di daftar hubungkan dan lepas, serta PATCH daftar anak pada akun guru atau siswa (POST akun guru atau siswa mengabaikan `studentIds`, sama seperti `classId` pada guru); akun admin 404. UUID huruf besar diterima dan disimpan huruf kecil. UJ-11: orang tua baru dengan `student1` langsung bisa login, hanya melihat `student1`, dan ditolak 403 untuk `student2`. UJ-12: `parent1` - `student1` dikirim lagi dijawab 409 `already_linked` dan tetap satu baris; bila digabung dengan ganti nama dan anak baru, tidak ada yang tersimpan. UJ-13: setelah tautan dilepas, sesi `parent1` yang sedang terbuka langsung tidak melihat `student1` dan ketiga endpoint anak dijawab 403, sedangkan orang tua lain `student1` tidak terpengaruh; dihubungkan lagi, akses kembali. Hubungkan dan lepas dalam satu permintaan berhasil. Balapan: lima permintaan bersamaan untuk pasangan yang sama menghasilkan satu 200, empat 409, dan satu baris; hubungkan bersamaan dengan hapus siswa selalu (200, 200) atau (400, 200), dan bersamaan dengan hapus orang tua selalu (200, 200) atau (404, 200), tidak pernah 500 dan tanpa tautan yatim. Uji ujung ke ujung: siswa dan orang tua baru dibuat, dihubungkan, lalu orang tua login dan melihat anaknya di VII-A. Uji langkah 21 diulang dan tetap lolos. Di browser pada 1280, 390, dan 320 px dalam dua bahasa, tanpa geser ke samping dan tanpa galat di konsol. Tambahkan anak tanpa memilih menampilkan "Pilih siswa dulu." dan fokus ke pilihan siswa. Siswa yang dipilih pindah ke daftar dan di pilihan menjadi "(sudah dipilih)". Lepas memindahkan fokus ke tombol Lepas berikutnya atau ke pilihan siswa, dan Batal tidak menyimpan apa pun. UJ-12 di form: `student1` dan `student8` tampil "(sudah terhubung)" di pilihan `parent1`. Admin lain menghubungkan anak yang sama saat form terbuka: muncul "Sudah terhubung: Aisyah Putri Ramadhani. ...", lalu simpan lagi berhasil. Siswa yang dihapus saat form terbuka: "Akun siswa sudah dihapus: ...". Tombol Lepas 44 x 44 px. Review independen (server, UI, dokumen, masing-masing diverifikasi ulang) tidak menemukan masalah di server; dua bug form dan beberapa ketidakcocokan dokumen diperbaiki lalu diuji ulang: dengan GET daftar akun dipaksa gagal sesudah 409, daftar anak tetap utuh, pesan muat ulang muncul, dan setelah dimuat ulang anak ketiga yang belum disimpan ikut tersimpan; "Sudah terhubung" tampil walaupun sebelumnya ada "Pilih siswa dulu.". Semua akun uji dihapus lagi; data demo tetap 10 guru, 10 siswa, 10 orang tua, dan 11 tautan.
 
 #### Langkah 23. `feat/admin-statistik`
 
@@ -580,6 +591,7 @@ Bisa dikerjakan kapan saja.
 | 13 Des 2026 | KT-26 data induk (guru, siswa, kelas, mapel, tugas, kuis) yang sudah punya data belajar tidak bisa dihapus, hanya dinonaktifkan; hapus permanen hanya untuk data yang masih kosong. KT-27 guru pengampu mapel boleh kosong, admin mengubah KKM 0-100 di form mapel, nama mapel yang sama di kelas yang sama ditolak |
 | 13 Des 2026 | Halaman Nilai anak diberi pilihan mapel (`?mapel=`). Tidak diatur skripsi, ditambahkan atas persetujuan pemilik proyek (FR-ORT-04) |
 | 14 Des 2026 | KT-12 b) profil tanpa NIP, NIS/NISN, dan telepon, sesuai ERD skripsi. KT-18 a) kelas wajib dipilih saat membuat siswa. KT-22 a) semua akun dibuat admin, tanpa pendaftaran mandiri. Admin boleh mereset kata sandi akun lain lewat form ubah (kosong berarti tidak diganti). Kata sandi bebas asal tidak kosong, tanpa panjang minimal (batas teknis bcrypt 72 byte tetap). KT-28 a) email disimpan huruf kecil dan login tidak membedakan huruf besar dan kecil, reset kata sandi memutus sesi lama, guru yang masih mengampu mapel tidak bisa dihapus, akun admin tidak tampil di halaman akun, pindah kelas mengganti seluruh kelas siswa |
+| 14 Des 2026 | KT-29 a) akun orang tua boleh dibuat tanpa anak lalu dihubungkan kemudian. KT-29 b) siswa nonaktif juga boleh dihubungkan ke orang tua, ditandai nonaktif di pilihan siswa |
 
 ### 7.2 Masih ditunggu
 
@@ -599,9 +611,10 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 
 Dari 79 skenario di SRS bagian 8:
 
-- **Lulus (70):**
+- **Lulus (73):**
   - UJ-01 s.d. 04: login admin.
   - UJ-05 s.d. 10: tambah guru yang langsung bisa login, email kembar ditolak, ubah dan nonaktifkan guru, tambah siswa di VII-A, siswa tanpa kelas ditolak, pindah kelas (langkah 21).
+  - UJ-11 s.d. 13: orang tua baru dihubungkan ke `student1` dan langsung melihatnya, pasangan yang sama ditolak dengan pesan "Sudah terhubung" di form, tautan dilepas dan akses orang tua langsung tertutup (langkah 22).
   - UJ-14, 15: tambah mapel yang langsung muncul di pilihan guru pengampu, mapel tanpa nama ditolak (langkah 20).
   - UJ-16, 17: tambah kelas tingkat VIII, tingkat di luar VII-IX ditolak 400 (langkah 19).
   - UJ-18, 19: login guru.
@@ -629,4 +642,4 @@ Dari 79 skenario di SRS bagian 8:
   - UJ-77: orang tua ditolak di API.
   - UJ-78, 79: logout dari dashboard mana pun, tombol Back setelah logout (UJ-79 diuji ulang 14 Des 2026 di Chrome: Back setelah logout kembali ke halaman masuk dan sesi kosong).
 - **Lulus sebagian (2):** UJ-50 (berkas di atas 50 MB ditolak dengan pesan ukuran; `.exe` diterima karena jenis berkas tidak dibatasi, KT-09) dan UJ-32 (kuis tanpa soal ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris, bukan "Minimal satu soal").
-- **Belum bisa diuji (7):** UJ-11 s.d. 13, tautan orang tua oleh admin (langkah 22); UJ-24, ubah dan hapus materi (langkah 24); UJ-20, 21, 45, materi video dan dokumen (langkah 25). Penyebabnya fitur belum ada.
+- **Belum bisa diuji (4):** UJ-24, ubah dan hapus materi (langkah 24); UJ-20, 21, 45, materi video dan dokumen (langkah 25). Penyebabnya fitur belum ada.
