@@ -360,3 +360,16 @@ export interface AdminUsersData {
   users: AdminUser[]
   classes: AdminSubjectClass[]
 }
+
+/** Jumlah baris yang aktif dan yang nonaktif. */
+export interface CountByStatus {
+  active: number
+  inactive: number
+}
+
+/** GET /api/admin/stats (KT-15 b): angka ringkas Beranda admin, langsung dari database. */
+export interface AdminStats {
+  accounts: Record<AdminUserRole, CountByStatus>
+  classes: CountByStatus
+  subjects: CountByStatus
+}

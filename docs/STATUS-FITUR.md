@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 22 (`feat/admin-tautan-orang-tua`, PR #27, 14 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 23 (`feat/admin-statistik`, PR #28, 14 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -30,8 +30,8 @@ Gambaran singkat:
 - **Penilaian tugas (langkah 12):** guru membuka daftar pengumpulan per tugas, membaca jawaban, lalu memberi atau mengubah nilai dan umpan balik. Nilai langsung tampil di halaman tugas siswa dan di rekap nilai dengan angka yang sama.
 - **Kelola tugas (langkah 14):** guru mengubah tugas (termasuk tenggat dan lampiran), menonaktifkan, dan menghapusnya. Tugas yang sudah dikumpulkan siswa hanya bisa dinonaktifkan.
 - **Orang tua (langkah 15 sampai 17):** Beranda dengan ringkasan anak, halaman Tugas anak (status dan ketuntasan, lewat tenggat ditandai merah), dan halaman Nilai anak (riwayat per mapel dengan umpan balik guru dan pilihan mapel). Orang tua dengan beberapa anak memilih anak di setiap halaman.
-- **Admin (langkah 19 sampai 22):** halaman Kelas untuk menambah, mengubah, menonaktifkan, dan menghapus kelas VII, VIII, IX, halaman Mata pelajaran untuk mengelola mapel per kelas, menetapkan guru pengampu, dan mengatur KKM, dan halaman Akun pengguna untuk membuat, mengubah, mereset kata sandi, menonaktifkan, dan menghapus akun guru, siswa, dan orang tua, termasuk menempatkan dan memindah kelas siswa serta menghubungkan setiap orang tua dengan anaknya.
-- **Yang belum ada:** angka ringkas di Beranda admin (langkah 23), ubah dan hapus materi (langkah 24), serta materi video dan dokumen (langkah 25).
+- **Admin (langkah 19 sampai 23):** halaman Kelas untuk menambah, mengubah, menonaktifkan, dan menghapus kelas VII, VIII, IX, halaman Mata pelajaran untuk mengelola mapel per kelas, menetapkan guru pengampu, dan mengatur KKM, dan halaman Akun pengguna untuk membuat, mengubah, mereset kata sandi, menonaktifkan, dan menghapus akun guru, siswa, dan orang tua, termasuk menempatkan dan memindah kelas siswa serta menghubungkan setiap orang tua dengan anaknya. Beranda admin menampilkan jumlah akun guru, siswa, dan orang tua, jumlah kelas, dan jumlah mapel langsung dari database (langkah 23).
+- **Yang belum ada:** ubah dan hapus materi (langkah 24), serta materi video dan dokumen (langkah 25).
 - **Validasi server:** materi, kuis, dan tugas sudah divalidasi zod (tugas sejak langkah 10, B7 selesai). Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
@@ -184,6 +184,7 @@ Gambaran singkat:
 | Merapikan status di dokumen | `docs/rapikan-status` | **Selesai**, di-merge lewat PR #25 |
 | Kelola akun guru, siswa, dan orang tua, penempatan kelas siswa | `feat/admin-akun` | **Selesai**, di-merge lewat PR #26 |
 | Hubungkan orang tua dengan anaknya dari form akun orang tua | `feat/admin-tautan-orang-tua` | **Selesai**, di-merge lewat PR #27 |
+| Angka ringkas di Beranda admin: jumlah akun per role, kelas, dan mapel | `feat/admin-statistik` | **Selesai**, di-merge lewat PR #28 |
 
 ## 6. Rencana kerja
 
@@ -224,7 +225,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 20 | M4 Admin | `feat/admin-mapel` | 1 | FR-ADM-05, B19 | Selesai (PR #24) |
 | 21 | M4 Admin | `feat/admin-akun` | 2 | FR-ADM-02, FR-ADM-03, FR-ADM-06 (kriteria c) | Selesai (PR #26) |
 | 22 | M4 Admin | `feat/admin-tautan-orang-tua` | 0,5 | FR-ADM-04, KT-29 | Selesai (PR #27) |
-| 23 | M4 Admin | `feat/admin-statistik` | 0,5 | KT-15 | Belum mulai |
+| 23 | M4 Admin | `feat/admin-statistik` | 0,5 | KT-15 | Selesai (PR #28) |
 | 24 | M5 Materi | `feat/materi-edit-hapus` | 1 | FR-GRU-02 | Belum mulai |
 | 25 | M5 Materi | `feat/materi-video-dokumen` | 1 | FR-GRU-02, FR-SIS-02, B2 | Belum mulai |
 | 26 | Kapan saja | `chore/rapikan-repo` | 0,5 | B26, NFR-04 (bersama B12 di langkah 0), NFR-11 (kecuali migrasi Prisma, menunggu keputusan pemilik repo) | Belum mulai |
@@ -238,7 +239,7 @@ Ada tiga titik pemeriksaan:
 - **Setelah langkah 14:** alur tugas lengkap dari guru ke siswa dan kembali ke guru.
 - **Setelah langkah 23:** semua 30 kebutuhan fungsional punya implementasi.
 
-Kalau waktu mepet, langkah yang paling aman ditunda adalah 23 (statistik admin). Langkah 9 (timer) sudah digabung ke langkah 6.
+Langkah 23 (statistik admin), yang dulu paling aman ditunda, sudah selesai (PR #28). Langkah 9 (timer) sudah digabung ke langkah 6.
 
 ### 6.2 Rincian per langkah
 
@@ -538,9 +539,14 @@ Hasil: 80 pemeriksaan API lolos. Tanpa login 401; siswa, guru, dan orang tua 403
 
 #### Langkah 23. `feat/admin-statistik`
 
-Butuh: KT-15.
+Keputusan (14 Des 2026): KT-15 b) halaman analitik tidak dibuat; penggantinya angka ringkas di Beranda admin.
 
-- [ ] Angka ringkas di dashboard admin dari data nyata: jumlah guru, siswa, orang tua, kelas, mapel
+- [x] API GET `/api/admin/stats` (hanya admin): jumlah akun guru, siswa, dan orang tua, jumlah kelas, dan jumlah mapel, masing-masing dipisah aktif dan nonaktif. Akun admin tidak dihitung. Kelima angka dibaca dalam satu transaksi REPEATABLE READ supaya berasal dari keadaan database yang sama
+- [x] Blok fokus Beranda admin berisi jumlah akun guru, siswa, dan orang tua (angka besar mustard DM Mono) dengan tombol Kelola akun. Jumlah akun mencakup akun nonaktif, sama seperti kalimat pembuka halaman Akun pengguna, dan akun nonaktif disebut terpisah di bawah angkanya ("2 nonaktif")
+- [x] Di bawah blok fokus, bagian Kelas dan mata pelajaran: baris Kelas dan baris Mata pelajaran dengan jumlah aktif dan nonaktif, masing-masing mengarah ke Kelola kelas dan Kelola mapel
+- [x] Keadaan memuat (kerangka blok dan daftar), galat (pesan dan tombol Muat ulang), dan kosong (bila belum ada akun guru, siswa, atau orang tua, blok fokus menampilkan kalimat itu beserta langkah awal; kelas dan mapel kosong ditulis "Belum ada kelas" dan "Belum ada mata pelajaran")
+
+Hasil: 36 pemeriksaan API lolos. Tanpa login 401; guru, siswa, dan orang tua 403; POST 405. Angka admin sama persis dengan hitungan langsung di database (data demo: 10 guru, 10 siswa, 10 orang tua, 3 kelas, 30 mapel, semuanya aktif). Angka ikut berubah setelah guru, orang tua, kelas, dan mapel uji ditambah lalu dinonaktifkan, dan kembali seperti semula setelah data uji dihapus. Di browser pada 1280, 390, dan 320 px dalam dua bahasa: tanpa geser ke samping dan tanpa galat di konsol; ketiga tautan membuka `/admin/users`, `/admin/classes`, dan `/admin/subjects`; urutan Tab Kelola akun, Kelas, Mata pelajaran dengan garis fokus terlihat, dan Enter membuka halaman. Keadaan memuat, galat lalu Muat ulang, kosong, dan angka panjang (1290 siswa, 980 orang tua) diuji dengan memalsukan respons API di browser; angka panjang turun ke baris berikutnya di layar 320 px.
 
 #### Langkah 24. `feat/materi-edit-hapus`
 
@@ -592,6 +598,7 @@ Bisa dikerjakan kapan saja.
 | 13 Des 2026 | Halaman Nilai anak diberi pilihan mapel (`?mapel=`). Tidak diatur skripsi, ditambahkan atas persetujuan pemilik proyek (FR-ORT-04) |
 | 14 Des 2026 | KT-12 b) profil tanpa NIP, NIS/NISN, dan telepon, sesuai ERD skripsi. KT-18 a) kelas wajib dipilih saat membuat siswa. KT-22 a) semua akun dibuat admin, tanpa pendaftaran mandiri. Admin boleh mereset kata sandi akun lain lewat form ubah (kosong berarti tidak diganti). Kata sandi bebas asal tidak kosong, tanpa panjang minimal (batas teknis bcrypt 72 byte tetap). KT-28 a) email disimpan huruf kecil dan login tidak membedakan huruf besar dan kecil, reset kata sandi memutus sesi lama, guru yang masih mengampu mapel tidak bisa dihapus, akun admin tidak tampil di halaman akun, pindah kelas mengganti seluruh kelas siswa |
 | 14 Des 2026 | KT-29 a) akun orang tua boleh dibuat tanpa anak lalu dihubungkan kemudian. KT-29 b) siswa nonaktif juga boleh dihubungkan ke orang tua, ditandai nonaktif di pilihan siswa |
+| 14 Des 2026 | KT-15 b) halaman analitik admin tidak dibuat. Penggantinya angka ringkas di Beranda admin dari database: jumlah akun guru, siswa, dan orang tua, jumlah kelas, dan jumlah mapel, masing-masing dengan jumlah nonaktif |
 
 ### 7.2 Masih ditunggu
 
@@ -599,7 +606,6 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 
 | Dibutuhkan sebelum | Keputusan |
 |---|---|
-| M4 Admin (langkah 23) | KT-15 angka ringkas di dashboard admin sebagai pengganti halaman analitik |
 | M5 Materi | Video materi lewat link saja (usulan, bagian dari KT-09) |
 | M6 Uji (langkah 27) | KT-17 target kinerja, daftar browser, dan daftar OS untuk NFR-07, NFR-13, NFR-14 |
 | Kapan saja | KT-11 bahasa default Indonesia (sudah diterapkan sejak `feat/redesign-ui`, tinggal dikonfirmasi) |
