@@ -9,3 +9,8 @@ import { Prisma } from '@prisma/client'
 export function isDeleteBlocked(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003'
 }
+
+/** Benar bila database menolak karena nilai unik sudah dipakai (P2002), mis. email yang didaftarkan bersamaan. */
+export function isUniqueViolation(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
+}

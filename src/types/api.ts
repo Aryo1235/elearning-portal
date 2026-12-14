@@ -169,7 +169,8 @@ export interface TeacherGrade {
   percentage: number
   createdAt: string
   student: { user: { name: string; email: string }; classes: { name: string }[] }
-  subject: { name: string; kkm: number }
+  /** `class` adalah kelas mapel tempat nilai diperoleh, tetap benar walau siswa sudah dipindah kelas. */
+  subject: { name: string; kkm: number; class: { name: string } }
   assignment: { title: string } | null
   quiz: { title: string } | null
 }
@@ -330,4 +331,30 @@ export interface AdminSubjectsData {
   subjects: AdminSubject[]
   classes: AdminSubjectClass[]
   teachers: AdminTeacherOption[]
+}
+
+/** Role akun yang dikelola di halaman akun admin. Akun admin tidak tampil dan tidak bisa diubah dari sana. */
+export type AdminUserRole = 'TEACHER' | 'STUDENT' | 'PARENT'
+
+/** Akun di halaman kelola akun admin (FR-ADM-02, FR-ADM-03). `id` adalah User.id. */
+export interface AdminUser {
+  id: string
+  name: string
+  email: string
+  role: AdminUserRole
+  isActive: boolean
+  /** Siswa: kelasnya (KT-07, satu kelas aktif per siswa). null bila belum punya kelas atau bukan siswa. */
+  classId: string | null
+  /**
+   * Jumlah data per role. Guru: `subjects` (mapel yang diampu), `content` (materi, tugas, kuis buatannya),
+   * `reviews` (pengumpulan yang dinilai dan nilai yang diberikan). Siswa: `submissions`, `grades`, `links` (orang
+   * tua terhubung). Orang tua: `links` (anak terhubung). Dipakai untuk aturan hapus (KT-26).
+   */
+  counts: { subjects: number; content: number; reviews: number; submissions: number; grades: number; links: number }
+}
+
+/** GET /api/admin/users: akun guru, siswa, dan orang tua beserta pilihan kelas untuk siswa. */
+export interface AdminUsersData {
+  users: AdminUser[]
+  classes: AdminSubjectClass[]
 }

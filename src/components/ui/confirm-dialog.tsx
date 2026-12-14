@@ -48,7 +48,7 @@ export function ConfirmDialog({
       }
     >
       <div className="space-y-4">
-        <p className="text-base leading-[26px] text-ink">{body}</p>
+        <p className="text-base leading-[26px] text-ink [overflow-wrap:anywhere]">{body}</p>
         {error && <FormMessage>{error}</FormMessage>}
       </div>
     </Dialog>

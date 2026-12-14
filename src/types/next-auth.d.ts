@@ -35,6 +35,8 @@ declare module "next-auth" {
   interface User extends DefaultUser {
     id: string
     role: UserRole
+    /** Sidik hash password saat login (src/lib/auth.ts); hanya disalin ke token, tidak ke sesi. */
+    passwordStamp?: string
     teacherProfile?: TeacherProfile | null
     studentProfile?: StudentProfile | null
     parentProfile?: ParentProfile | null
@@ -50,7 +52,9 @@ declare module "next-auth/jwt" {
     parentProfile?: ParentProfile
     /** Waktu login (ms), untuk batas sesi 8 jam. */
     loginAt?: number
-    /** false bila sesi kedaluwarsa atau akun nonaktif/role berubah di database. */
+    /** Sidik hash password saat login; sesi berakhir bila admin mereset password. */
+    passwordStamp?: string
+    /** false bila sesi kedaluwarsa, akun nonaktif/role berubah, atau password diganti di database. */
     active?: boolean
   }
 }

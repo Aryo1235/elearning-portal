@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 20 (`feat/admin-mapel`, PR #24), lalu dokumen dirapikan di `docs/rapikan-status` (14 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 21 (`feat/admin-akun`, PR #26, 14 Des 2026), setelah dokumen dirapikan di `docs/rapikan-status` (PR #25). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -15,11 +15,11 @@ Arti status:
 
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
-| Kebutuhan fungsional (FR) | 24 | 3 | 0 | 3 | 30 |
+| Kebutuhan fungsional (FR) | 27 | 3 | 0 | 0 | 30 |
 | Kebutuhan nonfungsional (NFR) | 9 | 6 | 0 | 3 | 18 |
 | Bug lama B1 s.d. B10 | 8 diperbaiki | 2 | 0 masih ada | | 10 |
 | Bug baru B11 s.d. B27 | 15 diperbaiki | | 2 terbuka | | 17 |
-| Skenario uji black box (UJ) | 64 lulus | 2 lulus sebagian | | 13 belum bisa diuji | 79 |
+| Skenario uji black box (UJ) | 70 lulus | 2 lulus sebagian | | 7 belum bisa diuji | 79 |
 
 Gambaran singkat:
 
@@ -30,8 +30,8 @@ Gambaran singkat:
 - **Penilaian tugas (langkah 12):** guru membuka daftar pengumpulan per tugas, membaca jawaban, lalu memberi atau mengubah nilai dan umpan balik. Nilai langsung tampil di halaman tugas siswa dan di rekap nilai dengan angka yang sama.
 - **Kelola tugas (langkah 14):** guru mengubah tugas (termasuk tenggat dan lampiran), menonaktifkan, dan menghapusnya. Tugas yang sudah dikumpulkan siswa hanya bisa dinonaktifkan.
 - **Orang tua (langkah 15 sampai 17):** Beranda dengan ringkasan anak, halaman Tugas anak (status dan ketuntasan, lewat tenggat ditandai merah), dan halaman Nilai anak (riwayat per mapel dengan umpan balik guru dan pilihan mapel). Orang tua dengan beberapa anak memilih anak di setiap halaman.
-- **Admin (langkah 19 dan 20):** halaman Kelas untuk menambah, mengubah, menonaktifkan, dan menghapus kelas VII, VIII, IX, dan halaman Mata pelajaran untuk mengelola mapel per kelas, menetapkan guru pengampu, dan mengatur KKM.
-- **Yang belum ada sama sekali:** halaman kelola guru, siswa, dan orang tua.
+- **Admin (langkah 19 sampai 21):** halaman Kelas untuk menambah, mengubah, menonaktifkan, dan menghapus kelas VII, VIII, IX, halaman Mata pelajaran untuk mengelola mapel per kelas, menetapkan guru pengampu, dan mengatur KKM, dan halaman Akun pengguna untuk membuat, mengubah, mereset kata sandi, menonaktifkan, dan menghapus akun guru, siswa, dan orang tua, termasuk menempatkan dan memindah kelas siswa.
+- **Yang belum ada:** menghubungkan akun orang tua ke anak dari halaman admin (langkah 22); untuk sekarang tautan berasal dari data demo.
 - **Validasi server:** materi, kuis, dan tugas sudah divalidasi zod (tugas sejak langkah 10, B7 selesai). Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
@@ -41,11 +41,11 @@ Gambaran singkat:
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
 | FR-ADM-01 | Login admin | **Selesai** | Login dengan role ADMIN masuk ke `/dashboard/admin`. Password salah, email salah, dan role salah ditolak dengan pesan yang sama. Akun nonaktif ditolak. Halaman dijaga `requireAdmin()` | Tidak ada |
-| FR-ADM-02 | Kelola data guru | **Belum** | Tabel `User` dan `TeacherProfile`. Dashboard admin terus terang menulis bahwa halaman pengelolaan belum tersedia | Halaman dan API kelola guru belum ada (404). Hapus guru yang sudah punya data belajar kini ditolak basis data (B13 diperbaiki, KT-26); API hapus di langkah 21 membalasnya dengan 409 |
-| FR-ADM-03 | Kelola siswa dan penempatan kelas | **Belum** | Relasi siswa-kelas ada di skema dan seed | Halaman, API, pindah kelas, dan filter per kelas belum ada |
-| FR-ADM-04 | Kelola orang tua dan tautan ke siswa | **Belum** | Tabel `ParentStudent` (unik per pasangan), seed menautkan 11 pasangan (`parent1` punya dua anak) | Halaman dan API kelola akun serta tautan belum ada |
+| FR-ADM-02 | Kelola data guru | **Selesai** | Halaman `/admin/users` tab Guru dan API `/api/admin/users` (langkah 21): tambah, ubah nama dan email, reset kata sandi, nonaktifkan, hapus, cari nama atau email. Email kembar ditolak 409 tanpa membedakan huruf besar dan kecil. Akun nonaktif ditolak saat login dan sesinya langsung berakhir. Guru yang masih mengampu mapel, punya materi, tugas, atau kuis, atau sudah menilai hanya bisa dinonaktifkan (409, KT-26, KT-28) | - |
+| FR-ADM-03 | Kelola siswa dan penempatan kelas | **Selesai** | Tab Siswa (langkah 21): kelas wajib dipilih saat membuat siswa (KT-18 a), pindah kelas lewat form ubah langsung mengubah materi, tugas, dan kuis yang dilihat siswa tanpa login ulang, saring per kelas. Pengumpulan dan nilai lama tetap, dan rekap nilai guru menampilkan kelas mapelnya | - |
+| FR-ADM-04 | Kelola orang tua dan tautan ke siswa | **Sebagian** | Akun orang tua dikelola di tab Orang tua (langkah 21), dengan jumlah anak terhubung. Tabel `ParentStudent` (unik per pasangan), seed menautkan 11 pasangan (`parent1` punya dua anak) | Halaman dan API untuk menghubungkan dan memutus orang tua-anak belum ada (langkah 22) |
 | FR-ADM-05 | Kelola mata pelajaran | **Selesai** | Halaman `/admin/subjects` dan API mapel admin (langkah 20): pilih kelas, tambah, ubah, nonaktifkan, hapus; guru pengampu boleh kosong, KKM 0-100, nama kembar di kelas yang sama ditolak (KT-27); kelas hanya bisa diganti selama mapel kosong; hapus hanya mapel kosong (KT-26). Mapel atau kelas nonaktif tidak muncul di form guru (B19). Seed: 10 mapel x 3 kelas = 30 baris (KT-08 a) | Tidak ada |
-| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | **Sebagian** | Halaman `/admin/classes` dan API kelas admin (langkah 19): tambah, ubah, nonaktifkan, hapus; tingkat hanya VII, VIII, IX; kelas kembar ditolak; hapus hanya kelas kosong (KT-26) | Kriteria c: kelas sudah tampil di pilihan kelas halaman mapel (langkah 20); pilihan penempatan siswa menunggu langkah 21 |
+| FR-ADM-06 | Kelola tingkat kelas VII, VIII, IX | **Selesai** | Halaman `/admin/classes` dan API kelas admin (langkah 19): tambah, ubah, nonaktifkan, hapus; tingkat hanya VII, VIII, IX; kelas kembar ditolak; hapus hanya kelas kosong (KT-26). Kriteria c: kelas aktif tampil di pilihan kelas halaman mapel (langkah 20) dan di pilihan kelas siswa (langkah 21) | - |
 
 ### 2.2 Guru
 
@@ -86,7 +86,7 @@ Gambaran singkat:
 
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
-| FR-UMM-01 | Dwibahasa Indonesia/Inggris | **Selesai** (halaman yang ada) | Tombol bahasa di login, header, dan halaman galat. Kamus `id`/`en` punya kunci yang sama. Default Indonesia, pilihan tersimpan. Halaman 404, galat, dan galat login dwibahasa. Deskripsi halaman ikut bahasa aktif | Halaman kelola akun admin (guru, siswa, orang tua, langkah 21 dan 22) belum ada, nanti memakai kamus yang sama |
+| FR-UMM-01 | Dwibahasa Indonesia/Inggris | **Selesai** (halaman yang ada) | Tombol bahasa di login, header, dan halaman galat. Kamus `id`/`en` punya kunci yang sama. Default Indonesia, pilihan tersimpan. Halaman 404, galat, dan galat login dwibahasa. Deskripsi halaman ikut bahasa aktif. Halaman Akun pengguna admin (langkah 21) juga memakai kamus | Halaman tautan orang tua (langkah 22) nanti memakai kamus yang sama |
 | FR-UMM-02 | Penilaian otomatis kuis | **Selesai** | `src/lib/grading.ts`: `Skor = benar / total x 100`, soal kosong dan opsi soal lain dihitung salah. Dipakai POST kirim kuis. Lulus semua baris tabel SRS 4.5 | Tidak ada |
 | FR-UMM-03 | Kontrol akses berbasis role | **Selesai** (halaman dan API yang ada) | Semua halaman dijaga di server dengan `requireX()`, role salah dialihkan ke dashboard sendiri. Semua API membalas 401 tanpa login dan 403 untuk role salah (B4, B14 diperbaiki). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu, dengan isian divalidasi di server (B7 diperbaiki). Orang tua membaca data anak tertaut lewat `/api/parent/*` dan tetap 403 di API siswa (B9 diperbaiki). Sesi paling lama 8 jam dan status akun dicek setiap akses (B8 diperbaiki) | Tidak ada. `middleware.ts` belum ada, tetapi bukan kriteria SRS. Halaman dan API baru di langkah 21 sampai 25 juga wajib dijaga |
 | FR-UMM-04 | Logout | **Selesai** | Tombol Keluar di sidebar, menu akun, dan halaman galat, untuk keempat role. Setelah logout diarahkan ke login. Tombol Back setelah logout tidak membuka halaman lama | Tidak ada |
@@ -97,13 +97,13 @@ Gambaran singkat:
 |---|---|---|---|
 | NFR-01 | Password di-hash bcrypt | **Selesai** | 31 dari 31 akun berawalan `$2b$12$` |
 | NFR-02 | Kontrol akses di server | **Selesai** (halaman dan API yang ada) | Semua `page.tsx` memanggil `requireX()` dan semua route API memanggil `requireApiRole()`. UJ-37, 39, 46, 59, 63, dan 73 s.d. 77 lulus. B4, B5, B6, B7, B8, B9, dan B14 diperbaiki. `middleware.ts` belum ada (usulan, bukan kriteria) |
-| NFR-03 | Sesi terbatas, status akun dicek ulang | **Selesai** | Sesi paling lama 8 jam sejak login (KT-16). Status dan role akun dicek ke database setiap kali sesi dibaca: akun yang dinonaktifkan atau diubah role-nya langsung kehilangan akses |
+| NFR-03 | Sesi terbatas, status akun dicek ulang | **Selesai** | Sesi paling lama 8 jam sejak login (KT-16). Status dan role akun dicek ke database setiap kali sesi dibaca: akun yang dinonaktifkan atau diubah role-nya langsung kehilangan akses. Sejak langkah 21 sesi juga berakhir bila admin mereset kata sandi akun itu |
 | NFR-04 | Rahasia tidak masuk repositori | **Sebagian** | `.env` aman, **tetapi `elearning-portal.zip` di repo berisi `.env`** (B12). Belum ada `.env.example` |
 | NFR-05 | Kunci jawaban aman, penilaian di server | **Selesai** | Kunci tidak pernah dikirim ke siswa (daftar, mulai, kirim). Nilai dihitung di server; `score` dari klien diabaikan |
-| NFR-06 | Validasi masukan di server | **Selesai** | Semua endpoint yang menerima body divalidasi zod dengan pesan per field: POST materi; POST dan PATCH kuis; simpan jawaban dan kirim kuis; POST dan PATCH tugas, kirim tugas, alamat unggah berkas, dan nilai tugas; POST dan PATCH kelas serta mapel admin. Body bukan JSON 400. Teks berisi karakter NUL 400 (B27) |
+| NFR-06 | Validasi masukan di server | **Selesai** | Semua endpoint yang menerima body divalidasi zod dengan pesan per field: POST materi; POST dan PATCH kuis; simpan jawaban dan kirim kuis; POST dan PATCH tugas, kirim tugas, alamat unggah berkas, dan nilai tugas; POST dan PATCH kelas, mapel, dan akun admin. Body bukan JSON 400. Teks berisi karakter NUL 400 (B27) |
 | NFR-07 | Waktu respons halaman dan API | **Belum** | Belum diukur |
 | NFR-08 | Waktu penilaian otomatis | **Selesai** | Kuis 50 soal: kirim sampai respons nilai 0,09 detik (build produksi lokal) |
-| NFR-09 | Antarmuka responsif | **Sebagian** | Lulus di 320 s.d. 1440 px untuk halaman yang ada, termasuk dashboard orang tua, beranda admin, dan halaman kelas serta mapel admin (`/admin/classes`, `/admin/subjects`). Lebar 1920 px belum diuji |
+| NFR-09 | Antarmuka responsif | **Sebagian** | Lulus di 320 s.d. 1440 px untuk halaman yang ada, termasuk dashboard orang tua, beranda admin, dan halaman kelas, mapel, dan akun admin (`/admin/classes`, `/admin/subjects`, `/admin/users`). Lebar 1920 px belum diuji |
 | NFR-10 | Dwibahasa menyeluruh | **Selesai** (halaman yang ada) | Lihat FR-UMM-01 |
 | NFR-11 | Kode rapi dan terketik | **Sebagian** | `tsc`: 0 error. `eslint src`: 0 error, 0 warning. `npm run lint` saat ini lulus, tetapi masih ikut memeriksa `.kilo/worktrees` (B26). Belum ada migrasi Prisma |
 | NFR-12 | Integritas data nilai | **Selesai** | Kirim kuis dalam satu transaksi dengan constraint unik (`studentId`, `quizId`). Lima kiriman bersamaan: satu tersimpan, empat 409 |
@@ -182,6 +182,7 @@ Gambaran singkat:
 | Kelola kelas VII, VIII, IX | `feat/admin-kelas` | **Selesai**, di-merge lewat PR #23 |
 | Kelola mata pelajaran per kelas | `feat/admin-mapel` | **Selesai**, di-merge lewat PR #24 |
 | Merapikan status di dokumen | `docs/rapikan-status` | **Selesai**, di-merge lewat PR #25 |
+| Kelola akun guru, siswa, dan orang tua, penempatan kelas siswa | `feat/admin-akun` | **Selesai**, di-merge lewat PR #26 |
 
 ## 6. Rencana kerja
 
@@ -220,7 +221,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 18 | M4 Admin | `fix/cascade-hapus` | 0,5 | B13, KT-26 | Selesai (PR #22) |
 | 19 | M4 Admin | `feat/admin-kelas` | 1 | FR-ADM-06 (kriteria a dan b) | Selesai (PR #23) |
 | 20 | M4 Admin | `feat/admin-mapel` | 1 | FR-ADM-05, B19 | Selesai (PR #24) |
-| 21 | M4 Admin | `feat/admin-akun` | 2 | FR-ADM-02, FR-ADM-03, FR-ADM-06 (kriteria c) | Belum mulai |
+| 21 | M4 Admin | `feat/admin-akun` | 2 | FR-ADM-02, FR-ADM-03, FR-ADM-06 (kriteria c) | Selesai (PR #26) |
 | 22 | M4 Admin | `feat/admin-tautan-orang-tua` | 0,5 | FR-ADM-04 | Belum mulai |
 | 23 | M4 Admin | `feat/admin-statistik` | 0,5 | KT-15 | Belum mulai |
 | 24 | M5 Materi | `feat/materi-edit-hapus` | 1 | FR-GRU-02 | Belum mulai |
@@ -471,10 +472,10 @@ Hasil: diuji di browser pada 1280, 390, dan 320 px dalam dua bahasa, tanpa geser
 Keputusan: KT-26 a), diputuskan pemilik proyek 13 Des 2026. Data yang sudah punya data belajar hanya bisa dinonaktifkan; hapus permanen hanya untuk data yang masih kosong.
 
 - [x] Ganti 19 relasi `onDelete: Cascade` dan 2 relasi `SetNull` (guru penilai pengumpulan, opsi jawaban kuis) menjadi `Restrict` (21 relasi: materi, tugas, dan kuis ke mapel, kelas, dan guru; pengumpulan ke siswa, tugas, kuis, dan guru penilai; jawaban kuis ke soal dan opsi; nilai ke siswa, mapel, tugas, kuis, dan guru; mapel ke kelas). `SetNull` tetap untuk guru pengampu mapel
-- [x] Aturan: data yang sudah punya turunan hanya bisa dinonaktifkan, dan hapus permanen dibalas 409. `isDeleteBlocked` (`src/lib/delete-guard.ts`) mengubah penolakan basis data menjadi 409; sudah dipasang sebagai jaring pengaman di hapus tugas dan kuis, di API hapus kelas (langkah 19) dan mapel (langkah 20), dan akan dipakai API hapus akun di langkah 21
+- [x] Aturan: data yang sudah punya turunan hanya bisa dinonaktifkan, dan hapus permanen dibalas 409. `isDeleteBlocked` (`src/lib/delete-guard.ts`) mengubah penolakan basis data menjadi 409; sudah dipasang sebagai jaring pengaman di hapus tugas dan kuis, di API hapus kelas (langkah 19) dan mapel (langkah 20), dan API hapus akun (langkah 21)
 - [x] Seed tetap jalan (urutan pengosongannya sudah dari anak ke induk)
 
-Hasil: diuji di basis data uji terpisah (`elearning_portal_b13`, dihapus setelah uji) dan di basis data lokal. Dengan skema lama, menghapus kelas VII-A ikut menghapus 2 nilai, 4 pengumpulan, 6 materi, dan 3 tugas; dengan skema baru basis data menolak (P2003) dan semua jumlah tetap. Hapus kelas VII-A, mapel IPA VII-A, akun `teacher1`, dan akun `student1` ditolak. Yang tetap bisa dihapus: kelas kosong, akun orang tua (tautan ke anak ikut hilang, akun anak tetap), siswa dan guru yang belum punya data (mapel yang diampu guru itu tetap ada tanpa guru). Seed dijalankan dua kali berturut-turut di basis data uji tanpa galat. API di server lokal: hapus tugas yang sudah dikumpulkan 409 `has_submissions`; tugas dan kuis baru bisa dihapus (200), soal kuis yang belum dikerjakan bisa diganti (200); kuis yang sudah mulai dikerjakan 409 `has_attempts`; tugas atau kuis yang dirujuk nilai tanpa pengumpulan 409, bukan 500, dan nilainya tetap ada. Data uji dihapus lagi. Kelas yang masih punya mapel juga ditolak (mapel ke kelas Restrict), jadi mapel yang masih kosong dihapus lebih dulu. Catatan: kelas yang berisi siswa tetapi belum punya mapel maupun konten masih bisa dihapus oleh basis data (relasi siswa-kelas M:N implisit Prisma selalu Cascade), jadi API hapus kelas di langkah 19 wajib menolaknya.
+Hasil: diuji di basis data uji terpisah (`elearning_portal_b13`, dihapus setelah uji) dan di basis data lokal. Dengan skema lama, menghapus kelas VII-A ikut menghapus 2 nilai, 4 pengumpulan, 6 materi, dan 3 tugas; dengan skema baru basis data menolak (P2003) dan semua jumlah tetap. Hapus kelas VII-A, mapel IPA VII-A, akun `teacher1`, dan akun `student1` ditolak. Yang tetap bisa dihapus: kelas kosong, akun orang tua (tautan ke anak ikut hilang, akun anak tetap), siswa dan guru yang belum punya data (di basis data, mapel yang diampu guru itu tetap ada tanpa guru; sejak langkah 21 API menolak menghapus guru yang masih mengampu mapel, KT-28). Seed dijalankan dua kali berturut-turut di basis data uji tanpa galat. API di server lokal: hapus tugas yang sudah dikumpulkan 409 `has_submissions`; tugas dan kuis baru bisa dihapus (200), soal kuis yang belum dikerjakan bisa diganti (200); kuis yang sudah mulai dikerjakan 409 `has_attempts`; tugas atau kuis yang dirujuk nilai tanpa pengumpulan 409, bukan 500, dan nilainya tetap ada. Data uji dihapus lagi. Kelas yang masih punya mapel juga ditolak (mapel ke kelas Restrict), jadi mapel yang masih kosong dihapus lebih dulu. Catatan: kelas yang berisi siswa tetapi belum punya mapel maupun konten masih bisa dihapus oleh basis data (relasi siswa-kelas M:N implisit Prisma selalu Cascade), jadi API hapus kelas di langkah 19 wajib menolaknya.
 
 #### Langkah 19. `feat/admin-kelas`
 
@@ -506,14 +507,17 @@ Hasil: diuji di browser pada 1280, 390, dan 320 px dalam dua bahasa, tanpa geser
 
 #### Langkah 21. `feat/admin-akun`
 
-Butuh: KT-12, KT-18, KT-22, keputusan reset password.
+Keputusan (14 Des 2026): KT-12 b) tanpa kolom NIP, NIS/NISN, dan telepon; KT-18 a) kelas wajib saat membuat siswa; KT-22 a) semua akun dibuat admin; admin boleh mereset kata sandi lewat form ubah. KT-28 a) aturan form dan hapus akun, dikonfirmasi 14 Des 2026 dengan kata sandi bebas.
 
-- [ ] Halaman `/admin/users` dengan tab Guru, Siswa, Orang tua
-- [ ] Tambah akun (password di-hash), email duplikat 409, field kosong 400, ubah akun, nonaktifkan akun, cari akun
-- [ ] Siswa wajib dipilihkan kelas. Ada fitur pindah kelas
-- [ ] Hapus akun guru atau siswa yang sudah punya data belajar ditolak 409 lewat `isDeleteBlocked`; akun orang tua boleh dihapus (KT-26)
+- [x] Halaman `/admin/users` dengan tab Guru, Siswa, Orang tua (`?peran=guru`, `siswa`, `orangtua`), menu Akun pengguna, dan blok fokus Beranda admin ke Kelola akun
+- [x] Tambah akun (kata sandi di-hash bcrypt cost 12), email kembar 409 tanpa membedakan huruf besar dan kecil, field kosong 400, ubah akun, reset kata sandi (sesi lama berakhir), nonaktifkan akun, cari nama atau email
+- [x] Siswa wajib dipilihkan kelas aktif. Pindah kelas lewat form ubah mengganti kelas siswa; saring siswa per kelas
+- [x] Hapus akun guru atau siswa yang sudah punya data belajar ditolak 409 (dihitung setelah baris akun dikunci, cadangan `isDeleteBlocked`); guru yang masih mengampu mapel juga ditolak; akun orang tua boleh dihapus (KT-26). Form hapus menyebut tautan orang tua-anak yang ikut terhapus
+- [x] Tambahan dari review: rekap nilai guru menampilkan kelas mapel tempat nilai diperoleh (bukan kelas siswa sekarang), dan kunci baris guru saat menetapkan guru pengampu hanya mengunci akun (`FOR SHARE OF u`) supaya hapus akun guru tidak deadlock
 
 Uji: UJ-05 s.d. UJ-10, UJ-44.
+
+Hasil: 83 pemeriksaan API lolos: 401 tanpa login, 403 untuk guru dan siswa, 400 per field (termasuk NUL, surrogate tunggal, kata sandi kosong dan 74 byte), 409 email kembar (juga `TEACHER1@School.com` dan empat permintaan bersamaan dengan email sama: satu 201, tiga 409), 404 untuk akun admin, aturan hapus, dan tautan orang tua yang ikut terhapus. Uji tambahan sesudah review: reset kata sandi langsung memutus sesi lama (401) sedangkan ubah nama tidak; hapus guru bersamaan dengan kueri kunci guru tidak lagi deadlock (kueri lama 4 dari 4 deadlock, kueri baru 0 dari 6) dan balapan tambah mapel dengan hapus akun lewat API selalu 201/409 atau 400/200, tidak pernah 500; rekap nilai `teacher1` tetap menulis VII-A untuk nilai `student1` setelah ia dipindah ke VIII-A. Browser pada 1280, 390, dan 320 px dalam dua bahasa, tanpa geser ke samping dan tanpa galat di konsol, termasuk email 60 karakter di pesan dan dialog hapus pada 320 px. UJ-05: "Guru IPA" tersimpan dan langsung bisa login. UJ-06: "Email teacher1@school.com sudah terdaftar. Pakai email lain." UJ-07: nama diubah dan akun dinonaktifkan, login ditolak dan sesi yang terbuka berakhir. UJ-08: siswa baru di VII-A hanya melihat materi dan tugas VII-A. UJ-09: "Kelas wajib dipilih." dan tidak tersimpan. UJ-10: dipindah ke VIII-A (data demo tidak punya VII-B) dan sesi yang sama langsung hanya melihat materi VIII-A. UJ-44: siswa yang dinonaktifkan dari halaman akun tidak bisa login, lalu bisa lagi setelah diaktifkan. Semua akun uji dihapus lagi; data demo tetap 10 guru, 10 siswa, 10 orang tua, 30 mapel, 11 tautan.
 
 #### Langkah 22. `feat/admin-tautan-orang-tua`
 
@@ -575,6 +579,7 @@ Bisa dikerjakan kapan saja.
 | 12 Des 2026 | KT-25 nilai maksimal dan cara pengumpulan tetap bisa diubah setelah ada pengumpulan. Angka nilai yang sudah diberikan tetap dan persentasenya dihitung ulang; nilai maksimal tidak boleh di bawah nilai tertinggi yang sudah diberikan. Jawaban yang sudah masuk tetap sah. Tenggat yang dimundurkan menghapus tanda Terlambat, tenggat yang dimajukan tidak menambahnya |
 | 13 Des 2026 | KT-26 data induk (guru, siswa, kelas, mapel, tugas, kuis) yang sudah punya data belajar tidak bisa dihapus, hanya dinonaktifkan; hapus permanen hanya untuk data yang masih kosong. KT-27 guru pengampu mapel boleh kosong, admin mengubah KKM 0-100 di form mapel, nama mapel yang sama di kelas yang sama ditolak |
 | 13 Des 2026 | Halaman Nilai anak diberi pilihan mapel (`?mapel=`). Tidak diatur skripsi, ditambahkan atas persetujuan pemilik proyek (FR-ORT-04) |
+| 14 Des 2026 | KT-12 b) profil tanpa NIP, NIS/NISN, dan telepon, sesuai ERD skripsi. KT-18 a) kelas wajib dipilih saat membuat siswa. KT-22 a) semua akun dibuat admin, tanpa pendaftaran mandiri. Admin boleh mereset kata sandi akun lain lewat form ubah (kosong berarti tidak diganti). Kata sandi bebas asal tidak kosong, tanpa panjang minimal (batas teknis bcrypt 72 byte tetap). KT-28 a) email disimpan huruf kecil dan login tidak membedakan huruf besar dan kecil, reset kata sandi memutus sesi lama, guru yang masih mengampu mapel tidak bisa dihapus, akun admin tidak tampil di halaman akun, pindah kelas mengganti seluruh kelas siswa |
 
 ### 7.2 Masih ditunggu
 
@@ -582,7 +587,6 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 
 | Dibutuhkan sebelum | Keputusan |
 |---|---|
-| M4 Admin (langkah 21) | KT-18 kelas wajib saat buat siswa. KT-22 akun dibuat admin. KT-12 atribut profil (NIP, NIS/NISN, telepon) di form akun. Usulan baru: admin boleh mengganti password akun lain |
 | M4 Admin (langkah 23) | KT-15 angka ringkas di dashboard admin sebagai pengganti halaman analitik |
 | M5 Materi | Video materi lewat link saja (usulan, bagian dari KT-09) |
 | M6 Uji (langkah 27) | KT-17 target kinerja, daftar browser, dan daftar OS untuk NFR-07, NFR-13, NFR-14 |
@@ -595,8 +599,9 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 
 Dari 79 skenario di SRS bagian 8:
 
-- **Lulus (64):**
+- **Lulus (70):**
   - UJ-01 s.d. 04: login admin.
+  - UJ-05 s.d. 10: tambah guru yang langsung bisa login, email kembar ditolak, ubah dan nonaktifkan guru, tambah siswa di VII-A, siswa tanpa kelas ditolak, pindah kelas (langkah 21).
   - UJ-14, 15: tambah mapel yang langsung muncul di pilihan guru pengampu, mapel tanpa nama ditolak (langkah 20).
   - UJ-16, 17: tambah kelas tingkat VIII, tingkat di luar VII-IX ditolak 400 (langkah 19).
   - UJ-18, 19: login guru.
@@ -609,7 +614,7 @@ Dari 79 skenario di SRS bagian 8:
   - UJ-37: kunci jawaban tidak bocor ke siswa.
   - UJ-38, 39: hasil kuis per siswa untuk guru pemilik, guru lain ditolak (langkah 7).
   - UJ-40: nilai 85 dan umpan balik tersimpan, dilihat siswa dan orang tua (langkah 17).
-  - UJ-43, 44: login siswa.
+  - UJ-43, 44: login siswa (UJ-44 diuji ulang lewat halaman akun di langkah 21).
   - UJ-41, 42: nilai di atas nilai maksimal dan nilai negatif ditolak (langkah 12).
   - UJ-46: materi kelas sendiri.
   - UJ-47 s.d. 49, 51: lihat tugas, kumpulkan jawaban teks, jawaban kosong ditolak, kiriman setelah tenggat ditandai Terlambat (langkah 11).
@@ -624,4 +629,4 @@ Dari 79 skenario di SRS bagian 8:
   - UJ-77: orang tua ditolak di API.
   - UJ-78, 79: logout dari dashboard mana pun, tombol Back setelah logout (UJ-79 diuji ulang 14 Des 2026 di Chrome: Back setelah logout kembali ke halaman masuk dan sesi kosong).
 - **Lulus sebagian (2):** UJ-50 (berkas di atas 50 MB ditolak dengan pesan ukuran; `.exe` diterima karena jenis berkas tidak dibatasi, KT-09) dan UJ-32 (kuis tanpa soal ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris, bukan "Minimal satu soal").
-- **Belum bisa diuji (13):** UJ-05 s.d. 13, kelola akun, penempatan siswa, dan tautan orang tua oleh admin (langkah 21 dan 22); UJ-24, ubah dan hapus materi (langkah 24); UJ-20, 21, 45, materi video dan dokumen (langkah 25). Penyebabnya fitur belum ada.
+- **Belum bisa diuji (7):** UJ-11 s.d. 13, tautan orang tua oleh admin (langkah 22); UJ-24, ubah dan hapus materi (langkah 24); UJ-20, 21, 45, materi video dan dokumen (langkah 25). Penyebabnya fitur belum ada.

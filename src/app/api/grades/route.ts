@@ -31,10 +31,12 @@ export async function GET() {
               }
             }
           },
+          // Kelas nilai diambil dari mapelnya, bukan kelas siswa saat ini: siswa bisa dipindah kelas (FR-ADM-03 d).
           subject: {
             select: {
               name: true,
-              kkm: true
+              kkm: true,
+              class: { select: { name: true } }
             }
           },
           assignment: {
