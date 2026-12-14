@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 20 (`feat/admin-mapel`). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 20 (`feat/admin-mapel`, PR #24), lalu dokumen dirapikan di `docs/rapikan-status` (14 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -15,9 +15,9 @@ Arti status:
 
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
-| Kebutuhan fungsional (FR) | 22 | 5 | 0 | 3 | 30 |
-| Kebutuhan nonfungsional (NFR) | 8 | 7 | 0 | 3 | 18 |
-| Bug lama B1 s.d. B10 | 7 diperbaiki | 2 | 1 masih ada | | 10 |
+| Kebutuhan fungsional (FR) | 24 | 3 | 0 | 3 | 30 |
+| Kebutuhan nonfungsional (NFR) | 9 | 6 | 0 | 3 | 18 |
+| Bug lama B1 s.d. B10 | 8 diperbaiki | 2 | 0 masih ada | | 10 |
 | Bug baru B11 s.d. B27 | 15 diperbaiki | | 2 terbuka | | 17 |
 | Skenario uji black box (UJ) | 64 lulus | 2 lulus sebagian | | 13 belum bisa diuji | 79 |
 
@@ -58,14 +58,14 @@ Gambaran singkat:
 | FR-GRU-05 | Buat dan kelola kuis pilihan ganda | **Selesai** | Daftar kuis aktif/nonaktif, form soal dengan 2-6 opsi dan kunci, batas waktu opsional, kuis tampil di siswa kelas itu. Server menolak kuis tanpa soal, soal kurang dari 2 opsi, opsi kembar, dan tipe selain pilihan ganda (400); hanya mapel yang diampu (403). **Di halaman kuis guru bisa Ubah kuis (termasuk mengubah satu soal), Nonaktifkan/Aktifkan, dan Hapus kuis dengan konfirmasi.** Setelah ada siswa yang mulai, soal, kunci, dan batas waktu terkunci dan kuis hanya bisa dinonaktifkan (KT-21 a) | Tidak ada |
 | FR-GRU-06 | Tentukan kunci jawaban | **Selesai** | Radio memilih tepat satu kunci. Server menolak soal tanpa kunci atau dengan dua kunci (400). Kunci tidak dikirim ke siswa | Tidak ada |
 | FR-GRU-07 | Lihat hasil kuis siswa | **Selesai** | Tautan "Lihat hasil" di daftar kuis membuka `/teacher/quizzes/[id]`: siswa yang sudah mengerjakan (waktu kirim, jumlah benar, nilai, Tuntas/Belum tuntas), yang sedang mengerjakan, dan yang belum mengerjakan; rata-rata kelas di kepala halaman. Hanya guru pemilik kuis | Tidak ada |
-| FR-GRU-08 | Nilai tugas dan beri umpan balik | **Sebagian** | Halaman `/teacher/assignments/[id]` (hanya guru pemilik): Perlu dinilai, Sudah dinilai, Belum mengumpulkan, dengan tanda Terlambat. Dialog penilaian berisi jawaban siswa (teks dan link berkas), nilai 0 sampai nilai maksimal (di luar itu 400), dan umpan balik opsional; nilai boleh diubah. `Submission` dan `Grade` ditulis dalam satu transaksi | Orang tua belum bisa melihat nilai (kriteria c, menunggu halaman orang tua di M2) |
+| FR-GRU-08 | Nilai tugas dan beri umpan balik | **Selesai** | Halaman `/teacher/assignments/[id]` (hanya guru pemilik): Perlu dinilai, Sudah dinilai, Belum mengumpulkan, dengan tanda Terlambat. Dialog penilaian berisi jawaban siswa (teks dan link berkas), nilai 0 sampai nilai maksimal (di luar itu 400), dan umpan balik opsional; nilai boleh diubah. `Submission` dan `Grade` ditulis dalam satu transaksi. Orang tua melihat nilai dan umpan balik guru di `/parent/grades` (langkah 17, UJ-40) | Tidak ada |
 
 ### 2.3 Siswa
 
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
 | FR-SIS-01 | Login siswa | **Selesai** | Login STUDENT masuk ke `/dashboard/student`, role salah dan akun nonaktif ditolak | Tidak ada |
-| FR-SIS-02 | Lihat dan akses materi | **Sebagian** | Hanya materi Terbit dari kelas sendiri yang tampil, dikelompokkan per mapel, dengan tombol Unduh bila ada berkas | Belum ada pemutar video. Seed tidak punya berkas, jadi unduh belum terbukti. API membalas 500 untuk orang yang tidak berhak (B4) |
+| FR-SIS-02 | Lihat dan akses materi | **Sebagian** | Hanya materi Terbit dari kelas sendiri yang tampil, dikelompokkan per mapel, dengan tombol Unduh bila ada berkas | Belum ada pemutar video. Seed tidak punya berkas, jadi unduh belum terbukti |
 | FR-SIS-03 | Lihat tugas | **Selesai** | Tugas kelas sendiri dikelompokkan Perlu dikerjakan, Lewat tenggat, dan Sudah dikumpulkan, lengkap dengan tenggat dan sisa waktu. Status Belum dinilai, Terlambat, dan nilai tampil di daftar; dialog menampilkan jawaban yang dikirim, nilai, dan umpan balik guru | Tidak ada |
 | FR-SIS-04 | Kumpulkan tugas | **Selesai** | `POST /api/assignments/[id]/submit`: hanya siswa kelas tugas itu, satu kiriman per siswa per tugas (unik di database), kirim ulang menimpa selama belum dinilai (409 bila sudah dinilai), kiriman setelah tenggat diterima dan ditandai Terlambat. Teks wajib untuk jenis Teks, berkas wajib untuk jenis Berkas, minimal salah satu untuk Teks+Berkas. Berkas diunggah lewat `POST /api/assignments/[id]/upload` ke Supabase Storage | Jenis berkas belum dibatasi (NFR-16, keputusan pemilik repo). Berkas bisa dibuka siapa pun yang punya link-nya |
 | FR-SIS-05 | Kerjakan kuis | **Selesai** | Kuis dimulai di server (waktu mulai tercatat, soal tanpa kunci). Navigasi antarsoal, satu pilihan per soal, setiap pilihan langsung tersimpan di server (cadangan di perangkat bila koneksi putus), pengerjaan yang waktunya habis tanpa dikirim dinilai dari jawaban tersimpan, penghitung soal terjawab, hitung mundur dari jam server dan kirim otomatis saat waktu habis, konfirmasi yang menyebut nomor soal kosong | Tidak ada |
@@ -80,15 +80,15 @@ Gambaran singkat:
 | FR-ORT-01 | Login orang tua | **Selesai** | Login PARENT masuk ke `/dashboard/parent` yang berisi daftar anak dan ringkasan. Role salah dan password salah ditolak. Menu orang tua: Beranda, Tugas, Nilai | |
 | FR-ORT-02 | Lihat perkembangan anak | **Selesai** | Halaman `/dashboard/parent` (langkah 16) di atas API `/api/parent/children` dan `/progress`: pemilih anak bila lebih dari satu (KT-23 a), kelas, tugas belum dikumpulkan dan ketuntasan, nilai terbaru, jumlah materi, kuis sudah dari total, rata-rata nilai. Anak orang lain ditolak di halaman dan API 403 (UJ-63); tanpa anak muncul "Belum ada anak terhubung, hubungi admin." (UJ-64) | |
 | FR-ORT-03 | Pantau ketuntasan tugas anak | **Selesai** | Halaman `/parent/assignments` (langkah 17) di atas API `/api/parent/children/[id]/assignments`: kelompok lewat tenggat (merah, paling atas), belum dikumpulkan, sudah dikumpulkan; ketuntasan di kepala halaman. Label status sama persis dengan halaman tugas siswa, termasuk Terlambat pada tugas yang sudah dinilai | |
-| FR-ORT-04 | Lihat nilai anak | **Selesai** | Halaman `/parent/grades` (langkah 17): riwayat nilai per mapel, terbaru di atas, dengan rata-rata, KKM, Tuntas/Belum tuntas, dan umpan balik guru; pengelompokan sama dengan rekap siswa. Pilihan mapel (`?mapel=`) disetujui pemilik proyek 13 Des 2026 | Pemisahan per tahun ajaran menunggu kelola kelas admin (FR-ADM-06) |
+| FR-ORT-04 | Lihat nilai anak | **Selesai** | Halaman `/parent/grades` (langkah 17): riwayat nilai per mapel, terbaru di atas, dengan rata-rata, KKM, Tuntas/Belum tuntas, dan umpan balik guru; pengelompokan sama dengan rekap siswa. Pilihan mapel (`?mapel=`) disetujui pemilik proyek 13 Des 2026 | Pemisahan per tahun ajaran belum dibuat dan bukan kriteria SRS FR-ORT-04. Kelas dan tahun ajarannya sudah bisa diatur admin sejak langkah 19 |
 
 ### 2.5 Umum
 
 | ID | Fitur | Status | Sudah ada | Belum ada / masalah |
 |---|---|---|---|---|
-| FR-UMM-01 | Dwibahasa Indonesia/Inggris | **Selesai** (halaman yang ada) | Tombol bahasa di login, header, dan halaman galat. Kamus `id`/`en` punya kunci yang sama. Default Indonesia, pilihan tersimpan. Halaman 404, galat, dan galat login dwibahasa. Deskripsi halaman ikut bahasa aktif | Halaman admin kelola data dan halaman detail orang tua belum ada, nanti memakai kamus yang sama |
+| FR-UMM-01 | Dwibahasa Indonesia/Inggris | **Selesai** (halaman yang ada) | Tombol bahasa di login, header, dan halaman galat. Kamus `id`/`en` punya kunci yang sama. Default Indonesia, pilihan tersimpan. Halaman 404, galat, dan galat login dwibahasa. Deskripsi halaman ikut bahasa aktif | Halaman kelola akun admin (guru, siswa, orang tua, langkah 21 dan 22) belum ada, nanti memakai kamus yang sama |
 | FR-UMM-02 | Penilaian otomatis kuis | **Selesai** | `src/lib/grading.ts`: `Skor = benar / total x 100`, soal kosong dan opsi soal lain dihitung salah. Dipakai POST kirim kuis. Lulus semua baris tabel SRS 4.5 | Tidak ada |
-| FR-UMM-03 | Kontrol akses berbasis role | **Sebagian** | Semua halaman yang ada dijaga di server. Role salah dialihkan ke dashboard sendiri. **Semua API membalas 401 tanpa login dan 403 untuk role salah** (B4, B14 diperbaiki). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu, dengan isian divalidasi di server | Orang tua membaca data anak tertaut lewat `/api/parent/*` dan tetap 403 di API siswa (B9 diperbaiki). Sesi kini dibatasi 8 jam dan status akun dicek setiap akses (B8 diperbaiki) |
+| FR-UMM-03 | Kontrol akses berbasis role | **Selesai** (halaman dan API yang ada) | Semua halaman dijaga di server dengan `requireX()`, role salah dialihkan ke dashboard sendiri. Semua API membalas 401 tanpa login dan 403 untuk role salah (B4, B14 diperbaiki). Materi, tugas, dan kuis hanya bisa dibuat untuk mapel yang diampu, dengan isian divalidasi di server (B7 diperbaiki). Orang tua membaca data anak tertaut lewat `/api/parent/*` dan tetap 403 di API siswa (B9 diperbaiki). Sesi paling lama 8 jam dan status akun dicek setiap akses (B8 diperbaiki) | Tidak ada. `middleware.ts` belum ada, tetapi bukan kriteria SRS. Halaman dan API baru di langkah 21 sampai 25 juga wajib dijaga |
 | FR-UMM-04 | Logout | **Selesai** | Tombol Keluar di sidebar, menu akun, dan halaman galat, untuk keempat role. Setelah logout diarahkan ke login. Tombol Back setelah logout tidak membuka halaman lama | Tidak ada |
 
 ## 3. Status kebutuhan nonfungsional
@@ -96,16 +96,16 @@ Gambaran singkat:
 | ID | Kebutuhan | Status | Catatan |
 |---|---|---|---|
 | NFR-01 | Password di-hash bcrypt | **Selesai** | 31 dari 31 akun berawalan `$2b$12$` |
-| NFR-02 | Kontrol akses di server | **Sebagian** | B4, B7, B8, B9, dan B14 diperbaiki. Belum ada `middleware.ts` |
+| NFR-02 | Kontrol akses di server | **Selesai** (halaman dan API yang ada) | Semua `page.tsx` memanggil `requireX()` dan semua route API memanggil `requireApiRole()`. UJ-37, 39, 46, 59, 63, dan 73 s.d. 77 lulus. B4, B5, B6, B7, B8, B9, dan B14 diperbaiki. `middleware.ts` belum ada (usulan, bukan kriteria) |
 | NFR-03 | Sesi terbatas, status akun dicek ulang | **Selesai** | Sesi paling lama 8 jam sejak login (KT-16). Status dan role akun dicek ke database setiap kali sesi dibaca: akun yang dinonaktifkan atau diubah role-nya langsung kehilangan akses |
 | NFR-04 | Rahasia tidak masuk repositori | **Sebagian** | `.env` aman, **tetapi `elearning-portal.zip` di repo berisi `.env`** (B12). Belum ada `.env.example` |
 | NFR-05 | Kunci jawaban aman, penilaian di server | **Selesai** | Kunci tidak pernah dikirim ke siswa (daftar, mulai, kirim). Nilai dihitung di server; `score` dari klien diabaikan |
-| NFR-06 | Validasi masukan di server | **Selesai** | Semua endpoint yang menerima body divalidasi zod dengan pesan per field: POST materi, POST dan PATCH kuis, simpan jawaban dan kirim kuis, **POST tugas (langkah 10)**. Body bukan JSON 400. Teks berisi karakter NUL 400 (B27) |
+| NFR-06 | Validasi masukan di server | **Selesai** | Semua endpoint yang menerima body divalidasi zod dengan pesan per field: POST materi; POST dan PATCH kuis; simpan jawaban dan kirim kuis; POST dan PATCH tugas, kirim tugas, alamat unggah berkas, dan nilai tugas; POST dan PATCH kelas serta mapel admin. Body bukan JSON 400. Teks berisi karakter NUL 400 (B27) |
 | NFR-07 | Waktu respons halaman dan API | **Belum** | Belum diukur |
 | NFR-08 | Waktu penilaian otomatis | **Selesai** | Kuis 50 soal: kirim sampai respons nilai 0,09 detik (build produksi lokal) |
 | NFR-09 | Antarmuka responsif | **Sebagian** | Lulus di 320 s.d. 1440 px untuk halaman yang ada, termasuk dashboard orang tua, beranda admin, dan halaman kelas serta mapel admin (`/admin/classes`, `/admin/subjects`). Lebar 1920 px belum diuji |
 | NFR-10 | Dwibahasa menyeluruh | **Selesai** (halaman yang ada) | Lihat FR-UMM-01 |
-| NFR-11 | Kode rapi dan terketik | **Sebagian** | `tsc`: 0 error. `eslint src`: 0 error, 0 warning. `npm run lint` gagal karena ikut memeriksa `.kilo` (B26). Belum ada migrasi Prisma |
+| NFR-11 | Kode rapi dan terketik | **Sebagian** | `tsc`: 0 error. `eslint src`: 0 error, 0 warning. `npm run lint` saat ini lulus, tetapi masih ikut memeriksa `.kilo/worktrees` (B26). Belum ada migrasi Prisma |
 | NFR-12 | Integritas data nilai | **Selesai** | Kirim kuis dalam satu transaksi dengan constraint unik (`studentId`, `quizId`). Lima kiriman bersamaan: satu tersimpan, empat 409 |
 | NFR-13 | Kompatibilitas browser | **Belum** | Belum diuji di Firefox, Edge, dan Safari |
 | NFR-14 | Portabilitas OS | **Sebagian** | Jalan di Linux. Windows dan macOS belum diuji |
@@ -122,7 +122,7 @@ Gambaran singkat:
 |---|---|---|---|
 | B1 | Guru selalu 403 saat membuat materi karena ID guru tertukar | **Diperbaiki** | `fix/api-foundation` |
 | B2 | Form materi belum punya input berkas atau URL | **Sebagian** (pilihan mapel dan kelas sudah ada) | `feat/materi-video-dokumen` |
-| B3 | Rujukan ID guru tidak konsisten di skema | **Sebagian** (diatasi lewat helper `findWritableSubject`, skema belum diseragamkan) | `fix/api-foundation` |
+| B3 | Rujukan ID guru tidak konsisten di skema | **Sebagian** (diatasi di kode lewat helper `findWritableSubject` dan `lockWritableSubject`, skema belum diseragamkan) | Tambal di kode: `fix/api-foundation`. Penyeragaman skema (SRS 5.4 butir 6) belum masuk langkah 21 sampai 27 |
 | B4 | API materi membalas 500 untuk orang yang tidak berhak | **Diperbaiki** | `fix/api-foundation` |
 | B5 | Dashboard admin terbuka untuk siapa pun | **Diperbaiki** | |
 | B6 | Halaman materi tanpa cek role di server | **Diperbaiki** | |
@@ -150,7 +150,7 @@ Gambaran singkat:
 | B23 | Rendah | **Diperbaiki** (`feat/validasi-kuis-server`). Form kuis memaksa tepat 4 opsi, padahal minimal 2. Kini 2 sampai 6 | `teacher/quizzes/client-page.tsx:50,80` |
 | B24 | Rendah | **Diperbaiki** (`fix/api-foundation`). `fileUrl` materi tidak dibatasi ke http/https | `api/materials/route.ts:51,85` |
 | B25 | Rendah | **Diperbaiki** (`chore/seed-mts`). `prisma.config.ts` merujuk `prisma/seed.ts` yang tidak ada | `prisma.config.ts:10` |
-| B26 | Rendah | `npm run lint` ikut memeriksa `.kilo/worktrees` (22 dari 24 error berasal dari sana) | konfigurasi ESLint |
+| B26 | Rendah | `npm run lint` ikut memeriksa `.kilo/worktrees` karena konfigurasi ESLint tidak mengabaikannya. Per 14 Des 2026 lint lulus (0 masalah) karena salinan di sana sama dengan `master`, tetapi bisa gagal lagi bila salinan itu tertinggal | konfigurasi ESLint |
 | B27 | Sedang | **Diperbaiki** (`fix/materi-nul`). Teks berisi karakter NUL (`\u0000`) di judul, deskripsi, isi, atau URL materi, serta `subjectId` berisi NUL di POST materi, kuis, dan tugas, berakhir 500 karena PostgreSQL menolaknya. Kini teks seperti itu ditolak 400 dengan nama field (pemeriksaan bersama di `src/lib/schemas/text.ts`), dan `subjectId` yang bukan UUID dijawab 403 tanpa menyentuh basis data (`findWritableSubject`). Teks tugas berisi NUL ditolak 400 sejak langkah 10 | `src/lib/schemas/material.ts`, `src/lib/ownership.ts` |
 
 ## 5. Yang sedang berjalan
@@ -172,6 +172,16 @@ Gambaran singkat:
 | Validasi tugas di server dan pesan galat di form tugas | `fix/validasi-tugas` | **Selesai**, di-merge lewat PR #13 |
 | Siswa mengumpulkan tugas teks, kirim ulang sebelum dinilai, tanda Terlambat | `feat/pengumpulan-tugas-teks` | **Selesai**, di-merge lewat PR #14 |
 | Guru menilai tugas dan memberi umpan balik, nilai masuk rekap | `feat/penilaian-tugas` | **Selesai**, di-merge lewat PR #15 |
+| Unggah berkas jawaban siswa dan lampiran guru | `feat/unggah-berkas` | **Selesai**, di-merge lewat PR #16 |
+| Ubah, nonaktifkan, dan hapus tugas | `feat/kelola-tugas` | **Selesai**, di-merge lewat PR #17 |
+| API data anak untuk orang tua | `feat/api-orang-tua` | **Selesai**, di-merge lewat PR #18 |
+| Diagram UML perancangan untuk naskah skripsi | `docs/diagram-uml` | **Selesai**, di-merge lewat PR #19 |
+| Dashboard orang tua dengan pemilih anak dan ringkasan | `feat/dashboard-orang-tua` | **Selesai**, di-merge lewat PR #20 |
+| Halaman tugas dan nilai anak | `feat/orang-tua-tugas-nilai` | **Selesai**, di-merge lewat PR #21 |
+| Hapus data induk tidak lagi ikut menghapus nilai siswa (B13) | `fix/cascade-hapus` | **Selesai**, di-merge lewat PR #22 |
+| Kelola kelas VII, VIII, IX | `feat/admin-kelas` | **Selesai**, di-merge lewat PR #23 |
+| Kelola mata pelajaran per kelas | `feat/admin-mapel` | **Selesai**, di-merge lewat PR #24 |
+| Merapikan status di dokumen | `docs/rapikan-status` | **Selesai**, di-merge lewat PR #25 |
 
 ## 6. Rencana kerja
 
@@ -190,7 +200,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | # | Tahap | Branch | Sesi | Menutup | Status |
 |---|---|---|---|---|---|
 | 0 | Prasyarat | PR `feat/redesign-ui`, tangani B12 | | B12 | PR selesai, B12 menunggu pemilik repo |
-| 1 | Fondasi | `fix/api-foundation` | 1 | B1, B3, B4, B14, B15, B19, B22, B24 | Selesai (PR #3) |
+| 1 | Fondasi | `fix/api-foundation` | 1 | B1, B3 (sebagian, diatasi lewat helper; skema belum diseragamkan), B4, B14, B15, B19, B22, B24 | Selesai (PR #3) |
 | 2 | Fondasi | `fix/halaman-galat` | 0,5 | B11, B20, B21 | Selesai (PR #5) |
 | 3 | Fondasi | `fix/sesi-isactive` | 0,5 | B8, NFR-03 | Selesai (PR #6) |
 | 4 | Fondasi | `chore/seed-mts` | 1 | B16, B17, B18, B25 | Selesai (PR #7) |
@@ -206,16 +216,16 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 14 | M3 Tugas | `feat/kelola-tugas` | 1 | FR-GRU-03, FR-GRU-04 | Selesai (PR #17) |
 | 15 | M2 Orang tua | `feat/api-orang-tua` | 1 | B9 | Selesai (PR #18) |
 | 16 | M2 Orang tua | `feat/dashboard-orang-tua` | 1 | FR-ORT-01, FR-ORT-02 | Selesai (PR #20) |
-| 17 | M2 Orang tua | `feat/orang-tua-tugas-nilai` | 1 | FR-ORT-03, FR-ORT-04 | Selesai (PR #21) |
+| 17 | M2 Orang tua | `feat/orang-tua-tugas-nilai` | 1 | FR-ORT-03, FR-ORT-04, FR-GRU-08 (kriteria c) | Selesai (PR #21) |
 | 18 | M4 Admin | `fix/cascade-hapus` | 0,5 | B13, KT-26 | Selesai (PR #22) |
-| 19 | M4 Admin | `feat/admin-kelas` | 1 | FR-ADM-06 | Selesai (PR #23) |
-| 20 | M4 Admin | `feat/admin-mapel` | 1 | FR-ADM-05, B19 | Selesai, menunggu PR |
-| 21 | M4 Admin | `feat/admin-akun` | 2 | FR-ADM-02, FR-ADM-03 | Belum mulai |
+| 19 | M4 Admin | `feat/admin-kelas` | 1 | FR-ADM-06 (kriteria a dan b) | Selesai (PR #23) |
+| 20 | M4 Admin | `feat/admin-mapel` | 1 | FR-ADM-05, B19 | Selesai (PR #24) |
+| 21 | M4 Admin | `feat/admin-akun` | 2 | FR-ADM-02, FR-ADM-03, FR-ADM-06 (kriteria c) | Belum mulai |
 | 22 | M4 Admin | `feat/admin-tautan-orang-tua` | 0,5 | FR-ADM-04 | Belum mulai |
 | 23 | M4 Admin | `feat/admin-statistik` | 0,5 | KT-15 | Belum mulai |
 | 24 | M5 Materi | `feat/materi-edit-hapus` | 1 | FR-GRU-02 | Belum mulai |
 | 25 | M5 Materi | `feat/materi-video-dokumen` | 1 | FR-GRU-02, FR-SIS-02, B2 | Belum mulai |
-| 26 | Kapan saja | `chore/rapikan-repo` | 0,5 | B26, NFR-04, NFR-11 | Belum mulai |
+| 26 | Kapan saja | `chore/rapikan-repo` | 0,5 | B26, NFR-04 (bersama B12 di langkah 0), NFR-11 (kecuali migrasi Prisma, menunggu keputusan pemilik repo) | Belum mulai |
 | 27 | M6 | `docs/hasil-uji-black-box` | 2 | Bab 4 skripsi | Belum mulai |
 
 Total sekitar 27 sesi.
@@ -234,7 +244,7 @@ Kalau waktu mepet, langkah yang paling aman ditunda adalah 23 (statistik admin).
 
 - [x] Buat PR `feat/redesign-ui` lewat link yang sudah disiapkan, cek, lalu merge ke `master`
 - [ ] B12: ganti `NEXTAUTH_SECRET` dan password DB di `.env`, lalu hapus `elearning-portal.zip` dari repo. Menghapusnya dari riwayat git butuh force-push, jadi diputuskan oleh pemilik repo
-- [ ] Jawab keputusan tahap fondasi di bagian 7
+- [x] Jawab keputusan tahap fondasi di bagian 7 (semua diputuskan 9 Des 2026, lihat 7.1)
 
 #### Langkah 1. `fix/api-foundation`
 
@@ -370,7 +380,7 @@ Butuh: KT-05, KT-06, KT-19 (diputuskan 10 Des 2026, lihat bagian 7.1).
 
 - [x] Unik `Submission(studentId, assignmentId)`
 - [x] `POST /api/assignments/[id]/submit`: hanya siswa kelas itu, jawaban kosong 400, `isLate` diisi otomatis, boleh kirim ulang selama belum dinilai
-- [x] Form teks di dialog tugas siswa (jenis Teks dan Teks+Berkas; jenis Berkas menunggu langkah 13)
+- [x] Form teks di dialog tugas siswa (jenis Teks dan Teks+Berkas; jenis Berkas ditambah di langkah 13)
 - [x] Status Terlambat dan Sudah dinilai, serta umpan balik guru tampil. Dialog tugas guru menyebut jumlah kiriman terlambat
 
 Uji: UJ-47 s.d. UJ-49, UJ-51.
@@ -439,7 +449,7 @@ Hasil: 122 uji API di build produksi lulus: tanpa login 401; siswa, guru, dan ad
 #### Langkah 16. `feat/dashboard-orang-tua`
 
 - [x] Halaman `/dashboard/parent` menggantikan halaman sementara dari langkah 2
-- [x] Pemilih anak (`?child=<id>`, hanya tampil bila anak lebih dari satu) dan ringkasan: kelas, blok fokus berisi tugas yang belum dikumpulkan, ketuntasan, dan nilai terbaru (DESIGN.md 5.3; tombol "Lihat nilai anak" menyusul di langkah 17 bersama halamannya), lalu materi, kuis sudah dari total, rata-rata nilai. Menu sidebar orang tua tetap Beranda saja; menu tugas dan nilai anak ditambah di langkah 17 bersama halamannya
+- [x] Pemilih anak (`?child=<id>`, hanya tampil bila anak lebih dari satu) dan ringkasan: kelas, blok fokus berisi tugas yang belum dikumpulkan, ketuntasan, dan nilai terbaru (DESIGN.md 5.3), lalu materi, kuis sudah dari total, rata-rata nilai. Menu sidebar orang tua saat itu masih Beranda saja (menu Tugas dan Nilai serta tombol "Lihat nilai anak" sudah ditambah di langkah 17)
 - [x] Keadaan kosong "Belum ada anak terhubung", memuat, dan galat, ditambah pesan untuk id anak yang tidak tertaut
 
 Uji: UJ-60, UJ-62, UJ-63, UJ-64.
@@ -461,7 +471,7 @@ Hasil: diuji di browser pada 1280, 390, dan 320 px dalam dua bahasa, tanpa geser
 Keputusan: KT-26 a), diputuskan pemilik proyek 13 Des 2026. Data yang sudah punya data belajar hanya bisa dinonaktifkan; hapus permanen hanya untuk data yang masih kosong.
 
 - [x] Ganti 19 relasi `onDelete: Cascade` dan 2 relasi `SetNull` (guru penilai pengumpulan, opsi jawaban kuis) menjadi `Restrict` (21 relasi: materi, tugas, dan kuis ke mapel, kelas, dan guru; pengumpulan ke siswa, tugas, kuis, dan guru penilai; jawaban kuis ke soal dan opsi; nilai ke siswa, mapel, tugas, kuis, dan guru; mapel ke kelas). `SetNull` tetap untuk guru pengampu mapel
-- [x] Aturan: data yang sudah punya turunan hanya bisa dinonaktifkan, dan hapus permanen dibalas 409. `isDeleteBlocked` (`src/lib/delete-guard.ts`) mengubah penolakan basis data menjadi 409; sudah dipasang sebagai jaring pengaman di hapus tugas dan kuis, dan akan dipakai API hapus admin di langkah 19 sampai 21
+- [x] Aturan: data yang sudah punya turunan hanya bisa dinonaktifkan, dan hapus permanen dibalas 409. `isDeleteBlocked` (`src/lib/delete-guard.ts`) mengubah penolakan basis data menjadi 409; sudah dipasang sebagai jaring pengaman di hapus tugas dan kuis, di API hapus kelas (langkah 19) dan mapel (langkah 20), dan akan dipakai API hapus akun di langkah 21
 - [x] Seed tetap jalan (urutan pengosongannya sudah dari anak ke induk)
 
 Hasil: diuji di basis data uji terpisah (`elearning_portal_b13`, dihapus setelah uji) dan di basis data lokal. Dengan skema lama, menghapus kelas VII-A ikut menghapus 2 nilai, 4 pengumpulan, 6 materi, dan 3 tugas; dengan skema baru basis data menolak (P2003) dan semua jumlah tetap. Hapus kelas VII-A, mapel IPA VII-A, akun `teacher1`, dan akun `student1` ditolak. Yang tetap bisa dihapus: kelas kosong, akun orang tua (tautan ke anak ikut hilang, akun anak tetap), siswa dan guru yang belum punya data (mapel yang diampu guru itu tetap ada tanpa guru). Seed dijalankan dua kali berturut-turut di basis data uji tanpa galat. API di server lokal: hapus tugas yang sudah dikumpulkan 409 `has_submissions`; tugas dan kuis baru bisa dihapus (200), soal kuis yang belum dikerjakan bisa diganti (200); kuis yang sudah mulai dikerjakan 409 `has_attempts`; tugas atau kuis yang dirujuk nilai tanpa pengumpulan 409, bukan 500, dan nilainya tetap ada. Data uji dihapus lagi. Kelas yang masih punya mapel juga ditolak (mapel ke kelas Restrict), jadi mapel yang masih kosong dihapus lebih dulu. Catatan: kelas yang berisi siswa tetapi belum punya mapel maupun konten masih bisa dihapus oleh basis data (relasi siswa-kelas M:N implisit Prisma selalu Cascade), jadi API hapus kelas di langkah 19 wajib menolaknya.
@@ -496,7 +506,7 @@ Hasil: diuji di browser pada 1280, 390, dan 320 px dalam dua bahasa, tanpa geser
 
 #### Langkah 21. `feat/admin-akun`
 
-Butuh: KT-18, KT-22, keputusan reset password.
+Butuh: KT-12, KT-18, KT-22, keputusan reset password.
 
 - [ ] Halaman `/admin/users` dengan tab Guru, Siswa, Orang tua
 - [ ] Tambah akun (password di-hash), email duplikat 409, field kosong 400, ubah akun, nonaktifkan akun, cari akun
@@ -512,6 +522,8 @@ Uji: UJ-05 s.d. UJ-10, UJ-44.
 Uji: UJ-11 s.d. UJ-13. Uji ujung ke ujung: admin membuat siswa dan orang tua, menautkan keduanya, lalu orang tua login dan melihat anaknya.
 
 #### Langkah 23. `feat/admin-statistik`
+
+Butuh: KT-15.
 
 - [ ] Angka ringkas di dashboard admin dari data nyata: jumlah guru, siswa, orang tua, kelas, mapel
 
@@ -534,9 +546,9 @@ Uji: UJ-20, UJ-21, UJ-45.
 
 Bisa dikerjakan kapan saja.
 
-- [ ] ESLint mengabaikan `.kilo/` (B26), lalu perbaiki 2 error `any` dan 10 warning yang tersisa
+- [ ] ESLint mengabaikan `.kilo/` (B26), supaya `npm run lint` tidak bergantung pada isi worktree lokal. `eslint src` sudah 0 error dan 0 warning sejak langkah 4
 - [ ] Tambah `.env.example`
-- [ ] Hapus sisa teks "sekolah dasar/elementary" di README dan komentar skema
+- [ ] Hapus sisa teks "elementary" di README (baris 3, 123, 229, 235). Komentar skema sudah dirapikan di langkah 4
 - [ ] Perbarui angka lint di AGENTS.md
 
 #### Langkah 27. `docs/hasil-uji-black-box`
@@ -553,6 +565,7 @@ Bisa dikerjakan kapan saja.
 |---|---|
 | 9 Des 2026 | KT-01 hanya pilihan ganda. KT-02 nilai maksimum kuis 100 tanpa bobot soal. KT-07 tingkat kelas hanya 7/8/9. KT-08 mapel dibuat per kelas. KT-10 refleksi materi dihapus. KT-16 sesi paling lama 8 jam dan status akun dicek setiap akses. Izin menjalankan `db:seed` (database hanya berisi data demo) |
 | 9 Des 2026 | KT-03 nilai disimpan bulat di `score`, 2 desimal di `Grade.percentage` dan itu yang ditampilkan. KT-04 kuis hanya sekali dikerjakan. KT-14 `Grade` untuk rekap, `Submission` untuk detail. KT-20 hitung mundur dan kirim otomatis, toleransi server 60 detik; jawaban tersimpan di server setiap dipilih dan dinilai bila waktu habis tanpa dikirim. KT-21 kuis yang sudah dikerjakan terkunci, hanya bisa dinonaktifkan |
+| 9 Des 2026 | KT-13 KKM dipakai, disimpan per mapel. Belum ada angka nasional (KKM/KKTP ditetapkan tiap sekolah), jadi semua mapel diisi 75 sebagai angka sementara sampai MTs Persis 1 Bogor memberi angka resmi. Nilai huruf A/B/C/D tidak dipakai |
 | 10 Des 2026 | Penilaian tugas: guru boleh mengubah nilai dan umpan balik yang sudah diberi (rekap ikut berubah). Umpan balik opsional, nilai wajib |
 | 10 Des 2026 | KT-05 tugas yang dikirim setelah tenggat tetap diterima dan ditandai Terlambat. KT-06 siswa boleh mengirim ulang (menimpa jawaban lama) selama tugas belum dinilai. KT-19 tugas Teks+Berkas cukup diisi salah satu; langkah 11 hanya teks, berkas menyusul di langkah 13 |
 | 11 Des 2026 | KT-09 berkas disimpan di Supabase Storage, satu bucket publik `berkas` untuk tugas dan materi. Untuk saat ini tanpa batas jenis dan ukuran dari portal (paket gratis Supabase membatasi 50 MB per berkas). Materi juga menerima PPT dan dokumen sejenis |
@@ -561,7 +574,7 @@ Bisa dikerjakan kapan saja.
 | 12 Des 2026 | KT-23 satu orang tua boleh terhubung ke banyak anak, dan satu anak boleh punya beberapa akun orang tua. Skema `ParentStudent` tidak berubah |
 | 12 Des 2026 | KT-25 nilai maksimal dan cara pengumpulan tetap bisa diubah setelah ada pengumpulan. Angka nilai yang sudah diberikan tetap dan persentasenya dihitung ulang; nilai maksimal tidak boleh di bawah nilai tertinggi yang sudah diberikan. Jawaban yang sudah masuk tetap sah. Tenggat yang dimundurkan menghapus tanda Terlambat, tenggat yang dimajukan tidak menambahnya |
 | 13 Des 2026 | KT-26 data induk (guru, siswa, kelas, mapel, tugas, kuis) yang sudah punya data belajar tidak bisa dihapus, hanya dinonaktifkan; hapus permanen hanya untuk data yang masih kosong. KT-27 guru pengampu mapel boleh kosong, admin mengubah KKM 0-100 di form mapel, nama mapel yang sama di kelas yang sama ditolak |
-| 9 Des 2026 | KT-13 KKM dipakai, disimpan per mapel. Belum ada angka nasional (KKM/KKTP ditetapkan tiap sekolah), jadi semua mapel diisi 75 sebagai angka sementara sampai MTs Persis 1 Bogor memberi angka resmi. Nilai huruf A/B/C/D tidak dipakai |
+| 13 Des 2026 | Halaman Nilai anak diberi pilihan mapel (`?mapel=`). Tidak diatur skripsi, ditambahkan atas persetujuan pemilik proyek (FR-ORT-04) |
 
 ### 7.2 Masih ditunggu
 
@@ -569,8 +582,13 @@ Semua punya opsi rekomendasi (lihat SRS Lampiran A). Ditulis di sini sesuai urut
 
 | Dibutuhkan sebelum | Keputusan |
 |---|---|
+| M4 Admin (langkah 21) | KT-18 kelas wajib saat buat siswa. KT-22 akun dibuat admin. KT-12 atribut profil (NIP, NIS/NISN, telepon) di form akun. Usulan baru: admin boleh mengganti password akun lain |
+| M4 Admin (langkah 23) | KT-15 angka ringkas di dashboard admin sebagai pengganti halaman analitik |
 | M5 Materi | Video materi lewat link saja (usulan, bagian dari KT-09) |
-| M4 Admin | KT-18 kelas wajib saat buat siswa. KT-22 akun dibuat admin. Usulan baru: admin boleh mengganti password akun lain |
+| M6 Uji (langkah 27) | KT-17 target kinerja, daftar browser, dan daftar OS untuk NFR-07, NFR-13, NFR-14 |
+| Kapan saja | KT-11 bahasa default Indonesia (sudah diterapkan sejak `feat/redesign-ui`, tinggal dikonfirmasi) |
+| Kapan saja | Sisa B3: menyeragamkan rujukan guru di skema (SRS 5.4 butir 6) dikerjakan di langkah 26 atau dicatat sebagai keterbatasan |
+| Kapan saja | Migrasi Prisma (`prisma migrate`) untuk kriteria NFR-11, atau tetap `db push` sesuai AGENTS.md Aturan 4 |
 | Kapan saja | B12: rotasi `NEXTAUTH_SECRET` dan password DB, lalu hapus `elearning-portal.zip` dari repo |
 
 ## 8. Hasil uji black box saat ini
@@ -604,6 +622,6 @@ Dari 79 skenario di SRS bagian 8:
   - UJ-69 s.d. 72: nilai sempurna, nilai pecahan 77,78, skor palsu dari klien diabaikan, opsi soal lain dihitung salah (langkah 6).
   - UJ-73 s.d. 76: kontrol akses halaman dan API.
   - UJ-77: orang tua ditolak di API.
-  - UJ-78, 79: logout dari dashboard mana pun, tombol Back setelah logout.
+  - UJ-78, 79: logout dari dashboard mana pun, tombol Back setelah logout (UJ-79 diuji ulang 14 Des 2026 di Chrome: Back setelah logout kembali ke halaman masuk dan sesi kosong).
 - **Lulus sebagian (2):** UJ-50 (berkas di atas 50 MB ditolak dengan pesan ukuran; `.exe` diterima karena jenis berkas tidak dibatasi, KT-09) dan UJ-32 (kuis tanpa soal ditolak 400 dan tidak tersimpan, tetapi pesan API berbahasa Inggris, bukan "Minimal satu soal").
 - **Belum bisa diuji (13):** UJ-05 s.d. 13, kelola akun, penempatan siswa, dan tautan orang tua oleh admin (langkah 21 dan 22); UJ-24, ubah dan hapus materi (langkah 24); UJ-20, 21, 45, materi video dan dokumen (langkah 25). Penyebabnya fitur belum ada.
