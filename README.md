@@ -73,6 +73,7 @@ docs/                    SRS, PRD, status fitur, dan diagram UML
 - [docs/SRS.md](docs/SRS.md): kebutuhan sistem, rancangan data, dan skenario uji
 - [docs/PRD.md](docs/PRD.md): prioritas dan milestone
 - [docs/STATUS-FITUR.md](docs/STATUS-FITUR.md): status terbaru tiap fitur dan bug
+- [docs/HASIL-UJI.md](docs/HASIL-UJI.md): hasil uji black box, kecepatan, dan kompatibilitas untuk Bab 4
 - [docs/diagram/](docs/diagram/): diagram UML untuk naskah skripsi
 - [DESIGN.md](DESIGN.md): arahan tampilan
 - [AGENTS.md](AGENTS.md): aturan kerja di repo ini
