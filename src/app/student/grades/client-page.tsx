@@ -6,13 +6,13 @@ import { Row, RowList } from '@/components/ui/rows'
 import { GradeScore } from '@/components/grade-score'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
-import { dayAndMonth, formatDate } from '@/lib/format'
+import { dayAndMonth, formatDate, formatScore } from '@/lib/format'
 import { groupGradesBySubject } from '@/lib/grade-groups'
 import { averagePercentage } from '@/lib/progress'
 import { useFetch } from '@/lib/use-fetch'
 import type { StudentGrade } from '@/types/api'
 
-/** Rata-rata persentase, dibulatkan (rumus yang sama dengan ringkasan orang tua). Dipakai untuk lead dan per mata pelajaran. */
+/** Rata-rata persentase, dua desimal (rumus yang sama dengan ringkasan orang tua). Dipakai untuk lead dan per mata pelajaran. */
 function averageOf(grades: StudentGrade[]) {
   return averagePercentage(grades) ?? 0
 }
@@ -31,7 +31,7 @@ export default function StudentGradesClient({ user }: { user: ShellUser }) {
     grades.length > 0
       ? fill(t.studentLead, {
           grades: grades.length === 1 ? t.countOne : fill(t.countMany, { n: grades.length }),
-          avg: averageOf(grades),
+          avg: formatScore(averageOf(grades), locale),
         })
       : t.studentSubtitle
 
@@ -56,7 +56,7 @@ export default function StudentGradesClient({ user }: { user: ShellUser }) {
                     {/* Dengan satu mapel, rata-ratanya sama dengan yang sudah disebut di lead. */}
                     {groups.length > 1 && (
                       <>
-                        {fill(t.subjectAverage, { avg: group.average })}
+                        {fill(t.subjectAverage, { avg: formatScore(group.average, locale) })}
                         <span aria-hidden="true"> · </span>
                       </>
                     )}

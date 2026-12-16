@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 27 (`docs/hasil-uji-black-box`, 16 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: `fix/temuan-uji` setelah langkah 27 (16 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -16,9 +16,9 @@ Arti status:
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
 | Kebutuhan fungsional (FR) | 30 | 0 | 0 | 0 | 30 |
-| Kebutuhan nonfungsional (NFR) | 11 | 7 | 0 | 0 | 18 |
+| Kebutuhan nonfungsional (NFR) | 12 | 6 | 0 | 0 | 18 |
 | Bug lama B1 s.d. B10 | 9 diperbaiki | 1 | 0 masih ada | | 10 |
-| Bug baru B11 s.d. B30 | 17 diperbaiki | 1 | 2 terbuka | | 20 |
+| Bug baru B11 s.d. B30 | 19 diperbaiki | 1 | 0 terbuka | | 20 |
 | Skenario uji black box (UJ) | 78 valid | 1 valid sebagian | | 0 belum diuji | 79 |
 
 Gambaran singkat:
@@ -33,7 +33,7 @@ Gambaran singkat:
 - **Admin (langkah 19 sampai 23):** halaman Kelas untuk menambah, mengubah, menonaktifkan, dan menghapus kelas VII, VIII, IX, halaman Mata pelajaran untuk mengelola mapel per kelas, menetapkan guru pengampu, dan mengatur KKM, dan halaman Akun pengguna untuk membuat, mengubah, mereset kata sandi, menonaktifkan, dan menghapus akun guru, siswa, dan orang tua, termasuk menempatkan dan memindah kelas siswa serta menghubungkan setiap orang tua dengan anaknya. Beranda admin menampilkan jumlah akun guru, siswa, dan orang tua, jumlah kelas, dan jumlah mapel langsung dari database (langkah 23).
 - **Kelola materi (langkah 24):** guru mengubah dan menghapus materi buatannya dari dialog materi; judul baru, status Draf, dan penghapusan langsung terlihat di halaman siswa.
 - **Materi dokumen, video, dan gambar (langkah 25):** guru mengunggah dokumen (PDF, PowerPoint, Word, dan lainnya) atau gambar, atau menempelkan tautan video. Siswa membuka dokumen di tab baru, memutar video YouTube langsung di dialog materi (tautan video lain dibuka di tab baru), dan melihat gambar langsung.
-- **Yang belum ada:** semua kebutuhan fungsional skripsi sudah selesai. Uji black box untuk Bab 4 sudah dijalankan di Chrome dan Firefox ([HASIL-UJI.md](HASIL-UJI.md)). Tinggal uji manual di Edge (Windows) dan Android, serta dua bug kecil B29 dan B30.
+- **Yang belum ada:** semua kebutuhan fungsional skripsi sudah selesai. Uji black box untuk Bab 4 sudah dijalankan di Chrome dan Firefox ([HASIL-UJI.md](HASIL-UJI.md)). Tinggal uji manual di Edge (Windows) dan Android.
 - **Validasi server:** materi, kuis, dan tugas sudah divalidasi zod (tugas sejak langkah 10, B7 selesai). Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
@@ -105,7 +105,7 @@ Gambaran singkat:
 | NFR-06 | Validasi masukan di server | **Selesai** | Semua endpoint yang menerima body divalidasi zod dengan pesan per field: POST materi; POST dan PATCH kuis; simpan jawaban dan kirim kuis; POST dan PATCH tugas, kirim tugas, alamat unggah berkas, dan nilai tugas; POST dan PATCH kelas, mapel, dan akun admin. Body bukan JSON 400. Teks berisi karakter NUL (B27) atau surrogate tunggal (B28) 400 |
 | NFR-07 | Waktu respons halaman dan API | **Selesai** | 50 pengguna bersamaan di build produksi lokal, jaringan 10 Mbps: halaman p95 1,48 detik (paling lama 2,74), API baca p95 0,30 detik. Situs live, satu pengguna: p95 1,09 detik |
 | NFR-08 | Waktu penilaian otomatis | **Selesai** | 30 pengiriman kuis 50 soal, sepuluh siswa bersamaan: p95 0,57 detik (build produksi lokal) |
-| NFR-09 | Antarmuka responsif | **Sebagian** | 24 halaman keempat role di 360, 390, 768, 1024, 1366, dan 1920 px tanpa geser mendatar. Target sentuh minimal 44 px, kecuali tautan kembali di halaman detail guru (B30) |
+| NFR-09 | Antarmuka responsif | **Selesai** | 24 halaman keempat role di 360, 390, 768, 1024, 1366, dan 1920 px tanpa geser mendatar, semua target sentuh minimal 44 px |
 | NFR-10 | Dwibahasa menyeluruh | **Selesai** (halaman yang ada) | Lihat FR-UMM-01 |
 | NFR-11 | Kode rapi dan terketik | **Sebagian** | `tsc`: 0 error. `eslint src`: 0 error, 0 warning. `npm run lint` lulus dan tidak lagi memeriksa `.kilo/` (B26). Perubahan schema tetap lewat `prisma db push`, tanpa folder migrasi (diputuskan 16 Des 2026, dicatat sebagai keterbatasan) |
 | NFR-12 | Integritas data nilai | **Selesai** | Kirim kuis dalam satu transaksi dengan constraint unik (`studentId`, `quizId`). Lima kiriman bersamaan: satu tersimpan, empat 409 |
@@ -155,8 +155,8 @@ Gambaran singkat:
 | B26 | Rendah | **Diperbaiki** (`chore/rapikan-repo`). `npm run lint` ikut memeriksa `.kilo/worktrees`, sehingga bisa gagal karena salinan repo di sana. Kini `.kilo/` diabaikan | `eslint.config.mjs` |
 | B27 | Sedang | **Diperbaiki** (`fix/materi-nul`). Teks berisi karakter NUL (`\u0000`) di judul, deskripsi, isi, atau URL materi, serta `subjectId` berisi NUL di POST materi, kuis, dan tugas, berakhir 500 karena PostgreSQL menolaknya. Kini teks seperti itu ditolak 400 dengan nama field (pemeriksaan bersama di `src/lib/schemas/text.ts`), dan `subjectId` yang bukan UUID dijawab 403 tanpa menyentuh basis data (`findWritableSubject`). Teks tugas berisi NUL ditolak 400 sejak langkah 10 | `src/lib/schemas/material.ts`, `src/lib/ownership.ts` |
 | B28 | Rendah | **Diperbaiki** (`fix/validasi-teks-kuis`). Teks berisi surrogate UTF-16 tunggal (potongan emoji yang rusak, mis. `\ud800`) di judul, deskripsi, soal, dan pilihan kuis; judul, deskripsi, instruksi, dan alamat lampiran tugas; jawaban teks siswa; serta umpan balik guru berakhir 500 karena Prisma menolaknya. Kini ditolak 400 dengan nama field, sama seperti materi, kelas, mapel, dan akun yang sudah lebih dulu memakai `isWellFormedText`. Emoji utuh tetap diterima | `src/lib/schemas/quiz.ts`, `src/lib/schemas/assignment.ts` |
-| B29 | Rendah | **Terbuka**. Beranda guru masih menulis "Form penilaian belum tersedia. Jumlah per tugas ada di daftar tugas.", padahal penilaian sudah ada sejak langkah 12 | `focusNote` di `src/lib/dictionaries/id.ts` dan `en.ts`, dipakai di `src/app/dashboard/teacher/client-page.tsx` |
-| B30 | Rendah | **Terbuka**. Tautan kembali "Semua tugas" dan "Semua kuis" tingginya 20 px, di bawah target sentuh 44 px | `src/app/teacher/assignments/[id]`, `src/app/teacher/quizzes/[id]` |
+| B29 | Rendah | **Diperbaiki** (`fix/temuan-uji`). Beranda guru masih menulis "Form penilaian belum tersedia", padahal penilaian sudah ada sejak langkah 12. Teksnya kini menjelaskan cara memberi nilai | `focusNote` di `src/lib/dictionaries/id.ts` dan `en.ts` |
+| B30 | Rendah | **Diperbaiki** (`fix/temuan-uji`). Tautan kembali "Semua tugas" dan "Semua kuis" tingginya 20 px, di bawah target sentuh 44 px. Kini 44 px | `src/app/teacher/assignments/[id]`, `src/app/teacher/quizzes/[id]` |
 
 ## 5. Yang sedang berjalan
 
@@ -194,7 +194,8 @@ Gambaran singkat:
 | Materi dokumen, video, dan gambar | `feat/materi-video-dokumen` | **Selesai**, di-merge lewat PR #30 |
 | Teks kuis dan tugas berisi karakter rusak tidak lagi 500 (B28) | `fix/validasi-teks-kuis` | **Selesai**, di-merge lewat PR #31 |
 | Merapikan repo: ESLint, `.env.example`, README, hapus zip lama | `chore/rapikan-repo` | **Selesai**, di-merge lewat PR #32 |
-| Hasil uji black box, kecepatan, dan kompatibilitas untuk Bab 4 | `docs/hasil-uji-black-box` | **Selesai**, PR #33. Uji manual Edge dan Android menyusul |
+| Hasil uji black box, kecepatan, dan kompatibilitas untuk Bab 4 | `docs/hasil-uji-black-box` | **Selesai**, di-merge lewat PR #33. Uji manual Edge dan Android menyusul |
+| Temuan uji: teks Beranda guru (B29), tautan kembali (B30), rata-rata nilai dua desimal | `fix/temuan-uji` | **Selesai**, PR #34 |
 
 ## 6. Rencana kerja
 
@@ -625,14 +626,14 @@ Bisa dikerjakan kapan saja.
 | 14 Des 2026 | KT-15 b) halaman analitik admin tidak dibuat. Penggantinya angka ringkas di Beranda admin dari database: jumlah akun guru, siswa, dan orang tua, jumlah kelas, dan jumlah mapel, masing-masing dengan jumlah nonaktif |
 | 16 Des 2026 | KT-11 a) bahasa awal Indonesia. Perubahan schema tetap memakai `prisma db push` tanpa folder migrasi (keterbatasan NFR-11). `elearning-portal.zip` dihapus dari `master` (B12) |
 | 16 Des 2026 | KT-17 halaman utama tampil paling lama 3 detik pada koneksi biasa. Browser: Chrome, Firefox, dan Edge versi terbaru. Sistem operasi: Windows 10/11 dan Android. Safari dan macOS tidak termasuk |
+| 16 Des 2026 | Rata-rata nilai di halaman siswa dan orang tua ditampilkan paling banyak dua desimal (83,33), sama seperti nilainya (KT-03). Sebelumnya dibulatkan |
 
 ### 7.2 Masih ditunggu
 
-Dua hal ini menunggu pemilik repo. Keduanya tidak menghalangi langkah mana pun.
+Satu hal ini menunggu pemilik repo.
 
 | Dibutuhkan sebelum | Keputusan |
 |---|---|
-| Kapan saja | Rata-rata nilai di halaman siswa dan orang tua: tetap dibulatkan (83) atau dua desimal (83,33) |
 | Kapan saja | B12: pastikan `NEXTAUTH_SECRET` di Vercel bukan nilai lama dari `elearning-portal.zip` |
 
 ## 8. Hasil uji black box saat ini

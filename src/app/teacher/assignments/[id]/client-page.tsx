@@ -298,7 +298,10 @@ export default function AssignmentSubmissionsClient({ user, assignmentId }: { us
   return (
     <AppShell user={user}>
       <p className="pt-8 sm:pt-12">
-        <Link href="/teacher/assignments" className="link text-base font-medium text-ink">
+        <Link
+          href="/teacher/assignments"
+          className="link relative z-10 -my-2.5 inline-flex min-h-11 items-center text-base font-medium text-ink"
+        >
           {t.submissionsBack}
         </Link>
       </p>

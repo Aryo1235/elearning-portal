@@ -155,7 +155,10 @@ export default function QuizResultsClient({ user, quizId }: { user: ShellUser; q
   return (
     <AppShell user={user}>
       <p className="pt-8 sm:pt-12">
-        <Link href="/teacher/quizzes" className="link text-base font-medium text-ink">
+        <Link
+          href="/teacher/quizzes"
+          className="link relative z-10 -my-2.5 inline-flex min-h-11 items-center text-base font-medium text-ink"
+        >
           {t.resultsBack}
         </Link>
       </p>

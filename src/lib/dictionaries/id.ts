@@ -120,7 +120,7 @@ export const id: Dictionary = {
     focusLabel: "Pengumpulan belum dinilai",
     focusUnit: "pengumpulan",
     focusTitle: "Menunggu nilai di {m} tugas",
-    focusNote: "Form penilaian belum tersedia. Jumlah per tugas ada di daftar tugas.",
+    focusNote: "Pilih tugas di daftar tugas untuk membaca jawaban dan memberi nilai.",
     focusEmpty: "Tidak ada pengumpulan yang menunggu nilai.",
     openAssignments: "Buka daftar tugas",
     toGrade: "Menunggu dinilai",

@@ -118,7 +118,7 @@ export const en = {
     focusLabel: "Submissions not graded",
     focusUnit: "ungraded",
     focusTitle: "Assignments with ungraded work: {m}",
-    focusNote: "The grading form is not available yet. The assignment list shows the count per assignment.",
+    focusNote: "Choose an assignment from the list to read the answers and give grades.",
     focusEmpty: "No submissions are waiting for a grade.",
     openAssignments: "Open assignment list",
     toGrade: "Waiting for grades",

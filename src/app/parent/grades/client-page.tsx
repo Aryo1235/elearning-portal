@@ -9,7 +9,7 @@ import { MonoDate } from '@/components/ui/mono-date'
 import { Row, RowList } from '@/components/ui/rows'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
-import { dayAndMonth, formatDate } from '@/lib/format'
+import { dayAndMonth, formatDate, formatScore } from '@/lib/format'
 import { groupGradesBySubject } from '@/lib/grade-groups'
 import { averagePercentage } from '@/lib/progress'
 import { useFetch } from '@/lib/use-fetch'
@@ -40,7 +40,7 @@ export default function ParentGradesClient({
 }
 
 function ChildGradeList({ child, picker, subject }: { child: ParentChild; picker: ReactNode; subject?: string }) {
-  const { dict } = useLanguage()
+  const { dict, locale } = useLanguage()
   const t = dict.parentGrades
   const identity = useChildIdentity()
   const { data, loading, error, reload } = useFetch<ChildGrades>(`/api/parent/children/${child.id}/grades`)
@@ -57,7 +57,7 @@ function ChildGradeList({ child, picker, subject }: { child: ParentChild; picker
       ? fill(t.leadSummary, {
           child: childLabel,
           grades: grades.length === 1 ? dict.grades.countOne : fill(dict.grades.countMany, { n: grades.length }),
-          avg: averagePercentage(grades) ?? 0,
+          avg: formatScore(averagePercentage(grades) ?? 0, locale),
         })
       : fill(t.leadLoading, { child: childLabel })
 
@@ -98,7 +98,7 @@ function ChildGradeList({ child, picker, subject }: { child: ParentChild; picker
                       {/* Dengan satu mapel, rata-ratanya sama dengan yang sudah disebut di lead. */}
                       {groups.length > 1 && (
                         <>
-                          {fill(dict.grades.subjectAverage, { avg: group.average })}
+                          {fill(dict.grades.subjectAverage, { avg: formatScore(group.average, locale) })}
                           <span aria-hidden="true"> · </span>
                         </>
                       )}
