@@ -17,7 +17,7 @@ Stack: Next.js 16 (App Router), TypeScript, Tailwind CSS v4, PostgreSQL 16, Pris
 ```bash
 docker compose up -d        # PostgreSQL di localhost:5433 (bukan 5432)
 npm install                 # otomatis menjalankan prisma generate
-npx prisma db push          # samakan schema ke database
+npm run db:deploy           # terapkan prisma/migrations ke database
 npm run db:seed             # PERINGATAN: menghapus semua data lalu mengisi data demo
 npm run dev                 # http://localhost:3000
 ```
@@ -89,10 +89,11 @@ Jalankan semua langkah ini, berurutan:
 
 ## Aturan 4: Database
 
-- Belum ada folder migrasi. Perubahan schema diterapkan dengan `npx prisma db push`, lalu `npx prisma generate` jika perlu.
+- Perubahan schema lewat migrasi: ubah `prisma/schema.prisma`, jalankan `npm run db:migrate -- --name <nama>`, periksa SQL di `prisma/migrations`, lalu commit bersama kodenya. Jangan memakai `prisma db push`; perubahannya tidak tercatat. Database lain (termasuk Supabase) memakai `npm run db:deploy`.
+- Database yang dulu dibuat dengan `db push` ditandai sekali saja: `npx prisma migrate resolve --applied 0_init`.
 - Jika schema berubah, perbarui juga `src/lib/seed.ts` supaya seed tetap jalan, lalu uji `npm run db:seed`.
 - `npm run db:seed` menghapus semua data. Jangan jalankan jika user sedang memakai data yang tidak boleh hilang; tanya dulu.
-- Sebelum `db push` atau `db:seed`, pastikan database tujuannya. `DATABASE_URL` yang terpasang di terminal (misalnya dari proyek lain) mengalahkan isi `.env`; lepas dulu dengan `unset DATABASE_URL`.
+- Sebelum `db:migrate`, `db:deploy`, atau `db:seed`, pastikan database tujuannya. `DATABASE_URL` yang terpasang di terminal (misalnya dari proyek lain) mengalahkan isi `.env`; lepas dulu dengan `unset DATABASE_URL`.
 - Jangan commit `.env` atau rahasia apa pun.
 
 ## Aturan 5: Tampilan (UI)

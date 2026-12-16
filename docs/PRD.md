@@ -222,7 +222,7 @@ Format: *Sebagai <role>, saya ingin <aksi>, agar <manfaat>.* Setiap story meruju
 
 ## 7. Cakupan Fitur, Prioritas, dan Status
 
-Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `d87475b` ditambah `feat/batasi-jenis-berkas` (16 Des 2026).
+Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `d87475b` ditambah `feat/batasi-jenis-berkas` dan `fix/nfr-tersisa` (17 Des 2026).
 
 Pemetaan ke skala prioritas SRS (Bagian 3):
 
@@ -442,7 +442,7 @@ Metrik dampak di sekolah, seperti waktu rekap nilai guru atau tingkat ketepatan 
 | No | Risiko | Dampak | Mitigasi |
 |---|---|---|---|
 | R1 | Waktu pengerjaan tidak cukup untuk menutup semua gap sebelum sidang | Fitur inti skripsi tidak bisa didemokan | Kerjakan berurutan M1-M6. M1 dan M2 diprioritaskan karena paling banyak dibahas di skripsi |
-| R2 | Perubahan schema dengan `prisma db push` tanpa folder migrasi bisa menghapus data | Data uji hilang | Data cukup diisi ulang lewat `npm run db:seed`. Pertimbangkan `prisma migrate` sebelum data nyata dipakai |
+| R2 | Perubahan schema bisa menghapus data | Data hilang | Perubahan schema lewat `prisma migrate` (sejak `fix/nfr-tersisa`), sehingga SQL-nya bisa diperiksa sebelum diterapkan. Data demo bisa diisi ulang lewat `npm run db:seed` |
 | R3 | Isi skripsi (Bab 3/4, diagram, LRS) berbeda dengan kode akhir | Penguji menemukan ketidaksesuaian | Bekukan schema setelah M1-M4, lalu sesuaikan ERD/LRS dan kamus data. Tambahkan tabel jawaban siswa ke LRS |
 | R4 | Role dan status akun disimpan di JWT selama 30 hari | Akun yang dinonaktifkan Admin masih bisa dipakai sampai token kedaluwarsa | **Ditangani** di `fix/sesi-isactive`: sesi maksimal 8 jam, `isActive` dan role dicek ke basis data setiap sesi dibaca |
 | R5 | Pengumpulan ganda (tidak ada unique constraint di `Submission`) | Nilai ganda di rekap | **Ditangani**: unik (`studentId`, `quizId`) di `feat/validasi-kuis-server` (KT-04) dan unik (`studentId`, `assignmentId`) di `feat/pengumpulan-tugas-teks` (KT-06) |
@@ -511,7 +511,7 @@ docker compose up -d
 npm install
 
 # 3. Terapkan schema ke basis data
-npx prisma db push
+npm run db:deploy
 
 # 4. Isi data demo (menghapus semua data lalu mengisi ulang)
 npm run db:seed
