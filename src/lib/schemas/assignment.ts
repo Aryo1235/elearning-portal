@@ -1,15 +1,23 @@
 import { z } from 'zod'
 import { ASSIGNMENT_LIMITS } from '@/lib/schemas/limits'
-import { NO_NUL_MESSAGE, hasNoNul } from '@/lib/schemas/text'
+import { NO_NUL_MESSAGE, hasNoNul, isWellFormedText } from '@/lib/schemas/text'
 
 /** null dan string kosong dari form diperlakukan sama dengan tidak diisi. */
 const blankToUndefined = (value: unknown) =>
   value === null || (typeof value === 'string' && value.trim() === '') ? undefined : value
 
 const optionalText = (max: number) =>
-  z.preprocess(blankToUndefined, z.string().trim().max(max).refine(hasNoNul, NO_NUL_MESSAGE).optional())
+  z.preprocess(
+    blankToUndefined,
+    z.string().trim().max(max).refine(hasNoNul, NO_NUL_MESSAGE).refine(isWellFormedText, NO_NUL_MESSAGE).optional(),
+  )
 
-const filePathSchema = z.string({ error: 'File path must be text' }).min(1).max(500).refine(hasNoNul, NO_NUL_MESSAGE)
+const filePathSchema = z
+  .string({ error: 'File path must be text' })
+  .min(1)
+  .max(500)
+  .refine(hasNoNul, NO_NUL_MESSAGE)
+  .refine(isWellFormedText, NO_NUL_MESSAGE)
 
 const INVALID_DEADLINE = 'Deadline must be a date and time with a time zone'
 
@@ -19,6 +27,7 @@ const titleSchema = z
   .min(1, 'Title is required')
   .max(ASSIGNMENT_LIMITS.title)
   .refine(hasNoNul, NO_NUL_MESSAGE)
+  .refine(isWellFormedText, NO_NUL_MESSAGE)
 
 const maxScoreSchema = z.coerce
   .number({ error: 'Max score must be a number' })
@@ -63,7 +72,12 @@ const blankToNull = (value: unknown) => (typeof value === 'string' && value.trim
 
 /** Tidak dikirim berarti tetap, kosong atau null berarti dihapus. */
 const clearableText = (max: number) =>
-  z.preprocess(blankToNull, z.string().trim().max(max).refine(hasNoNul, NO_NUL_MESSAGE).nullable()).optional()
+  z
+    .preprocess(
+      blankToNull,
+      z.string().trim().max(max).refine(hasNoNul, NO_NUL_MESSAGE).refine(isWellFormedText, NO_NUL_MESSAGE).nullable(),
+    )
+    .optional()
 
 /**
  * Ubah tugas (FR-GRU-03 d, FR-GRU-04 e). Semua field opsional. Aturan yang bergantung pada data tersimpan

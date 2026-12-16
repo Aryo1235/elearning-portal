@@ -1,12 +1,12 @@
 import { z } from 'zod'
 import { QUIZ_LIMITS } from '@/lib/schemas/limits'
-import { NO_NUL_MESSAGE, hasNoNul } from '@/lib/schemas/text'
+import { NO_NUL_MESSAGE, hasNoNul, isWellFormedText } from '@/lib/schemas/text'
 
 /** null dan string kosong dari form diperlakukan sama dengan tidak diisi. */
 const blankToUndefined = (value: unknown) =>
   value === null || (typeof value === 'string' && value.trim() === '') ? undefined : value
 
-/** Teks wajib yang dipangkas. Karakter NUL ditolak (lihat `schemas/text.ts`). */
+/** Teks wajib yang dipangkas. Karakter NUL dan surrogate tunggal ditolak (lihat `schemas/text.ts`). */
 const requiredText = (max: number, message: string) =>
   z
     .string({ error: message })
@@ -14,6 +14,7 @@ const requiredText = (max: number, message: string) =>
     .min(1, message)
     .max(max)
     .refine(hasNoNul, NO_NUL_MESSAGE)
+    .refine(isWellFormedText, NO_NUL_MESSAGE)
 
 const answerSchema = z.object({
   answerText: requiredText(QUIZ_LIMITS.answerText, 'Option text is required'),
@@ -48,6 +49,7 @@ const descriptionSchema = z
   .trim()
   .max(QUIZ_LIMITS.description)
   .refine(hasNoNul, NO_NUL_MESSAGE)
+  .refine(isWellFormedText, NO_NUL_MESSAGE)
 
 const timeLimitSchema = z.coerce
   .number({ error: 'Time limit must be a number of minutes' })

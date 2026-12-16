@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 25 (`feat/materi-video-dokumen`, PR #30, 16 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: langkah 25 (`feat/materi-video-dokumen`, PR #30) dan perbaikan B28 (`fix/validasi-teks-kuis`, PR #31), 16 Des 2026. Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -18,7 +18,7 @@ Arti status:
 | Kebutuhan fungsional (FR) | 30 | 0 | 0 | 0 | 30 |
 | Kebutuhan nonfungsional (NFR) | 9 | 6 | 0 | 3 | 18 |
 | Bug lama B1 s.d. B10 | 9 diperbaiki | 1 | 0 masih ada | | 10 |
-| Bug baru B11 s.d. B27 | 15 diperbaiki | | 2 terbuka | | 17 |
+| Bug baru B11 s.d. B28 | 16 diperbaiki | | 2 terbuka | | 18 |
 | Skenario uji black box (UJ) | 77 lulus | 2 lulus sebagian | | 0 belum bisa diuji | 79 |
 
 Gambaran singkat:
@@ -102,7 +102,7 @@ Gambaran singkat:
 | NFR-03 | Sesi terbatas, status akun dicek ulang | **Selesai** | Sesi paling lama 8 jam sejak login (KT-16). Status dan role akun dicek ke database setiap kali sesi dibaca: akun yang dinonaktifkan atau diubah role-nya langsung kehilangan akses. Sejak langkah 21 sesi juga berakhir bila admin mereset kata sandi akun itu |
 | NFR-04 | Rahasia tidak masuk repositori | **Sebagian** | `.env` aman, **tetapi `elearning-portal.zip` di repo berisi `.env`** (B12). Belum ada `.env.example` |
 | NFR-05 | Kunci jawaban aman, penilaian di server | **Selesai** | Kunci tidak pernah dikirim ke siswa (daftar, mulai, kirim). Nilai dihitung di server; `score` dari klien diabaikan |
-| NFR-06 | Validasi masukan di server | **Selesai** | Semua endpoint yang menerima body divalidasi zod dengan pesan per field: POST materi; POST dan PATCH kuis; simpan jawaban dan kirim kuis; POST dan PATCH tugas, kirim tugas, alamat unggah berkas, dan nilai tugas; POST dan PATCH kelas, mapel, dan akun admin. Body bukan JSON 400. Teks berisi karakter NUL 400 (B27) |
+| NFR-06 | Validasi masukan di server | **Selesai** | Semua endpoint yang menerima body divalidasi zod dengan pesan per field: POST materi; POST dan PATCH kuis; simpan jawaban dan kirim kuis; POST dan PATCH tugas, kirim tugas, alamat unggah berkas, dan nilai tugas; POST dan PATCH kelas, mapel, dan akun admin. Body bukan JSON 400. Teks berisi karakter NUL (B27) atau surrogate tunggal (B28) 400 |
 | NFR-07 | Waktu respons halaman dan API | **Belum** | Belum diukur |
 | NFR-08 | Waktu penilaian otomatis | **Selesai** | Kuis 50 soal: kirim sampai respons nilai 0,09 detik (build produksi lokal) |
 | NFR-09 | Antarmuka responsif | **Sebagian** | Lulus di 320 s.d. 1440 px untuk halaman yang ada, termasuk dashboard orang tua, beranda admin, dan halaman kelas, mapel, dan akun admin (`/admin/classes`, `/admin/subjects`, `/admin/users`). Lebar 1920 px belum diuji |
@@ -154,6 +154,7 @@ Gambaran singkat:
 | B25 | Rendah | **Diperbaiki** (`chore/seed-mts`). `prisma.config.ts` merujuk `prisma/seed.ts` yang tidak ada | `prisma.config.ts:10` |
 | B26 | Rendah | `npm run lint` ikut memeriksa `.kilo/worktrees` karena konfigurasi ESLint tidak mengabaikannya. Per 14 Des 2026 lint lulus (0 masalah) karena salinan di sana sama dengan `master`, tetapi bisa gagal lagi bila salinan itu tertinggal | konfigurasi ESLint |
 | B27 | Sedang | **Diperbaiki** (`fix/materi-nul`). Teks berisi karakter NUL (`\u0000`) di judul, deskripsi, isi, atau URL materi, serta `subjectId` berisi NUL di POST materi, kuis, dan tugas, berakhir 500 karena PostgreSQL menolaknya. Kini teks seperti itu ditolak 400 dengan nama field (pemeriksaan bersama di `src/lib/schemas/text.ts`), dan `subjectId` yang bukan UUID dijawab 403 tanpa menyentuh basis data (`findWritableSubject`). Teks tugas berisi NUL ditolak 400 sejak langkah 10 | `src/lib/schemas/material.ts`, `src/lib/ownership.ts` |
+| B28 | Rendah | **Diperbaiki** (`fix/validasi-teks-kuis`). Teks berisi surrogate UTF-16 tunggal (potongan emoji yang rusak, mis. `\ud800`) di judul, deskripsi, soal, dan pilihan kuis; judul, deskripsi, instruksi, dan alamat lampiran tugas; jawaban teks siswa; serta umpan balik guru berakhir 500 karena Prisma menolaknya. Kini ditolak 400 dengan nama field, sama seperti materi, kelas, mapel, dan akun yang sudah lebih dulu memakai `isWellFormedText`. Emoji utuh tetap diterima | `src/lib/schemas/quiz.ts`, `src/lib/schemas/assignment.ts` |
 
 ## 5. Yang sedang berjalan
 
@@ -189,6 +190,7 @@ Gambaran singkat:
 | Angka ringkas di Beranda admin: jumlah akun per role, kelas, dan mapel | `feat/admin-statistik` | **Selesai**, di-merge lewat PR #28 |
 | Ubah dan hapus materi oleh guru pembuatnya | `feat/materi-edit-hapus` | **Selesai**, di-merge lewat PR #29 |
 | Materi dokumen, video, dan gambar | `feat/materi-video-dokumen` | **Selesai**, di-merge lewat PR #30 |
+| Teks kuis dan tugas berisi karakter rusak tidak lagi 500 (B28) | `fix/validasi-teks-kuis` | **Selesai**, PR #31 |
 
 ## 6. Rencana kerja
 

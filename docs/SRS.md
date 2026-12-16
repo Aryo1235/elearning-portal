@@ -1320,4 +1320,4 @@ Catatan untuk PRD: tabel pertanyaan terbuka di PRD Bagian 11.3 memuat KT-01 s.d.
 | B14 | **Diperbaiki** (`fix/api-foundation`). Dulu: role salah dijawab 401, bukan 403 | `src/lib/api-guard.ts` |
 | B19 | **Diperbaiki** (`fix/api-foundation`). Dulu: mapel atau kelas nonaktif tetap muncul di form guru | `src/app/api/teacher/data/route.ts` |
 
-B11 s.d. B27 lainnya (ditemukan setelah dokumen ini pertama ditulis) dicatat di STATUS-FITUR.md bagian 4.2.
+B11 s.d. B28 lainnya (ditemukan setelah dokumen ini pertama ditulis) dicatat di STATUS-FITUR.md bagian 4.2.
