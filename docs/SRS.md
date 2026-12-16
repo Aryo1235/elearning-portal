@@ -4,7 +4,7 @@
 | Atribut | Isi |
 |---|---|
 | Versi dokumen | 1.0 |
-| Tanggal | 8 Desember 2026, pembaruan terakhir 14 Desember 2026 (langkah 24, `feat/materi-edit-hapus`) |
+| Tanggal | 8 Desember 2026, pembaruan terakhir 16 Desember 2026 (langkah 25, `feat/materi-video-dokumen`) |
 | Status | Draf untuk ditinjau |
 | Acuan format | Adaptasi IEEE 830-1998 dan ISO/IEC/IEEE 29148:2018 |
 | Dasar penyusunan | Naskah skripsi (Prodi Teknologi Informasi, Universitas Bina Sarana Informatika, 2026) dan kode sumber repositori `elearning-portal` per tanggal dokumen |
@@ -178,7 +178,7 @@ Versi yang dipakai kode saat ini (`package.json`): Next.js 16.1.1, React 19.2.3,
 2. Akun pengguna dibuat oleh Admin; tidak ada pendaftaran mandiri (KT-22 a, diputuskan 14 Des 2026).
 3. Satu siswa berada di tepat satu kelas aktif per tahun ajaran, walaupun skema mengizinkan relasi banyak-ke-banyak (KT-07 a). Memindah siswa di halaman akun admin mengganti seluruh kelasnya dengan satu kelas baru (KT-28).
 4. Satu orang tua dapat terhubung ke lebih dari satu anak, dan satu anak dapat memiliki lebih dari satu akun orang tua. Skema `ParentStudent` mendukung hal ini. Diputuskan 12 Des 2026 (KT-23 a). Akun orang tua boleh dibuat tanpa anak lalu dihubungkan kemudian, dan siswa nonaktif juga boleh dihubungkan (KT-29, diputuskan 14 Des 2026).
-5. Materi video disediakan sebagai tautan (misalnya YouTube) atau berkas unggahan. Berkas disimpan di Supabase Storage (KT-09 b, diputuskan 11 Des 2026).
+5. Materi video disediakan sebagai tautan (misalnya YouTube), bukan berkas unggahan. Dokumen dan gambar materi diunggah ke Supabase Storage (KT-09, diputuskan 11 dan 14 Des 2026).
 6. Ketersediaan sistem bergantung pada koneksi internet pengguna dan server.
 
 ---
@@ -189,7 +189,7 @@ Keterangan kolom:
 
 - **Prioritas**: Wajib (harus ada agar tujuan skripsi tercapai), Penting (diperlukan agar sistem layak dipakai), Opsional. Padanan dengan skala MoSCoW di PRD: Wajib = M (Must), Penting = S (Should), Opsional = C (Could).
 - **Sumber**: rujukan utama setiap FR adalah daftar kebutuhan fungsional skripsi Bab 3.2.2 butir 1 (a = Admin, b = Guru, c = Siswa, d = Orang Tua; angka = nomor butir). Bab lain dicantumkan sebagai rujukan pendukung.
-- **Status**: Selesai, Sebagian, atau Belum, berdasarkan pemeriksaan kode sampai langkah 24 (`feat/materi-edit-hapus`, PR #29, 14 Des 2026). Kode cacat B1 sampai B10 dijelaskan di Lampiran B, ditambah B13, B14, dan B19 yang juga dirujuk dokumen ini. Daftar lengkap B11 ke atas ada di STATUS-FITUR.md bagian 4.2.
+- **Status**: Selesai, Sebagian, atau Belum, berdasarkan pemeriksaan kode sampai langkah 25 (`feat/materi-video-dokumen`, PR #30, 16 Des 2026). Kode cacat B1 sampai B10 dijelaskan di Lampiran B, ditambah B13, B14, dan B19 yang juga dirujuk dokumen ini. Daftar lengkap B11 ke atas ada di STATUS-FITUR.md bagian 4.2.
 
 ### 3.1 Admin
 
@@ -297,7 +297,7 @@ Keterangan kolom:
 | Prakondisi | Guru login; guru menjadi pengampu minimal satu mapel |
 | Alur utama | 1) Buka `/teacher/materials`. 2) Klik tambah materi. 3) Pilih mapel dan kelas (hanya yang diampu), isi judul, deskripsi, jenis materi; unggah berkas, isi URL video, atau tulis teks. 4) Pilih status. 5) Simpan |
 | Kriteria penerimaan | a) Materi Terbit tampil di halaman siswa kelas tujuan; materi Draf tidak tampil. b) Judul, mapel, kelas wajib. c) Guru tidak dapat membuat materi untuk mapel yang tidak diampunya (403). d) Materi dapat diubah dan dihapus oleh pembuatnya. e) Berkas dokumen dan video dapat dibuka siswa |
-| Status | **Sebagian**. Daftar, dialog lihat, dan buat materi berfungsi (`src/app/teacher/materials/client-page.tsx`, GET/POST `/api/materials`). B1 diperbaiki di `fix/api-foundation`: kepemilikan dicek lewat `findWritableSubject` (`src/lib/ownership.ts`), kelas diambil dari mapel, masukan divalidasi zod (`src/lib/schemas/material.ts`), dan `fileUrl` hanya menerima http/https. Ubah dan hapus materi oleh pembuatnya (kriteria d) selesai di `feat/materi-edit-hapus`: PATCH dan DELETE `/api/materials/[id]` (guru lain 403) dan tombol Ubah materi dan Hapus materi di dialog materi guru; mapel dan kelas tidak bisa dipindah. Belum ada unggah berkas dan input URL di form (B2 sebagian, langkah 25). Halaman dijaga `requireTeacher()` di server (B6 diperbaiki) |
+| Status | **Selesai** (`fix/api-foundation`, `feat/materi-edit-hapus`, `feat/materi-video-dokumen`). Daftar, dialog lihat, buat, ubah, dan hapus materi berfungsi (`src/app/teacher/materials/client-page.tsx`, `/api/materials`, `/api/materials/[id]`); kepemilikan mapel dicek di server (`src/lib/ownership.ts`) dan masukan divalidasi zod (`src/lib/schemas/material.ts`). Sejak `feat/materi-video-dokumen` (KT-09, 14 Des 2026) jenis materi menentukan isiannya: Teks tanpa berkas, Video berupa tautan http/https, Dokumen (PDF, PowerPoint, Word, dan lainnya) dan Gambar berupa berkas yang diunggah langsung ke Supabase Storage lewat `/api/materials/upload`, paling besar 50 MB. Aturan itu diperiksa di server (`planMaterialFile`, `src/lib/materials.ts`), dan berkas hanya diterima dari folder `materi/<id guru>/` milik pengirim. Berkas lama yang diganti, dilepas, atau materinya dihapus ikut dihapus dari penyimpanan, hanya bila berada di folder materi guru itu dan tidak dipakai materi lain. Halaman dijaga `requireTeacher()` di server (B6 diperbaiki) |
 
 #### FR-GRU-03 Buat dan Kelola Tugas
 
@@ -403,7 +403,7 @@ Keterangan kolom:
 | Prakondisi | Siswa login dan terdaftar di kelas |
 | Alur utama | 1) Buka `/student/materials`. 2) Pilih materi. 3) Sistem menampilkan isi teks, tautan dokumen, atau pemutar video |
 | Kriteria penerimaan | a) Hanya materi Terbit dan aktif dari kelas siswa yang tampil. b) Materi Draf dan materi kelas lain tidak tampil. c) Dokumen dapat dibuka/diunduh. d) Video dapat diputar di halaman atau dibuka di tautannya |
-| Status | **Sebagian**. Daftar per mapel dan dialog isi materi berfungsi (`src/app/student/materials/client-page.tsx`, GET `/api/student/materials`); unduh lewat link berkas. Tidak ada pemutar video. Halaman dijaga `requireStudent()` di server (B6 diperbaiki). Teks halaman sudah dwibahasa |
+| Status | **Selesai** (`feat/materi-video-dokumen`). Daftar per mapel dan dialog isi materi berfungsi (`src/app/student/materials/client-page.tsx`, GET `/api/student/materials`, hanya materi Terbit dan aktif dari kelas siswa). Isi dialog mengikuti jenis materi (`src/components/material-detail.tsx`): video YouTube diputar di dialog (youtube-nocookie.com) dengan link Buka di YouTube, tautan video lain dibuka lewat tombol Buka video, dokumen dibuka lewat tombol Buka dokumen (PDF tampil di browser), dan gambar tampil langsung dengan link Buka gambar ukuran penuh. Halaman dijaga `requireStudent()` di server (B6 diperbaiki). Teks halaman dwibahasa |
 
 #### FR-SIS-03 Lihat Tugas dari Guru
 
@@ -595,8 +595,8 @@ Keterangan kolom:
 
 | Status | Jumlah | ID |
 |---|---|---|
-| Selesai | 28 | FR-ADM-01, FR-ADM-02, FR-ADM-03, FR-ADM-04, FR-ADM-05, FR-ADM-06, FR-GRU-01, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-GRU-08, FR-SIS-01, FR-SIS-03, FR-SIS-04, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-ORT-02, FR-ORT-03, FR-ORT-04, FR-UMM-01, FR-UMM-02, FR-UMM-03, FR-UMM-04 |
-| Sebagian | 2 | FR-GRU-02, FR-SIS-02 |
+| Selesai | 30 | FR-ADM-01, FR-ADM-02, FR-ADM-03, FR-ADM-04, FR-ADM-05, FR-ADM-06, FR-GRU-01, FR-GRU-02, FR-GRU-03, FR-GRU-04, FR-GRU-05, FR-GRU-06, FR-GRU-07, FR-GRU-08, FR-SIS-01, FR-SIS-02, FR-SIS-03, FR-SIS-04, FR-SIS-05, FR-SIS-06, FR-SIS-07, FR-SIS-08, FR-ORT-01, FR-ORT-02, FR-ORT-03, FR-ORT-04, FR-UMM-01, FR-UMM-02, FR-UMM-03, FR-UMM-04 |
+| Sebagian | 0 | - |
 | Belum | 0 | - |
 
 ---
@@ -976,7 +976,7 @@ Diperlukan agar `jawaban_siswa[i]` pada pseudocode Bab 3.3 tersimpan dan dapat d
 | 4 | Tetapkan `Quiz.maxScore = 100`; abaikan atau hapus `Question.score`. **Selesai** (server selalu 100, bobot diabaikan) | KT-02 |
 | 5 | Batasi `questionType` ke MULTIPLE_CHOICE. **Selesai** (enum dan validasi server) | KT-01 |
 | 6 | Seragamkan rujukan guru (User.id vs TeacherProfile.id) | B3 |
-| 7 | Perbarui seed: kelas VII-IX, mapel IPA, kuis multi-soal dengan 4 opsi, tahun ajaran 2026/2027. **Selesai** (`chore/seed-mts`). Materi seed berupa teks; materi VIDEO dan PDF menunggu fitur unggah dan tautan (KT-09) | FR-ADM-06, FR-GRU-02 |
+| 7 | Perbarui seed: kelas VII-IX, mapel IPA, kuis multi-soal dengan 4 opsi, tahun ajaran 2026/2027. **Selesai** (`chore/seed-mts`). Materi seed berupa teks; materi video, dokumen, dan gambar dibuat guru lewat form sejak `feat/materi-video-dokumen` (KT-09) | FR-ADM-06, FR-GRU-02 |
 | 8 | Buat folder migrasi (`prisma migrate`) agar perubahan skema terlacak | NFR-11 |
 
 ---
@@ -997,14 +997,14 @@ Ketentuan umum: setiap halaman terproteksi menampilkan navigasi per role (`src/c
 | Admin | `/admin/subjects` | `src/app/admin/subjects/*` | Pilih kelas, tambah, ubah, nonaktifkan, dan hapus mapel; tetapkan guru pengampu dan KKM | Ada (`feat/admin-mapel`) | FR-ADM-05 |
 | Admin | `/admin/analytics` | | Statistik | Tidak dibuat (KT-15 b); tidak ada di skripsi. Penggantinya angka ringkas di `/dashboard/admin` | - |
 | Guru | `/dashboard/teacher` | `src/app/dashboard/teacher/*` | Ringkasan tugas aktif dan yang menunggu dinilai | Ada, dari data nyata | - |
-| Guru | `/teacher/materials` | `src/app/teacher/materials/page.tsx` | Daftar, tambah, ubah, hapus materi | Sebagian (ubah dan hapus selesai di `feat/materi-edit-hapus`; unggah berkas dan URL video di langkah 25) | FR-GRU-02 |
+| Guru | `/teacher/materials` | `src/app/teacher/materials/page.tsx` | Daftar, tambah, ubah, hapus materi Teks, Dokumen, Video, dan Gambar | Selesai | FR-GRU-02 |
 | Guru | `/teacher/assignments` | `src/app/teacher/assignments/*` | Daftar, buat, ubah, nonaktifkan, hapus tugas | Selesai | FR-GRU-03, 04 |
 | Guru | `/teacher/assignments/[id]` | `src/app/teacher/assignments/[id]/*` | Daftar pengumpulan, beri dan ubah nilai serta umpan balik | Ada | FR-GRU-08 |
 | Guru | `/teacher/quizzes` | `src/app/teacher/quizzes/*` | Daftar, buat, ubah, nonaktifkan, dan hapus kuis; hasil per siswa | Ada | FR-GRU-05, 06, 07 |
 | Guru | `/teacher/quizzes/[id]` | `src/app/teacher/quizzes/[id]/*` | Hasil kuis per siswa | Ada | FR-GRU-07 |
 | Guru | `/teacher/grades` | `src/app/teacher/grades/*` | Rekap nilai kelas yang diampu | Ada | FR-GRU-07, 08 |
 | Siswa | `/dashboard/student` | `src/app/dashboard/student/*` | Ringkasan tugas, kuis, dan nilai | Ada, dari data nyata | - |
-| Siswa | `/student/materials` | `src/app/student/materials/page.tsx` | Daftar dan baca materi | Sebagian | FR-SIS-02 |
+| Siswa | `/student/materials` | `src/app/student/materials/page.tsx` | Daftar dan buka materi: teks, dokumen, video, gambar | Selesai | FR-SIS-02 |
 | Siswa | `/student/assignments` | `src/app/student/assignments/*` | Daftar dan kumpulkan tugas | Ada (jawaban teks dan unggah berkas) | FR-SIS-03, 04 |
 | Siswa | `/student/quizzes` | `src/app/student/quizzes/*` | Kerjakan, kirim, lihat nilai kuis | Ada | FR-SIS-05, 06, 07 |
 | Siswa | `/student/grades` | `src/app/student/grades/*` | Rekap nilai | Ada | FR-SIS-08 |
@@ -1025,9 +1025,10 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 |---|---|---|---|---|
 | GET, POST | `/api/auth/[...nextauth]` | Publik | Login, logout, sesi | NextAuth |
 | GET | `/api/materials` | TEACHER, ADMIN | Daftar materi | 401 tanpa sesi, 403 role lain |
-| POST | `/api/materials` | TEACHER, ADMIN | Buat materi | Divalidasi zod (`src/lib/schemas/material.ts`), 201 bila tersimpan, 400 dengan nama field, 403 untuk mapel yang tidak diampu; `classId` diambil dari mapel. Form belum punya input berkas atau URL (B2) |
-| PATCH | `/api/materials/[id]` | TEACHER | Ubah sebagian: `title`, `description`, `content`, `fileType`, `fileUrl`, `status` (FR-GRU-02 d). Divalidasi zod (`updateMaterialSchema`); `subjectId` diabaikan karena mapel dan kelas tetap; ringkasan, isi, dan alamat berkas yang kosong atau null dikosongkan | 403 bila bukan pembuat materi, 404 bila tidak ada, 400 dengan nama field atau bila tidak ada yang diubah |
-| DELETE | `/api/materials/[id]` | TEACHER | Hapus materi permanen (FR-GRU-02 d); tidak ada data siswa yang merujuk materi, jadi selalu bisa dihapus | 403 bila bukan pembuat materi, 404 bila tidak ada |
+| POST | `/api/materials` | TEACHER, ADMIN | Buat materi. `fileType` kosong berarti `TEXT`; `VIDEO` wajib `fileUrl` (tautan http/https); `PDF` (Dokumen) dan `IMAGE` wajib `filePath` dari `/api/materials/upload`; Teks tidak menerima keduanya. Admin hanya bisa membuat Teks dan Video, karena alamat unggah hanya untuk guru | Divalidasi zod (`src/lib/schemas/material.ts`) dan `planMaterialFile`, 201 bila tersimpan, 400 dengan nama field (`fileUrl` atau `filePath` bila tidak cocok dengan jenis, berkas belum terunggah, kosong, atau bukan dari folder `materi/<id guru>/` pengirim), 403 untuk mapel yang tidak diampu, 503 `storage_unavailable`; `classId` diambil dari mapel |
+| PATCH | `/api/materials/[id]` | TEACHER | Ubah sebagian: `title`, `description`, `content`, `fileType`, `fileUrl` (tautan video), `filePath` (berkas baru), `status` (FR-GRU-02 d). Divalidasi zod (`updateMaterialSchema`); `subjectId` diabaikan karena mapel dan kelas tetap; ringkasan dan isi yang kosong atau null dikosongkan. Tautan atau berkas yang tidak dikirim tetap dipakai selama jenisnya sama; jenis Teks melepas berkas. Berkas lama yang diganti atau dilepas dihapus dari penyimpanan bila ada di folder materi guru itu dan tidak dipakai materi lain | 403 bila bukan pembuat materi, 404 bila tidak ada, 400 dengan nama field atau bila tidak ada yang diubah, 503 `storage_unavailable` |
+| DELETE | `/api/materials/[id]` | TEACHER | Hapus materi permanen (FR-GRU-02 d); tidak ada data siswa yang merujuk materi, jadi selalu bisa dihapus. Berkas unggahannya ikut dihapus dengan aturan yang sama dengan PATCH | 403 bila bukan pembuat materi, 404 bila tidak ada |
+| POST | `/api/materials/upload` | TEACHER | Meminta alamat unggah berkas materi Dokumen atau Gambar (FR-GRU-02, KT-09). Body `{ fileName }`; balasan `{ uploadUrl, filePath }` dengan `filePath` di folder `materi/<id guru>/` | 201, 400 nama tidak valid, 503 `storage_unavailable` |
 | GET | `/api/student/materials` | STUDENT | Materi Terbit kelas siswa | 401 tanpa sesi, 403 role lain |
 | GET | `/api/assignments` | TEACHER, STUDENT | Daftar tugas; untuk siswa beserta kiriman miliknya (jawaban, `isLate`, nilai, umpan balik), untuk guru beserta `isLate` tiap kiriman | |
 | POST | `/api/assignments/upload` | TEACHER | Meminta alamat unggah lampiran tugas (FR-GRU-03, KT-24). Body `{ fileName }`; balasan `{ uploadUrl, filePath }` | 201, 400 nama tidak valid, 503 `storage_unavailable` |
@@ -1069,9 +1070,7 @@ Semua endpoint berformat JSON. Status: 200/201 sukses, 400 input tidak valid, 40
 
 #### 6.2.2 Endpoint yang Dibutuhkan [Usulan]
 
-| Method | Path | Role | Fungsi | FR |
-|---|---|---|---|---|
-| POST | `/api/materials/upload` | TEACHER | Alamat unggah berkas materi (memakai `src/lib/storage.ts`) | FR-GRU-02 |
+Tidak ada. `/api/materials/upload`, usulan terakhir di bagian ini, sudah dibuat di `feat/materi-video-dokumen` dan dipindah ke 6.2.1.
 
 Endpoint orang tua wajib memverifikasi bahwa `studentId` terhubung ke orang tua yang login melalui `ParentStudent`.
 
@@ -1107,7 +1106,7 @@ Aplikasi mengakses PostgreSQL hanya melalui Prisma Client (`src/lib/prisma.ts`, 
 | NFR-13 | Kompatibilitas | Browser modern | Berfungsi pada dua versi terbaru Chrome, Firefox, Edge, dan Safari (desktop dan mobile) [Asumsi untuk daftar browser] (KT-17) | Bab 3.2.2 butir 2.b.7 ("browser modern") | Belum diuji |
 | NFR-14 | Portabilitas | Dapat dijalankan di OS yang mendukung Node.js dan PostgreSQL | Aplikasi berjalan dengan `npm install`, `npm run db:push`, `npm run build`, `npm start` pada Linux, Windows, macOS [Asumsi untuk daftar OS] (KT-17); DB dapat dijalankan via `docker-compose.yml` | Bab 3.2.2 butir 2.b.1 ("sistem operasi yang mendukung proses pengembangan aplikasi"); Node.js: Turunan (Bagian 2.4) | Sebagian (belum diuji lintas OS) |
 | NFR-15 | Keamanan | HTTPS di produksi | Seluruh akses produksi melalui HTTPS; `NEXTAUTH_URL` memakai `https://` | Turunan | Belum (tergantung hosting) |
-| NFR-16 | Keamanan | Batas unggah berkas | Diputuskan 11 Des 2026 (KT-09): jenis berkas tidak dibatasi untuk saat ini; ukuran paling besar 50 MB, yaitu batas paket gratis Supabase. Usulan awal bila nanti dibatasi: PDF, DOC/DOCX, PPT/PPTX, JPG/PNG | Turunan | Sebagian (`feat/unggah-berkas`) |
+| NFR-16 | Keamanan | Batas unggah berkas | Diputuskan 11 Des 2026 (KT-09): jenis berkas tidak dibatasi untuk saat ini; ukuran paling besar 50 MB, yaitu batas paket gratis Supabase. Usulan awal bila nanti dibatasi: PDF, DOC/DOCX, PPT/PPTX, JPG/PNG. Berlaku sama untuk tugas dan materi; satu pengecualian: materi berjenis Gambar hanya menerima berkas gambar di form, karena gambarnya ditampilkan langsung | Turunan | Sebagian (`feat/unggah-berkas`, `feat/materi-video-dokumen`) |
 | NFR-17 | Lingkungan | Perangkat keras pengguna | Dapat dipakai pada komputer, laptop, atau perangkat dengan browser dan koneksi internet | Bab 3.2.2 butir 2.a | Selesai (aplikasi web) |
 | NFR-18 | Usability | Pesan galat dapat dipahami | Setiap penolakan (validasi, akses, deadline) menampilkan pesan dalam bahasa aktif yang menyebut penyebabnya | Turunan | Sebagian (validasi di form dan keadaan error tiap halaman sudah dwibahasa dan menyebut penyebab; form kuis menampilkan penyebab 400/403 sejak `feat/validasi-kuis-server`; form tugas menampilkan penyebab 400/403 di kolom terkait sejak `fix/validasi-tugas`; pesan field dari API masih berbahasa Inggris dan diterjemahkan oleh form) |
 
@@ -1224,7 +1223,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 - **Lulus setelah `feat/admin-akun`** (API dan browser): UJ-05 (akun "Guru IPA" tersimpan, tampil di tab Guru, dan langsung bisa login, juga bila email diketik dengan huruf besar), UJ-06 (`teacher1@school.com`, juga `TEACHER1@School.com`, ditolak 409 dan tidak tersimpan; form menampilkan "Email teacher1@school.com sudah terdaftar. Pakai email lain."), UJ-07 (nama diubah dan akun dinonaktifkan: login ditolak dan sesi yang sedang terbuka langsung berakhir), UJ-08 (siswa baru di VII-A hanya melihat materi dan tugas VII-A), UJ-09 (tanpa kelas: "Kelas wajib dipilih.", tidak tersimpan), UJ-10 (dipindah dari VII-A ke VIII-A karena data demo tidak punya VII-B; sesi yang sama langsung hanya melihat materi VIII-A), UJ-44 (diuji ulang lewat halaman akun).
 - **Lulus setelah `feat/admin-tautan-orang-tua`** (API dan browser): UJ-11 (orang tua baru dengan `student1` tersimpan beserta tautannya, langsung bisa login, dan hanya melihat `student1`; data `student2` ditolak 403), UJ-12 (di form `parent1`, `student1` tampil "(sudah terhubung)" dan tidak bisa dipilih; bila pasangan itu tetap dikirim, misalnya karena admin lain menghubungkannya lebih dulu, form menampilkan "Sudah terhubung: nama". API menjawab 409 kode `already_linked` dan tetap satu baris), UJ-13 (tautan `parent1` - `student1` dilepas: sesi `parent1` yang sedang terbuka langsung tidak melihat `student1` dan ketiga endpoint anak dijawab 403; dihubungkan lagi setelah uji). Uji ujung ke ujung: admin membuat siswa dan orang tua, menghubungkan keduanya, lalu orang tua login dan melihat anaknya di VII-A.
 - **Lulus setelah `feat/materi-edit-hapus`** (API dan browser): UJ-24 (judul materi Terbit di VII-A diubah oleh `teacher1` dan langsung tampil dengan judul baru di halaman `student1`; setelah dihapus, materi hilang dari daftar guru dan siswa dan barisnya tidak ada lagi di database). Ditambah: guru lain, siswa, orang tua, dan admin ditolak 403; materi yang dijadikan Draf langsung hilang dari halaman siswa.
-- **Belum bisa diuji karena fiturnya belum ada (3)**: UJ-20, UJ-21, UJ-45 (materi dokumen dan video, B2; langkah 25).
+- **Lulus setelah `feat/materi-video-dokumen`** (API dan browser): UJ-20 (`teacher1` mengunggah PDF lewat form materi IPA VII-A berstatus Terbit; materi tersimpan berjenis Dokumen dan tampil di halaman `student1`), UJ-21 (materi Video dengan tautan YouTube: `student1` memutarnya di dialog materi; tautan video lain dibuka lewat tombol Buka video), UJ-45 (halaman `student1` hanya berisi materi Terbit kelasnya; teks terbaca, tombol Buka dokumen membuka PDF (200, `application/pdf`), video YouTube terputar di dialog, dan gambar tampil langsung). Ditambah: jenis dan berkas yang tidak cocok ditolak 400, berkas dari folder guru lain ditolak, dan berkas lama terhapus dari penyimpanan saat diganti atau materinya dihapus.
 
 ---
 
@@ -1239,7 +1238,7 @@ Perkiraan hasil terhadap kode saat ini (untuk prioritas perbaikan, bukan untuk B
 | FR-ADM-05 | 3.2.2 (1.a.5), 1.6 (Turunan untuk guru pengampu) | `/admin/subjects`, `/api/admin/subjects`, `/api/admin/subjects/[id]`; tabel `Subject` | UJ-14, 15 |
 | FR-ADM-06 | 3.2.2 (1.a.6), 1.6 | `/admin/classes`, `/api/admin/classes`, `/api/admin/classes/[id]`, pilihan kelas siswa di `/admin/users`; tabel `Class` | UJ-16, 17 |
 | FR-GRU-01 | 3.2.2 (1.b.1), 1.6 | `src/lib/auth.ts`, `/dashboard/teacher` | UJ-18, 19 |
-| FR-GRU-02 | 3.2.2 (1.b.2), 1.1, 1.6 | `/teacher/materials`, `/api/materials`, `/api/materials/[id]`, [Usulan] `/api/materials/upload` | UJ-20, 21, 22, 23, 24, 25 |
+| FR-GRU-02 | 3.2.2 (1.b.2), 1.1, 1.6 | `/teacher/materials`, `/api/materials`, `/api/materials/[id]`, `/api/materials/upload` | UJ-20, 21, 22, 23, 24, 25 |
 | FR-GRU-03 | 3.2.2 (1.b.3), 1.2, 1.6 | `/teacher/assignments`, `/teacher/assignments/[id]`, `/api/assignments`, `/api/assignments/[id]` | UJ-26, 27, 28 |
 | FR-GRU-04 | 3.2.2 (1.b.4), 1.6 | `/teacher/assignments`, `/api/assignments`, `/api/assignments/[id]`; `Assignment.deadline` | UJ-29, 30 |
 | FR-GRU-05 | 3.2.2 (1.b.5), 1.6, 2.1.4 | `/teacher/quizzes`, `/teacher/quizzes/[id]`, `/api/quizzes`, `/api/quizzes/[id]` | UJ-31, 32, 33, 34 |
@@ -1279,7 +1278,7 @@ Keterlacakan NFR ke uji: NFR-01 (diperiksa langsung di tabel `User`), NFR-02 (UJ
 | KT-06 | Pengumpulan ulang tugas | Skripsi tidak mengatur | a) Boleh menimpa sebelum dinilai. b) Hanya satu kali | a) **Diputuskan 10 Des 2026: a)** |
 | KT-07 | Tingkat kelas dan relasi siswa-kelas | Skripsi: VII/VIII/IX. Kode: 1-6, relasi M:N | a) Validasi `gradeLevel` ∈ {7, 8, 9}. b) Enum `GradeLevel`. Untuk relasi: pertahankan M:N atau ubah ke N:1 | a) dan pertahankan M:N dengan aturan satu kelas aktif per siswa **Diputuskan 9 Des 2026: a)** |
 | KT-08 | Model mata pelajaran | `Subject` terikat ke satu kelas, sehingga IPA di tiga tingkat menjadi tiga record | a) Pertahankan (mapel = mapel per kelas). b) Pisah master `Subject` dan tabel pengampu `ClassSubject` | a) untuk menghemat perubahan; jelaskan di kamus data **Diputuskan 9 Des 2026: a)** |
-| KT-09 | Penyimpanan berkas dan batas unggah | Tidak ada mekanisme unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video. **Diputuskan 11 Des 2026: b)** Supabase Storage, satu bucket publik `berkas` (folder `tugas/` dan `materi/`), tanpa batas jenis dan ukuran dari portal untuk saat ini. Video lewat tautan masih usulan, dipastikan di `feat/materi-video-dokumen` |
+| KT-09 | Penyimpanan berkas dan batas unggah | Tidak ada mekanisme unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video. **Diputuskan 11 Des 2026: b)** Supabase Storage, satu bucket publik `berkas` (folder `tugas/` dan `materi/`), tanpa batas jenis dan ukuran dari portal untuk saat ini. **14 Des 2026: c) untuk video**: video materi hanya lewat tautan (YouTube diputar di halaman, tautan lain dibuka di tab baru); dokumen materi hanya lewat unggah berkas; gambar materi diunggah dan tampil langsung. Dikerjakan di `feat/materi-video-dokumen` |
 | KT-10 | Tipe materi IMAGE dan "refleksi materi" | Tidak disebut skripsi | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi; IMAGE boleh dipertahankan sebagai dokumen **Diputuskan 9 Des 2026: a)** Diterapkan di `chore/seed-mts`: kolom `Submission.materialId` dihapus |
 | KT-11 | Bahasa default | Dulu kode default `en`; sekolah berbahasa Indonesia | a) Default `id`. b) Default `en` | a) **Diterapkan di `feat/redesign-ui`**: default `id`, mengikuti DESIGN.md. Perlu dikonfirmasi pemilik proyek sebagai keputusan |
 | KT-12 | Atribut profil (NIP, NIS/NISN, telepon) | Profil hanya `userId` | a) Tambah atribut. b) Biarkan | b) **Diputuskan 14 Des 2026: b)** ERD skripsi tidak memuat NIP, NIS/NISN, atau telepon; skema tidak diubah |
@@ -1308,7 +1307,7 @@ Catatan untuk PRD: tabel pertanyaan terbuka di PRD Bagian 11.3 memuat KT-01 s.d.
 | Kode | Uraian | Lokasi |
 |---|---|---|
 | B1 | **Diperbaiki** (`fix/api-foundation`): kepemilikan dicek lewat relasi `teacher.userId` di `src/lib/ownership.ts`. Dulu: POST `/api/materials` membandingkan `Subject.teacherId` (TeacherProfile.id) dengan `user.id` (User.id), sehingga guru selalu mendapat 403 | `src/app/api/materials/route.ts` |
-| B2 | **Sebagian diperbaiki** (`feat/redesign-ui`): form sudah punya pilihan mapel dan kelas. Input berkas/URL belum ada. Dulu: form materi tidak memiliki pilihan mapel/kelas dan input berkas/URL, sehingga POST selalu 400 | `src/app/teacher/materials/client-page.tsx` (`FormState` belum punya `fileUrl`) |
+| B2 | **Diperbaiki** (`feat/redesign-ui`, `feat/materi-video-dokumen`): form punya pilihan mapel dan kelas, isian tautan video, dan pilihan berkas dokumen atau gambar. Dulu: form materi tidak memiliki pilihan mapel/kelas dan input berkas/URL, sehingga POST selalu 400 | `src/app/teacher/materials/client-page.tsx` |
 | B3 | **Diatasi di kode** (`fix/api-foundation`, helper `findWritableSubject`, ditambah `lockWritableSubject` di `feat/admin-mapel`); skema belum diseragamkan. Rujukan guru tidak konsisten: `Subject.teacherId` ke TeacherProfile, tabel lain ke User | `prisma/schema.prisma` |
 | B4 | **Diperbaiki** (`fix/api-foundation`): route API memakai `requireApiRole()` yang mengembalikan 401/403 JSON. Dulu: `redirect()` di dalam `try/catch` membuat akses tanpa sesi berstatus 500 | `src/lib/api-guard.ts` |
 | B5 | **Diperbaiki** (`feat/redesign-ui`). Dulu: `requireAdmin()` dikomentari, `/dashboard/admin` dapat dibuka siapa pun | `src/app/dashboard/admin/page.tsx` |

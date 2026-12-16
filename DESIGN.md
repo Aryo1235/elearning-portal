@@ -332,7 +332,7 @@ Ikon dipakai di tempat berikut, satu makna per ikon dan sama di semua role:
 | Tombol buat (guru) | `Plus` di depan "Buat tugas", "Buat kuis", "Tambah materi" |
 | Field login | `Mail` di field email, `LockKeyhole` di field kata sandi, tombol ikon `Eye` / `EyeOff` untuk menampilkan kata sandi |
 | Daftar role di panel login (mustard) | Siswa `GraduationCap`, Guru `Presentation` |
-| Fungsi | menu dan tutup, unduh file, centang di "Sudah dikumpulkan", peringatan di pesan error, panah sebelumnya dan berikutnya di kuis |
+| Fungsi | menu dan tutup, unduh file, buka isi materi di tab baru `ExternalLink` (dokumen, video, gambar), centang di "Sudah dikumpulkan", peringatan di pesan error, panah sebelumnya dan berikutnya di kuis |
 
 Aturan:
 

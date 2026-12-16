@@ -1,6 +1,6 @@
 /**
  * Penyimpanan berkas di Supabase Storage (KT-09 b). Hanya untuk server: memakai SUPABASE_SECRET_KEY.
- * Semua berkas ada di satu bucket publik `berkas`, dipisah folder (`tugas/`, nanti `materi/`).
+ * Semua berkas ada di satu bucket publik `berkas`, dipisah folder (`tugas/` dan `materi/`).
  */
 const BUCKET = 'berkas'
 const TIMEOUT = 15_000
@@ -78,14 +78,16 @@ export async function checkUploadedFile(path: string, folder: string): Promise<{
 }
 
 /**
- * Menghapus berkas yang sudah tidak dipakai. Alamat di luar bucket ini dilewati. Kegagalan hanya dicatat,
- * karena data di database sudah benar dan siswa tidak perlu mengulang.
+ * Menghapus berkas yang sudah tidak dipakai. Alamat di luar bucket ini dilewati, begitu juga alamat di luar `folder`
+ * bila diberikan: tautan video materi boleh berisi alamat apa pun, termasuk berkas orang lain di bucket ini.
+ * Kegagalan hanya dicatat, karena data di database sudah benar dan pengguna tidak perlu mengulang.
  */
-export async function removeFileByUrl(url: string) {
+export async function removeFileByUrl(url: string, folder?: string) {
   try {
     const prefix = publicPrefix()
     if (!url.startsWith(prefix)) return
     const path = decodeURIComponent(url.slice(prefix.length))
+    if (folder !== undefined && (!path.startsWith(folder) || path.split('/').includes('..'))) return
     const response = await call(`/object/${BUCKET}`, { method: 'DELETE', body: { prefixes: [path] } })
     if (!response.ok) await fail('delete', response)
   } catch (error) {

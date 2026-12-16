@@ -36,7 +36,10 @@ interface FileFieldProps {
   /** Berkas dari kiriman sebelumnya yang masih dipakai. */
   currentUrl?: string | null
   onSelect: (file: File) => void
-  onRemove: () => void
+  /** Tanpa ini tombol Hapus berkas tidak tampil, mis. bila berkas wajib dan yang tampil adalah berkas tersimpan. */
+  onRemove?: () => void
+  /** Saran jenis berkas untuk jendela pilih berkas, mis. `image/*`. Tidak membatasi; pemeriksaan tetap di pemanggil. */
+  accept?: string
 }
 
 /**
@@ -54,6 +57,7 @@ export function FileField({
   currentUrl = null,
   onSelect,
   onRemove,
+  accept,
 }: FileFieldProps) {
   const { dict, locale } = useLanguage()
   const t = dict.assignments
@@ -76,6 +80,7 @@ export function FileField({
           <input
             id={id}
             type="file"
+            accept={accept}
             disabled={disabled}
             aria-required={required || undefined}
             aria-invalid={error ? true : undefined}
@@ -102,7 +107,7 @@ export function FileField({
           >
             {chosen ? t.fileReplace : t.fileChoose}
           </label>
-          {chosen && (
+          {chosen && onRemove && (
             <Button
               variant="link"
               disabled={disabled}

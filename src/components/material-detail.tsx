@@ -1,11 +1,14 @@
 'use client'
 
-import { Fragment } from 'react'
-import { Download } from 'lucide-react'
+import { Fragment, useState } from 'react'
+import { ExternalLink } from 'lucide-react'
 import { buttonClasses } from '@/components/ui/button'
 import { MonoDate } from '@/components/ui/mono-date'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
+import { fileNameFromUrl } from '@/lib/files'
 import { dayAndMonth, formatDate, gradeRoman } from '@/lib/format'
+import { cn } from '@/lib/utils'
+import { youtubeEmbedUrl } from '@/lib/video'
 import type { Material } from '@/types/api'
 
 type FileType = 'TEXT' | 'PDF' | 'VIDEO' | 'IMAGE'
@@ -94,6 +97,134 @@ export function useMaterialDescription() {
     ].join(' · ')
 }
 
+const sectionHeading = 'text-xl leading-7 font-medium tracking-[-0.01em] text-ink'
+
+/** Tombol yang membuka berkas atau tautan materi di tab baru. */
+function OpenButton({ href, label, className }: { href: string; label: string; className?: string }) {
+  const { dict } = useLanguage()
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={buttonClasses('secondary', 'md', cn('w-full sm:w-auto', className))}
+    >
+      <ExternalLink className="size-5" strokeWidth={1.75} aria-hidden="true" />
+      {label}
+      <span className="sr-only">{dict.assignments.fileNewTab}</span>
+    </a>
+  )
+}
+
+/** Link teks ke tautan yang sama dengan isi yang sudah tampil (pemutar atau gambar), untuk membukanya di tab baru. */
+function OpenTextLink({ href, label }: { href: string; label: string }) {
+  const { dict } = useLanguage()
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="link mt-2 inline-flex min-h-11 items-center gap-2 text-base font-medium text-ink"
+    >
+      <ExternalLink className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      {label}
+      <span className="sr-only">{dict.assignments.fileNewTab}</span>
+    </a>
+  )
+}
+
+/** Nama situs tautan, mis. "drive.google.com", supaya siswa tahu ke mana tombolnya membawa. */
+function hostOf(link: string) {
+  try {
+    return new URL(link).hostname.replace(/^www\./, '')
+  } catch {
+    return link
+  }
+}
+
+/** Video YouTube diputar di dialog; tautan video lain dibuka di tab baru (KT-09, diputuskan 14 Des 2026). */
+function MaterialVideo({ title, url }: { title: string; url: string }) {
+  const { dict } = useLanguage()
+  const t = dict.materials
+  const embed = youtubeEmbedUrl(url)
+  return (
+    <section>
+      <h3 className={sectionHeading}>{t.typeVIDEO}</h3>
+      {embed ? (
+        <>
+          <div className="mt-3 aspect-video w-full overflow-hidden rounded-[12px] bg-surface">
+            <iframe
+              src={embed}
+              title={fill(t.videoFrameTitle, { title })}
+              className="size-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
+          <OpenTextLink href={url} label={t.openOnYouTube} />
+        </>
+      ) : (
+        <>
+          <p className="mt-2 max-w-prose text-ink [overflow-wrap:anywhere]">
+            {fill(t.videoElsewhere, { host: hostOf(url) })}
+          </p>
+          <OpenButton href={url} label={t.openVideo} className="mt-4" />
+        </>
+      )}
+    </section>
+  )
+}
+
+/** Gambar tampil langsung di dialog, dengan link untuk membukanya dalam ukuran penuh (KT-09). */
+function MaterialImage({ title, url }: { title: string; url: string }) {
+  const { dict } = useLanguage()
+  const t = dict.materials
+  const [broken, setBroken] = useState(false)
+  return (
+    <section>
+      <h3 className={sectionHeading}>{t.typeIMAGE}</h3>
+      {broken ? (
+        <p className="mt-2 max-w-prose text-ink">{t.imageBroken}</p>
+      ) : (
+        // Ukuran gambar dari guru tidak diketahui dan berkasnya ada di penyimpanan luar, jadi tidak lewat next/image.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={url}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          onError={() => setBroken(true)}
+          className="mt-3 block h-auto max-h-[70vh] w-auto max-w-full rounded-[12px] bg-surface"
+        />
+      )}
+      <OpenTextLink href={url} label={t.openImage} />
+    </section>
+  )
+}
+
+/** Dokumen (PDF, PowerPoint, Word, dan lainnya) dibuka di tab baru; PDF tampil langsung di browser. */
+function MaterialDocument({ url }: { url: string }) {
+  const { dict } = useLanguage()
+  const t = dict.materials
+  return (
+    <section>
+      <h3 className={sectionHeading}>{t.typePDF}</h3>
+      <p className="mt-2 max-w-prose text-ink [overflow-wrap:anywhere]">{fileNameFromUrl(url)}</p>
+      <OpenButton href={url} label={t.openDocument} className="mt-4" />
+    </section>
+  )
+}
+
+/** Berkas atau tautan materi sesuai jenisnya. Materi lama dengan jenis lain tetap bisa dibuka lewat tombol. */
+function MaterialFile({ material, url }: { material: Material; url: string }) {
+  const { dict } = useLanguage()
+  if (material.fileType === 'VIDEO') return <MaterialVideo title={material.title} url={url} />
+  if (material.fileType === 'IMAGE') return <MaterialImage key={url} title={material.title} url={url} />
+  if (material.fileType === 'PDF') return <MaterialDocument url={url} />
+  return <OpenButton href={url} label={dict.materials.openFile} />
+}
+
 /** Isi materi di dalam dialog, dipakai halaman materi siswa dan guru. */
 export function MaterialDetail({ material }: { material: Material }) {
   const { dict } = useLanguage()
@@ -104,26 +235,16 @@ export function MaterialDetail({ material }: { material: Material }) {
       {!hasBody && <p className="text-ink">{dict.materials.emptyContent}</p>}
       {material.description && (
         <section>
-          <h3 className="text-xl leading-7 font-medium tracking-[-0.01em] text-ink">{dict.materials.summary}</h3>
+          <h3 className={sectionHeading}>{dict.materials.summary}</h3>
           <p className="mt-2 max-w-prose text-ink">{material.description}</p>
         </section>
       )}
+      {material.fileUrl && <MaterialFile material={material} url={material.fileUrl} />}
       {material.content && (
         <section>
-          <h3 className="text-xl leading-7 font-medium tracking-[-0.01em] text-ink">{dict.materials.content}</h3>
+          <h3 className={sectionHeading}>{dict.materials.content}</h3>
           <p className="mt-2 max-w-prose break-words whitespace-pre-wrap text-ink">{material.content}</p>
         </section>
-      )}
-      {material.fileUrl && (
-        <a
-          href={material.fileUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonClasses('secondary', 'md', 'w-full sm:w-auto')}
-        >
-          <Download className="size-5" strokeWidth={1.75} aria-hidden="true" />
-          {dict.materials.download}
-        </a>
       )}
     </div>
   )

@@ -3,6 +3,7 @@ export const MATERIAL_LIMITS = {
   title: 200,
   description: 2000,
   content: 50000,
+  link: 2000,
 } as const
 
 /** Batas isian kuis, dipakai bersama oleh skema zod di server dan form guru. */
