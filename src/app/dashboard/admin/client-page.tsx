@@ -50,7 +50,7 @@ export default function AdminDashboardClient({ user }: { user: ShellUser }) {
           </div>
         </>
       ) : error || !data ? (
-        <ErrorState message={t.loadError} onRetry={reload} />
+        <ErrorState message={t.loadError} onRetry={reload} cause={error} />
       ) : (
         <>
           <FocusBlock

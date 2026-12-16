@@ -317,7 +317,7 @@ export default function AssignmentSubmissionsClient({ user, assignmentId }: { us
       {loading && !data ? (
         <ListSkeleton rows={5} />
       ) : error || !assignment ? (
-        <ErrorState onRetry={reload} message={t.submissionsLoadError} />
+        <ErrorState onRetry={reload} message={t.submissionsLoadError} cause={error} />
       ) : rows.length === 0 ? (
         <EmptyState message={fill(t.submissionsNoStudents, { class: assignment.class.name })} />
       ) : (

@@ -12,3 +12,6 @@ export function userInUse(user: Pick<AdminUser, 'role' | 'counts'>) {
   if (user.role === 'STUDENT') return counts.submissions > 0 || counts.grades > 0
   return false
 }
+
+/** Kode galat masuk bila server gagal memeriksa akun, dibedakan dari kredensial yang salah. */
+export const SIGN_IN_SERVER_ERROR = 'ServerError'

@@ -75,7 +75,7 @@ function ChildAssignmentList({ child, picker }: { child: ParentChild; picker: Re
       {loading ? (
         <ListSkeleton rows={4} />
       ) : error || !data ? (
-        <ErrorState onRetry={reload} message={t.loadError} />
+        <ErrorState onRetry={reload} message={t.loadError} cause={error} />
       ) : entries.length === 0 ? (
         <EmptyState message={t.empty} />
       ) : (

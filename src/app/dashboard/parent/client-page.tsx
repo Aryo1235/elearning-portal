@@ -88,7 +88,7 @@ function ChildSummary({ child }: { child: ParentChild }) {
       progress.reload()
       gradeList.reload()
     }
-    return <ErrorState message={t.progressLoadError} onRetry={retry} />
+    return <ErrorState message={t.progressLoadError} onRetry={retry} cause={progress.error ?? gradeList.error} />
   }
 
   const { assignments, materials, quizzes, grades } = progress.data

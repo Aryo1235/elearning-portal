@@ -3,16 +3,16 @@
 import { ErrorState, ListSkeleton } from '@/components/ui/states'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { useFetch } from '@/lib/use-fetch'
+import type { Dictionary } from '@/lib/dictionaries/en'
 import type { TeacherQuizDetail } from '@/types/api'
 import { QuizFormDialog, type QuizFormPayload, type QuizFormValues } from '../quiz-form'
 
-/** Pesan galat dari respons PATCH/DELETE kuis. 401 tidak dipetakan: sesi habis ditangani halaman login. */
-export async function quizActionError(
-  response: Response,
-  t: { errorInvalid: string; errorNotOwner: string; errorGone: string; errorLocked: string; errorHasAttempts: string; actionError: string },
-) {
+/** Pesan galat dari respons PATCH/DELETE kuis. */
+export async function quizActionError(response: Response, dict: Dictionary) {
+  const t = dict.quizzes
   if (response.ok) return null
   if (response.status === 400) return t.errorInvalid
+  if (response.status === 401) return dict.errors.authSessionRequired
   if (response.status === 403) return t.errorNotOwner
   if (response.status === 404) return t.errorGone
   if (response.status === 409) {
@@ -52,7 +52,7 @@ export function EditQuizDialog({ quizId, onClose, onSaved }: { quizId: string; o
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     })
-    const message = await quizActionError(response, t)
+    const message = await quizActionError(response, dict)
     if (message) return message
     onSaved()
     return null
@@ -73,7 +73,7 @@ export function EditQuizDialog({ quizId, onClose, onSaved }: { quizId: string; o
         detail.loading ? (
           <ListSkeleton rows={3} />
         ) : detail.error || !quiz ? (
-          <ErrorState onRetry={detail.reload} message={t.editLoadError} />
+          <ErrorState onRetry={detail.reload} message={t.editLoadError} cause={detail.error} />
         ) : undefined
       }
       subjectField={

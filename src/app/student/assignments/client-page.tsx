@@ -101,7 +101,8 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
   const showForm = !selectedSubmission || (editing && !graded)
   const answer = selected ? (drafts[selected.id] ?? (editing ? (selectedSubmission?.submissionText ?? '') : '')) : ''
   const fileDraft = selected ? fileDrafts[selected.id] : undefined
-  const newFile = fileDraft && fileDraft !== 'removed' ? fileDraft : null
+  // Berkas yang dipilih sebelum guru mengganti tugas menjadi Teks tidak ikut dikirim.
+  const newFile = acceptsFile && fileDraft && fileDraft !== 'removed' ? fileDraft : null
   const keptFileUrl = fileDraft ? null : (selectedSubmission?.fileUrl ?? null)
 
   const openAssignment = (assignment: StudentAssignment) => {
@@ -154,6 +155,12 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
   }
 
   // Ditunda satu frame: selama mengirim, isian dinonaktifkan sehingga belum bisa menerima fokus.
+  // Pesan form ada di bawah isian, jadi digulir ke tampilan; diulang bila form berubah bentuk setelah dimuat ulang.
+  const selectedType = selected?.submissionType
+  useEffect(() => {
+    if (formError) document.getElementById('s-form-error')?.scrollIntoView({ block: 'nearest' })
+  }, [formError, selectedType])
+
   const focusField = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus())
   const focusForm = () => focusField(acceptsText ? 's-answer' : 's-file')
 
@@ -192,6 +199,10 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
     } else if (response.status === 409 && body.code === 'graded') {
       setFormError(t.errorGraded)
       setEditing(false)
+      reload()
+    } else if (response.status === 422) {
+      // Guru mengganti cara pengumpulan menjadi Teks setelah dialog dibuka: muat ulang supaya kotak jawaban tampil.
+      setFormError(t.errorTextOnly)
       reload()
     } else if (response.status === 503) {
       setFormError(t.fileUnavailable)
@@ -281,7 +292,7 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
       {loading ? (
         <ListSkeleton rows={4} />
       ) : error ? (
-        <ErrorState onRetry={reload} message={dict.assignments.loadError} />
+        <ErrorState onRetry={reload} message={dict.assignments.loadError} cause={error} />
       ) : entries.length === 0 ? (
         <EmptyState message={dict.assignments.studentEmpty} />
       ) : (
@@ -457,7 +468,11 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
                     onRemove={removeFile}
                   />
                 )}
-                {formError && <FormMessage>{formError}</FormMessage>}
+                {formError && (
+                  <div id="s-form-error">
+                    <FormMessage>{formError}</FormMessage>
+                  </div>
+                )}
               </form>
             ) : (
               <div id="s-submission" tabIndex={-1} className="space-y-5 border-t border-rule pt-5 outline-none">
@@ -466,7 +481,11 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
                   <SubmissionTiming isLate={selectedSubmission.isLate} />
                 </p>
                 {savedNotice && <FormMessage tone="info">{dict.assignments.submittedSaved}</FormMessage>}
-                {formError && <FormMessage>{formError}</FormMessage>}
+                {formError && (
+                  <div id="s-form-error">
+                    <FormMessage>{formError}</FormMessage>
+                  </div>
+                )}
 
                 <div>
                   <h3 className="text-lg leading-[26px] font-medium tracking-[-0.01em] text-ink">

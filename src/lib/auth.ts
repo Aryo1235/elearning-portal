@@ -1,5 +1,6 @@
 import { NextAuthOptions, Session } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
+import { SIGN_IN_SERVER_ERROR } from "@/lib/account-rules"
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
 import { createHash } from "node:crypto"
@@ -76,7 +77,8 @@ export const authOptions: NextAuthOptions = {
           }
         } catch (error) {
           console.error("Auth error:", error)
-          return null
+          // Database tidak terjangkau bukan salah kata sandi; halaman masuk membedakannya lewat kode ini.
+          throw new Error(SIGN_IN_SERVER_ERROR)
         }
       }
     })

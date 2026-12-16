@@ -72,7 +72,7 @@ export default function StudentQuizzesClient({ user }: { user: ShellUser }) {
       {loading && !data ? (
         <ListSkeleton rows={3} />
       ) : error ? (
-        <ErrorState onRetry={reload} message={t.loadError} />
+        <ErrorState onRetry={reload} message={t.loadError} cause={error} />
       ) : quizzes.length === 0 ? (
         <EmptyState message={t.studentEmpty} />
       ) : (

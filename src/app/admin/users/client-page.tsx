@@ -232,7 +232,7 @@ export default function AdminUsersClient({ user, tab }: { user: ShellUser; tab?:
       {firstLoad ? (
         <ListSkeleton rows={5} />
       ) : error ? (
-        <ErrorState onRetry={reload} message={t.loadError} />
+        <ErrorState onRetry={reload} message={t.loadError} cause={error} />
       ) : (
         <>
           {!canAdd && (
@@ -334,7 +334,7 @@ export default function AdminUsersClient({ user, tab }: { user: ShellUser; tab?:
             formState.mode === 'edit' ? dialogUsers.find((u) => u.id === formState.user.id)?.childIds : undefined
           }
           students={dialogUsers.filter((u) => u.role === 'STUDENT')}
-          listError={error}
+          listError={error !== null}
           onRetryList={reload}
           classes={dialogClasses}
           defaultClassId={
