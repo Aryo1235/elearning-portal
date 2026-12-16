@@ -222,7 +222,7 @@ Format: *Sebagai <role>, saya ingin <aksi>, agar <manfaat>.* Setiap story meruju
 
 ## 7. Cakupan Fitur, Prioritas, dan Status
 
-Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `242725e` ditambah langkah 26 `chore/rapikan-repo` (PR #32, 16 Des 2026).
+Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `1011774` ditambah langkah 27 `docs/hasil-uji-black-box` (16 Des 2026).
 
 Pemetaan ke skala prioritas SRS (Bagian 3):
 
@@ -411,6 +411,7 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 
 - **Lingkup**: menyusun skenario uji per ID kebutuhan, termasuk skenario negatif (kredensial salah, role tidak cocok, akses lintas role, kuis tanpa jawaban, tugas lewat deadline). Kemudian menjalankan dan mencatat hasilnya dalam tabel untuk Bab 4 skripsi.
 - **ID kebutuhan**: semua FR-ADM, FR-GRU, FR-SIS, FR-ORT, FR-UMM.
+- **Status**: skenario sudah dijalankan 16 Des 2026 (`docs/hasil-uji-black-box`): 79 skenario di Chrome dan Firefox, 78 valid dan 1 valid sebagian (UJ-50, KT-09). Hasilnya di [HASIL-UJI.md](HASIL-UJI.md). Sisa: uji manual di Edge (Windows) dan Android.
 - **Definisi selesai**
   - Setiap ID kebutuhan punya minimal satu skenario positif.
   - Setiap form punya minimal satu skenario negatif.
