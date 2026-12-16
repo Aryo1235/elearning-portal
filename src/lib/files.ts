@@ -3,14 +3,37 @@
 const MEGABYTE = 1024 * 1024
 
 /**
- * Batas satu berkas di paket gratis Supabase. Portal sendiri tidak membatasi jenis maupun ukuran (KT-09);
- * angka ini hanya dipakai supaya pengguna diberi tahu sebelum mengunggah berkas yang pasti ditolak penyimpanan.
+ * Batas satu berkas di paket gratis Supabase, ditegakkan oleh penyimpanan. Diperiksa juga di form supaya pengguna
+ * diberi tahu sebelum mengunggah berkas yang pasti ditolak.
  */
 export const STORAGE_MAX_MB = 50
 const STORAGE_MAX_BYTES = STORAGE_MAX_MB * MEGABYTE
 
+/** Jenis berkas yang diterima portal, dikenali dari akhiran namanya (KT-09 dan NFR-16, diputuskan 16 Des 2026). */
+export const DOCUMENT_TYPES: readonly string[] = ['pdf', 'doc', 'docx', 'ppt', 'pptx']
+export const IMAGE_TYPES: readonly string[] = ['jpg', 'jpeg', 'png']
+/** Jawaban siswa dan lampiran tugas: dokumen atau gambar. */
+export const UPLOAD_TYPES: readonly string[] = [...DOCUMENT_TYPES, ...IMAGE_TYPES]
+
+/** Pesan penolakan di API; form menampilkan terjemahannya sendiri. */
+export const FILE_TYPE_MESSAGE = 'File type is not allowed'
+
+/** Akhiran dibaca dari nama yang sudah diamankan, yaitu nama yang benar-benar dipakai di penyimpanan. */
+export function hasAllowedType(name: string, types: readonly string[] = UPLOAD_TYPES) {
+  const safe = safeFileName(name)
+  const dot = safe.lastIndexOf('.')
+  return dot > 0 && types.includes(safe.slice(dot + 1).toLowerCase())
+}
+
+/** Isi atribut `accept`, supaya jendela pilih berkas hanya menawarkan jenis yang diterima. */
+export const acceptTypes = (types: readonly string[]) => types.map((type) => `.${type}`).join(',')
+
 /** Alasan berkas tidak bisa dikirim, diperiksa sebelum mengunggah. */
-export function fileProblem(file: File): 'empty' | 'tooLarge' | null {
+export function fileProblem(
+  file: File,
+  types: readonly string[] = UPLOAD_TYPES,
+): 'type' | 'empty' | 'tooLarge' | null {
+  if (!hasAllowedType(file.name, types)) return 'type'
   if (file.size === 0) return 'empty'
   return file.size > STORAGE_MAX_BYTES ? 'tooLarge' : null
 }

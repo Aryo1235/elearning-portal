@@ -1,3 +1,4 @@
+import { DOCUMENT_TYPES, IMAGE_TYPES } from '@/lib/files'
 import { prisma } from '@/lib/prisma'
 import { removeFileByUrl } from '@/lib/storage'
 
@@ -59,6 +60,9 @@ export function planMaterialFile(current: MaterialFileState, input: MaterialFile
   if (input.filePath !== undefined) return { ok: true, data: { fileType: type }, upload: true }
   return keepsCurrent ? keep({ fileType: type }) : reject('filePath', 'File is required')
 }
+
+/** Jenis berkas untuk materi Gambar atau Dokumen. */
+export const materialFileTypes = (type?: string) => (type === 'IMAGE' ? IMAGE_TYPES : DOCUMENT_TYPES)
 
 /**
  * Menghapus berkas materi lama dari penyimpanan bila tidak ada materi lain yang memakainya, dan hanya bila berkas itu

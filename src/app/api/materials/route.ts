@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
 import { lockWritableSubject } from '@/lib/ownership'
-import { materialFolder, materialInclude, planMaterialFile } from '@/lib/materials'
+import { materialFileTypes, materialFolder, materialInclude, planMaterialFile } from '@/lib/materials'
 import { createMaterialSchema } from '@/lib/schemas/material'
 import { StorageNotConfigured, checkUploadedFile } from '@/lib/storage'
 
@@ -40,7 +40,11 @@ export async function POST(request: Request) {
     // Berkas Dokumen dan Gambar harus sudah terunggah ke folder materi milik pengirim (POST /api/materials/upload).
     let fileUrl = plan.data.fileUrl
     if (plan.upload && input.filePath) {
-      const checked = await checkUploadedFile(input.filePath, materialFolder(user.id))
+      const checked = await checkUploadedFile(
+        input.filePath,
+        materialFolder(user.id),
+        materialFileTypes(plan.data.fileType),
+      )
       if ('error' in checked) return jsonError(400, 'Validation failed', { fields: { filePath: checked.error } })
       fileUrl = checked.url
     }

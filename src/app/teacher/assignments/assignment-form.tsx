@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field, FormMessage, controlClass, textareaClass } from '@/components/ui/field'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
-import { STORAGE_MAX_MB, fileProblem } from '@/lib/files'
+import { STORAGE_MAX_MB, UPLOAD_TYPES, acceptTypes, fileProblem } from '@/lib/files'
 import { ASSIGNMENT_LIMITS } from '@/lib/schemas/limits'
 import { PickedFile, storeFile } from '@/lib/upload'
 import type { SubmissionType } from '@/types/api'
@@ -125,11 +125,13 @@ export function AssignmentFormDialog({
     setErrors((prev) => ({
       ...prev,
       attachment:
-        problem === 'empty'
-          ? t.fileEmpty
-          : problem === 'tooLarge'
-            ? fill(t.fileTooLarge, { n: STORAGE_MAX_MB })
-            : undefined,
+        problem === 'type'
+          ? t.fileWrongType
+          : problem === 'empty'
+            ? t.fileEmpty
+            : problem === 'tooLarge'
+              ? fill(t.fileTooLarge, { n: STORAGE_MAX_MB })
+              : undefined,
     }))
   }
 
@@ -385,6 +387,7 @@ export function AssignmentFormDialog({
             id="a-attachment"
             label={t.attachment}
             hint={fill(t.attachmentHint, { n: STORAGE_MAX_MB })}
+            accept={acceptTypes(UPLOAD_TYPES)}
             error={errors.attachment}
             disabled={saving}
             file={picked?.file ?? null}

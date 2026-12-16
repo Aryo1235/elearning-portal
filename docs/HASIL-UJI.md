@@ -4,17 +4,16 @@ Bahan untuk Bab 4 skripsi. Skenario dan hasil yang diharapkan diambil dari [SRS.
 
 ## 1. Ringkasan
 
-| Kelompok | Skenario | Positif | Negatif | Valid | Valid sebagian | Tidak valid |
-|---|---|---|---|---|---|---|
-| Admin | 17 | 9 | 8 | 17 | 0 | 0 |
-| Guru | 25 | 12 | 13 | 25 | 0 | 0 |
-| Siswa | 17 | 8 | 9 | 16 | 1 | 0 |
-| Orang tua | 7 | 5 | 2 | 7 | 0 | 0 |
-| Umum | 13 | 5 | 8 | 13 | 0 | 0 |
-| **Jumlah** | **79** | **39** | **40** | **78** | **1** | **0** |
+| Kelompok | Skenario | Positif | Negatif | Valid | Tidak valid |
+|---|---|---|---|---|---|
+| Admin | 17 | 9 | 8 | 17 | 0 |
+| Guru | 25 | 12 | 13 | 25 | 0 |
+| Siswa | 17 | 8 | 9 | 17 | 0 |
+| Orang tua | 7 | 5 | 2 | 7 | 0 |
+| Umum | 13 | 5 | 8 | 13 | 0 |
+| **Jumlah** | **79** | **39** | **40** | **79** | **0** |
 
 - Semua skenario dijalankan dua kali, di Chrome dan di Firefox, dengan kesimpulan yang sama.
-- Satu skenario **valid sebagian**, yaitu UJ-50. Berkas di atas 50 MB ditolak, tetapi berkas `.exe` diterima karena jenis berkas memang belum dibatasi (keputusan KT-09).
 - Semua target kecepatan tercapai (bagian 4).
 - Edge di Windows dan ponsel Android **belum diuji**. Langkah ujinya ada di bagian 6.
 
@@ -26,7 +25,7 @@ Browser dijalankan oleh skrip yang mengetik, mengeklik, dan mengunggah berkas se
 
 | Bagian | Keterangan |
 |---|---|
-| Aplikasi | Build produksi (`npm run build` dan `npm start`) dari `master` commit `234f768` ditambah perbaikan `fix/temuan-uji`. Kecepatan di bagian 4 diukur sebelumnya, pada commit `1011774` |
+| Aplikasi | Build produksi (`npm run build` dan `npm start`) dari `master` commit `234f768` ditambah `fix/temuan-uji` dan `feat/batasi-jenis-berkas`. Kecepatan di bagian 4 diukur sebelumnya, pada commit `1011774` |
 | Komputer | AMD Ryzen 5 5500U, RAM 18 GB, Ubuntu 26.04 |
 | Perangkat lunak | Node.js 26, PostgreSQL 16 |
 | Browser | Google Chrome 154 dan Mozilla Firefox 161, lebar layar 1366 x 768 |
@@ -36,7 +35,6 @@ Browser dijalankan oleh skrip yang mengetik, mengeklik, dan mengunggah berkas se
 Arti kesimpulan:
 
 - **Valid**: hasil yang didapat sesuai dengan hasil yang diharapkan.
-- **Valid sebagian**: hanya sebagian dari hasil yang diharapkan terpenuhi. Alasannya ditulis di kolom Hasil yang Didapat.
 - **Tidak valid**: hasil yang didapat berbeda dari hasil yang diharapkan.
 
 ## 3. Hasil pengujian black box
@@ -106,7 +104,7 @@ Jenis P berarti skenario positif, N berarti skenario negatif. Kolom Bukti berisi
 | UJ-47 | FR-SIS-03 | P | Lihat daftar tugas | Siswa VII-A membuka halaman tugas | Tugas VII-A tampil dengan deadline, sisa waktu, status | 4 tugas VII-A tampil dengan tenggat, sisa waktu, dan status, dikelompokkan Perlu dikerjakan dan Sudah dikumpulkan. | Valid | [47](bukti-uji/UJ-47.jpg) |
 | UJ-48 | FR-SIS-04 | P | Kumpulkan tugas sebelum deadline | Jawaban teks pada tugas jenis Teks | Tersimpan; status "Sudah dikumpulkan"; `isLate = false` | Jawaban tersimpan dengan pesan "Jawaban terkirim.", tugas pindah ke Sudah dikumpulkan, isLate = false. | Valid | [48](bukti-uji/UJ-48.jpg) |
 | UJ-49 | FR-SIS-04 | N | Kumpulkan tugas kosong | Teks kosong dan tanpa berkas | Pesan "Jawaban wajib diisi"; tidak tersimpan | Ditolak dengan pesan "Tulis jawaban sebelum mengumpulkan."; tidak tersimpan. | Valid | [49](bukti-uji/UJ-49.jpg) |
-| UJ-50 | FR-SIS-04 | N | Unggah berkas tidak diizinkan | Berkas `.exe` atau melebihi batas ukuran | Ditolak dengan pesan tipe/ukuran | Berkas 51 MB ditolak dengan pesan "Berkas ini lebih besar dari 50 MB, jadi tidak bisa disimpan. Perkecil berkasnya atau pilih berkas lain.". Berkas .exe diterima karena jenis berkas tidak dibatasi (KT-09). | Valid sebagian | [50-ukuran](bukti-uji/UJ-50-ukuran.jpg), [50](bukti-uji/UJ-50.jpg) |
+| UJ-50 | FR-SIS-04 | N | Unggah berkas tidak diizinkan | Berkas `.exe` atau melebihi batas ukuran | Ditolak dengan pesan tipe/ukuran | Berkas .exe ditolak dengan pesan "Jenis berkas ini tidak diterima. Pilih berkas PDF, Word, PowerPoint, JPG, atau PNG.", juga oleh API (400). Berkas PDF 51 MB ditolak dengan pesan "Berkas ini lebih besar dari 50 MB, jadi tidak bisa disimpan. Perkecil berkasnya atau pilih berkas lain.". Keduanya tidak tersimpan. Berkas PDF yang diizinkan diterima. | Valid | [50-jenis](bukti-uji/UJ-50-jenis.jpg), [50-ukuran](bukti-uji/UJ-50-ukuran.jpg) |
 | UJ-51 | FR-SIS-04 | N | Kumpulkan setelah deadline | Jawaban pada tugas yang deadline-nya lewat | Sesuai KT-05: diterima, `isLate = true`, ditandai "Terlambat" di siswa, guru, orang tua | Diterima dengan isLate = true (KT-05) dan ditandai "Terlambat" di halaman siswa, guru, dan orang tua. | Valid | [51](bukti-uji/UJ-51.jpg) |
 | UJ-52 | FR-SIS-05 | P | Kerjakan kuis | Mulai kuis, pilih jawaban, navigasi soal | Soal tampil berurutan; pilihan tersimpan saat berpindah soal; satu pilihan per soal | Soal tampil berurutan 1 sampai 10, pilihan soal 1 tetap ada setelah berpindah soal, dan hanya satu pilihan per soal. | Valid | [52-soal](bukti-uji/UJ-52-soal.jpg), [52](bukti-uji/UJ-52.jpg) |
 | UJ-53 | FR-SIS-05 | N | Mengerjakan ulang kuis yang sudah dikirim | Klik mulai pada kuis yang sudah dikerjakan | Sesuai KT-04: tombol mulai tidak tersedia; API mengembalikan 409 | Kuis pindah ke Sudah dikerjakan tanpa tombol mulai; API menjawab 409. | Valid | [53](bukti-uji/UJ-53.jpg) |
@@ -232,12 +230,13 @@ Setelah selesai, hapus materi uji dari halaman Materi dan nonaktifkan tugas sert
 
 ## 7. Temuan
 
-Tidak ada skenario yang tidak valid. Tiga temuan dari putaran uji pertama sudah diperbaiki (`fix/temuan-uji`), lalu ke-79 skenario dijalankan ulang di kedua browser:
+Tidak ada skenario yang tidak valid. Empat temuan dari putaran uji pertama sudah diperbaiki, lalu ke-79 skenario dijalankan ulang di kedua browser:
 
 | Kode | Temuan | Perbaikan |
 |---|---|---|
+| UJ-50 | Berkas `.exe` diterima saat mengumpulkan tugas | Hanya PDF, Word, PowerPoint, JPG, dan PNG yang diterima, diperiksa di form dan di server |
 | B29 | Beranda guru menulis "Form penilaian belum tersedia", padahal guru sudah bisa menilai tugas | Teksnya kini menjelaskan cara memberi nilai |
 | B30 | Tautan "Semua tugas" dan "Semua kuis" di halaman detail guru tingginya 20 px | Area tekannya kini 44 px |
 | - | Rata-rata nilai di halaman siswa dan orang tua dibulatkan (83,33 tampil 83) | Kini tampil dengan paling banyak dua desimal, sama seperti nilai tugas dan kuis |
 
-Satu hal masih terbuka: berkas `.exe` diterima saat mengumpulkan tugas (UJ-50). Ini sesuai keputusan KT-09 dan perlu diputuskan lagi bila skenario itu harus valid penuh.
+Keterbatasan: jenis berkas dikenali dari akhiran namanya. Berkas yang namanya diganti, misalnya `program.exe` menjadi `program.pdf`, tetap diterima, tetapi perangkat memperlakukannya sebagai PDF yang rusak.

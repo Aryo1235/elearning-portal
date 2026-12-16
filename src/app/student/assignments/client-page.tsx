@@ -12,7 +12,7 @@ import { Score } from '@/components/ui/score'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { StatusText } from '@/components/ui/status'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
-import { STORAGE_MAX_MB, fileProblem } from '@/lib/files'
+import { STORAGE_MAX_MB, UPLOAD_TYPES, acceptTypes, fileProblem } from '@/lib/files'
 import { formatDateTime } from '@/lib/format'
 import { ASSIGNMENT_LIMITS } from '@/lib/schemas/limits'
 import { PickedFile, storeFile } from '@/lib/upload'
@@ -137,7 +137,9 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
     setFormError('')
     const problem = fileProblem(file)
     if (problem) {
-      setFileError(problem === 'empty' ? dict.assignments.fileEmpty : fill(dict.assignments.fileTooLarge, { n: STORAGE_MAX_MB }))
+      const t = dict.assignments
+      const messages = { type: t.fileWrongType, empty: t.fileEmpty, tooLarge: fill(t.fileTooLarge, { n: STORAGE_MAX_MB }) }
+      setFileError(messages[problem])
       return
     }
     setFileDrafts((prev) => ({ ...prev, [selected.id]: { file } }))
@@ -446,6 +448,7 @@ export default function StudentAssignmentsClient({ user }: { user: ShellUser }) 
                     label={dict.assignments.fileLabel}
                     required={!acceptsText}
                     hint={fill(acceptsText ? dict.assignments.fileHintBoth : dict.assignments.fileHint, { n: STORAGE_MAX_MB })}
+                    accept={acceptTypes(UPLOAD_TYPES)}
                     error={fileError || undefined}
                     disabled={saving}
                     file={newFile?.file ?? null}

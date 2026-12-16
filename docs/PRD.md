@@ -222,7 +222,7 @@ Format: *Sebagai <role>, saya ingin <aksi>, agar <manfaat>.* Setiap story meruju
 
 ## 7. Cakupan Fitur, Prioritas, dan Status
 
-Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `1011774` ditambah langkah 27 `docs/hasil-uji-black-box` (16 Des 2026).
+Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `d87475b` ditambah `feat/batasi-jenis-berkas` (16 Des 2026).
 
 Pemetaan ke skala prioritas SRS (Bagian 3):
 
@@ -272,7 +272,7 @@ Pemetaan ke skala prioritas SRS (Bagian 3):
 
 | Fitur | Prioritas | Status | Catatan |
 |---|---|---|---|
-| Unggah berkas sungguhan (materi dokumen dan tugas bertipe FILE/BOTH) ke penyimpanan server | M | Selesai | Tugas selesai di `feat/unggah-berkas`, materi Dokumen dan Gambar di `feat/materi-video-dokumen`: berkas disimpan di Supabase Storage (KT-09 b), tanpa batas jenis untuk saat ini, paling besar 50 MB (NFR-16). Seed punya satu tugas FILE |
+| Unggah berkas sungguhan (materi dokumen dan tugas bertipe FILE/BOTH) ke penyimpanan server | M | Selesai | Tugas selesai di `feat/unggah-berkas`, materi Dokumen dan Gambar di `feat/materi-video-dokumen`: berkas disimpan di Supabase Storage (KT-09 b), paling besar 50 MB. Jenisnya dibatasi ke PDF, DOC/DOCX, PPT/PPTX, JPG/PNG sejak `feat/batasi-jenis-berkas` (NFR-16). Seed punya satu tugas FILE |
 | Statistik nyata di dashboard admin, guru, siswa | S | Selesai | Dashboard guru dan siswa menghitung ringkasan dari API tugas, kuis, dan nilai (sejak `feat/redesign-ui`). Dashboard admin menampilkan jumlah akun guru, siswa, dan orang tua, jumlah kelas, dan jumlah mapel dari GET `/api/admin/stats` (langkah 23, `feat/admin-statistik`, KT-15 b) |
 | Timer hitung mundur kuis | M | Selesai | Hitung mundur dari jam server, kirim otomatis saat waktu habis, server menerima sampai 60 detik setelah batas (KT-20 a). Jawaban tersimpan di server setiap dipilih; bila waktu habis tanpa dikirim, jawaban tersimpan itu yang dinilai. Dikerjakan bersama penilaian otomatis (`feat/penilaian-otomatis-kuis`) |
 | Ekspor nilai ke CSV untuk guru | C | Belum | Tombol tanpa fungsi sudah dihapus di `feat/redesign-ui`; fitur belum dibuat |
@@ -360,7 +360,7 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 - **Status**: Selesai (langkah 10 sampai 14, PR #13 s.d. #17; nilai dan umpan balik untuk orang tua selesai di langkah 17, PR #21).
 - **Lingkup**
   - Endpoint dan form pengumpulan tugas (teks, file, atau keduanya sesuai `submissionType`). Penanda `isLate` diisi otomatis (KT-05 a, diputuskan 10 Des 2026). Pengumpulan ulang mengikuti KT-06.
-  - Unggah berkas untuk tugas bertipe FILE/BOTH ke Supabase Storage, paling besar 50 MB, jenis tidak dibatasi untuk saat ini (KT-09 b, NFR-16).
+  - Unggah berkas untuk tugas bertipe FILE/BOTH ke Supabase Storage, paling besar 50 MB, hanya PDF, DOC/DOCX, PPT/PPTX, JPG/PNG (KT-09 b, NFR-16).
   - Halaman daftar pengumpulan per tugas untuk guru, form nilai dan feedback yang menulis ke `Submission` dan `Grade`.
   - Edit dan hapus tugas.
 - **ID kebutuhan**: FR-SIS-03, FR-SIS-04, FR-GRU-03, FR-GRU-04, FR-GRU-08, FR-SIS-08, FR-ORT-03.
@@ -411,7 +411,7 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 
 - **Lingkup**: menyusun skenario uji per ID kebutuhan, termasuk skenario negatif (kredensial salah, role tidak cocok, akses lintas role, kuis tanpa jawaban, tugas lewat deadline). Kemudian menjalankan dan mencatat hasilnya dalam tabel untuk Bab 4 skripsi.
 - **ID kebutuhan**: semua FR-ADM, FR-GRU, FR-SIS, FR-ORT, FR-UMM.
-- **Status**: skenario sudah dijalankan 16 Des 2026 (`docs/hasil-uji-black-box`): 79 skenario di Chrome dan Firefox, 78 valid dan 1 valid sebagian (UJ-50, KT-09). Hasilnya di [HASIL-UJI.md](HASIL-UJI.md). Sisa: uji manual di Edge (Windows) dan Android.
+- **Status**: skenario sudah dijalankan 16 Des 2026 (`docs/hasil-uji-black-box`): 79 skenario di Chrome dan Firefox, semuanya valid (UJ-50 valid penuh sejak `feat/batasi-jenis-berkas`). Hasilnya di [HASIL-UJI.md](HASIL-UJI.md). Sisa: uji manual di Edge (Windows) dan Android.
 - **Definisi selesai**
   - Setiap ID kebutuhan punya minimal satu skenario positif.
   - Setiap form punya minimal satu skenario negatif.
@@ -474,7 +474,7 @@ Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-29). Tabel i
 | KT-06 | Pengumpulan ulang tugas | a) Boleh menimpa sebelum dinilai. b) Hanya satu kali | a) | M3, R5 **Diputuskan 10 Des 2026: a)** |
 | KT-07 | Tingkat kelas dan relasi siswa-kelas. Seed kini VII-IX (dulu 1-6) dengan relasi M:N, skripsi VII-IX | a) Validasi `gradeLevel` ∈ {7, 8, 9}. b) Enum `GradeLevel`. Untuk relasi: pertahankan M:N atau ubah ke N:1 | a), pertahankan M:N dengan aturan satu kelas aktif per siswa | US-ADM-06, M5, Asumsi 1 **Diputuskan 9 Des 2026: a)** |
 | KT-08 | Model mata pelajaran. `Subject` terikat ke satu kelas, sehingga IPA di tiga tingkat menjadi tiga record | a) Pertahankan (mapel = mapel per kelas). b) Pisah master `Subject` dan tabel pengampu `ClassSubject` | a), jelaskan di kamus data | M4, Asumsi 4 **Diputuskan 9 Des 2026: a)** |
-| KT-09 | Penyimpanan berkas dan batas unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video | 7.2, M3, M5, R6 **Diputuskan 11 Des 2026: b)**. **14 Des 2026: c) untuk video**: video materi lewat tautan saja, dokumen materi lewat unggah berkas, gambar materi diunggah dan tampil langsung |
+| KT-09 | Penyimpanan berkas dan batas unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video | 7.2, M3, M5, R6 **Diputuskan 11 Des 2026: b)**. **14 Des 2026: c) untuk video**: video materi lewat tautan saja, dokumen materi lewat unggah berkas, gambar materi diunggah dan tampil langsung. **16 Des 2026:** jenis berkas dibatasi ke PDF, DOC/DOCX, PPT/PPTX, JPG/PNG |
 | KT-10 | Tipe materi `IMAGE` dan "refleksi materi" (tidak disebut skripsi) | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi. `IMAGE` boleh dipertahankan sebagai dokumen | M5 **Diputuskan 9 Des 2026: a)** |
 | KT-11 | Bahasa default. Dulu kode default `en`, sekolah berbahasa Indonesia | a) Default `id`. b) Default `en` | a) **Diputuskan 16 Des 2026**, diterapkan sejak `feat/redesign-ui` | Asumsi 7, M5 |
 | KT-12 | Atribut profil (NIP, NIS/NISN, telepon). Profil hanya berisi `userId` | a) Tambah atribut. b) Biarkan | b) **Diputuskan 14 Des 2026: b)** ERD skripsi tidak memuatnya | M4 |
