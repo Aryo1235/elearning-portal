@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { jsonError, readJson, requireApiRole, validationError } from '@/lib/api-guard'
 import { lockWritableSubject } from '@/lib/ownership'
-import { materialInclude } from '@/lib/materials'
+import { materialFolder, materialInclude, planMaterialFile } from '@/lib/materials'
 import { createMaterialSchema } from '@/lib/schemas/material'
+import { StorageNotConfigured, checkUploadedFile } from '@/lib/storage'
 
 export async function GET() {
   const { user, response } = await requireApiRole(['TEACHER', 'ADMIN'])
@@ -32,8 +33,18 @@ export async function POST(request: Request) {
   const parsed = createMaterialSchema.safeParse(json.body)
   if (!parsed.success) return validationError(parsed.error)
   const input = parsed.data
+  const plan = planMaterialFile({ fileType: null, fileUrl: null }, input)
+  if (!plan.ok) return jsonError(400, 'Validation failed', { fields: { [plan.field]: plan.message } })
 
   try {
+    // Berkas Dokumen dan Gambar harus sudah terunggah ke folder materi milik pengirim (POST /api/materials/upload).
+    let fileUrl = plan.data.fileUrl
+    if (plan.upload && input.filePath) {
+      const checked = await checkUploadedFile(input.filePath, materialFolder(user.id))
+      if ('error' in checked) return jsonError(400, 'Validation failed', { fields: { filePath: checked.error } })
+      fileUrl = checked.url
+    }
+
     // Mapel dibaca dan materi disimpan dalam satu transaksi dengan baris mapel terkunci (lockWritableSubject).
     const material = await prisma.$transaction(async (tx) => {
       const subject = await lockWritableSubject(tx, user, input.subjectId)
@@ -43,8 +54,8 @@ export async function POST(request: Request) {
           title: input.title,
           description: input.description,
           content: input.content,
-          fileUrl: input.fileUrl,
-          fileType: input.fileType,
+          fileUrl,
+          fileType: plan.data.fileType,
           status: input.status,
           subjectId: subject.id,
           classId: subject.classId,
@@ -60,6 +71,9 @@ export async function POST(request: Request) {
     return NextResponse.json(material, { status: 201 })
   } catch (error) {
     console.error('Error creating material:', error)
+    if (error instanceof StorageNotConfigured) {
+      return jsonError(503, 'File storage is not configured', { code: 'storage_unavailable' })
+    }
     return jsonError(500, 'Failed to create material')
   }
 }

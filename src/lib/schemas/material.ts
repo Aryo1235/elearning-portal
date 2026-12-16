@@ -27,17 +27,33 @@ const titleSchema = z
 const fileTypeSchema = z.enum(['PDF', 'VIDEO', 'TEXT', 'IMAGE'], { error: 'Type must be PDF, VIDEO, TEXT, or IMAGE' })
 const fileUrlSchema = z
   .url({ protocol: /^https?$/, error: 'File URL must start with http:// or https://' })
+  .max(MATERIAL_LIMITS.link)
   .refine(hasNoNul, NO_NUL_MESSAGE)
   .refine(isWellFormedText, NO_NUL_MESSAGE)
+/** Alamat berkas dari POST /api/materials/upload. Isinya diperiksa lagi di penyimpanan (checkUploadedFile). */
+const filePathSchema = z.preprocess(
+  blankToUndefined,
+  z
+    .string({ error: 'File path must be text' })
+    .max(500)
+    .refine(hasNoNul, NO_NUL_MESSAGE)
+    .refine(isWellFormedText, NO_NUL_MESSAGE)
+    .optional(),
+)
 const statusSchema = z.enum(['DRAFT', 'PUBLISHED'], { error: 'Status must be DRAFT or PUBLISHED' })
 
+/**
+ * Buat materi (FR-GRU-02). Jenis kosong berarti Teks. Video memakai `fileUrl` (tautan), Dokumen dan Gambar memakai
+ * `filePath` (berkas unggahan); kecocokannya diperiksa `planMaterialFile` (src/lib/materials.ts).
+ */
 export const createMaterialSchema = z.object({
   title: titleSchema,
   description: optionalText(MATERIAL_LIMITS.description),
   content: optionalText(MATERIAL_LIMITS.content),
   subjectId: z.string({ error: 'Subject is required' }).min(1, 'Subject is required'),
-  fileType: z.preprocess(blankToUndefined, fileTypeSchema.optional()),
+  fileType: z.preprocess(blankToUndefined, fileTypeSchema.default('TEXT')),
   fileUrl: z.preprocess(blankToUndefined, fileUrlSchema.optional()),
+  filePath: filePathSchema,
   status: z.preprocess(blankToUndefined, statusSchema.default('DRAFT')),
 })
 
@@ -45,8 +61,8 @@ export type CreateMaterialInput = z.infer<typeof createMaterialSchema>
 
 /**
  * Ubah materi (FR-GRU-02 d). Semua field opsional, minimal satu dikirim. Mapel dan kelas tidak bisa dipindah,
- * jadi `subjectId` tidak diterima (diabaikan). `description`, `content`, dan `fileUrl` kosong atau null berarti
- * dikosongkan.
+ * jadi `subjectId` tidak diterima (diabaikan). `description` dan `content` kosong atau null berarti dikosongkan.
+ * Kecocokan jenis dengan `fileUrl` dan `filePath` diperiksa `planMaterialFile` (src/lib/materials.ts).
  */
 export const updateMaterialSchema = z
   .object({
@@ -55,6 +71,7 @@ export const updateMaterialSchema = z
     content: clearableText(MATERIAL_LIMITS.content),
     fileType: fileTypeSchema.optional(),
     fileUrl: z.preprocess(blankToNull, fileUrlSchema.nullable()).optional(),
+    filePath: filePathSchema,
     status: statusSchema.optional(),
   })
   .refine((input) => Object.values(input).some((value) => value !== undefined), 'Nothing to update')
