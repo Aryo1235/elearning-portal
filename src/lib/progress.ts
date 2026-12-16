@@ -3,10 +3,10 @@
  * memakai rumus yang sama (FR-ORT-04: nilai yang dilihat orang tua sama dengan yang dilihat siswa).
  */
 
-/** Rata-rata persentase nilai, dibulatkan ke bilangan bulat. null bila belum ada nilai. */
+/** Rata-rata persentase nilai, dua desimal seperti nilainya sendiri (KT-03). null bila belum ada nilai. */
 export function averagePercentage(grades: { percentage: number }[]): number | null {
   if (grades.length === 0) return null
-  return Math.round(grades.reduce((sum, g) => sum + g.percentage, 0) / grades.length)
+  return Math.round((grades.reduce((sum, g) => sum + g.percentage, 0) / grades.length) * 100) / 100
 }
 
 /**

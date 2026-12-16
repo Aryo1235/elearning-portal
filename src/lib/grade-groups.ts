@@ -5,7 +5,7 @@ export interface SubjectGroup<T> {
   id: string
   name: string
   kkm: number
-  /** Rata-rata persentase dibulatkan, rumus yang sama dengan ringkasan orang tua. */
+  /** Rata-rata persentase dua desimal, rumus yang sama dengan ringkasan orang tua. */
   average: number
   items: T[]
 }

@@ -26,7 +26,7 @@ Browser dijalankan oleh skrip yang mengetik, mengeklik, dan mengunggah berkas se
 
 | Bagian | Keterangan |
 |---|---|
-| Aplikasi | Kode `master` commit `1011774`, build produksi (`npm run build` dan `npm start`) |
+| Aplikasi | Build produksi (`npm run build` dan `npm start`) dari `master` commit `234f768` ditambah perbaikan `fix/temuan-uji`. Kecepatan di bagian 4 diukur sebelumnya, pada commit `1011774` |
 | Komputer | AMD Ryzen 5 5500U, RAM 18 GB, Ubuntu 26.04 |
 | Perangkat lunak | Node.js 26, PostgreSQL 16 |
 | Browser | Google Chrome 154 dan Mozilla Firefox 161, lebar layar 1366 x 768 |
@@ -114,7 +114,7 @@ Jenis P berarti skenario positif, N berarti skenario negatif. Kolom Bukti berisi
 | UJ-55 | FR-SIS-06 | N | Kirim kuis tanpa menjawab satu soal pun | Klik kirim tanpa pilihan, konfirmasi "Ya" | Muncul konfirmasi soal kosong; setelah dikonfirmasi nilai 0 tersimpan | Muncul konfirmasi "10 soal belum dijawab dan akan dihitung salah"; setelah dikonfirmasi nilai 0 tersimpan. | Valid | [55](bukti-uji/UJ-55.jpg) |
 | UJ-56 | FR-SIS-06 | N | Klik kirim dua kali cepat | Dua permintaan submit bersamaan | Hanya satu `Submission` tersimpan | Dua kiriman bersamaan dijawab 201 dan 409; hanya satu Submission dan satu Grade tersimpan. | Valid | Respons API |
 | UJ-57 | FR-SIS-07 | P | Nilai tampil langsung | 8 jawaban benar dari 10 soal | Tampil "8 dari 10 benar, nilai 80" tepat setelah kirim | Langsung setelah kirim tampil "8 dari 10 soal benar" dengan nilai 80. | Valid | [57](bukti-uji/UJ-57.jpg) |
-| UJ-58 | FR-SIS-08 | P | Lihat rekap nilai | Siswa dengan nilai tugas dan kuis | Tampil semua nilai per mapel dan rata-rata yang benar | 3 nilai tugas dan kuis tampil per mapel; rata-rata 83 sama dengan hitungan dari basis data. Rata-rata ditampilkan dibulatkan ke bilangan bulat. | Valid | [58](bukti-uji/UJ-58.jpg) |
+| UJ-58 | FR-SIS-08 | P | Lihat rekap nilai | Siswa dengan nilai tugas dan kuis | Tampil semua nilai per mapel dan rata-rata yang benar | 3 nilai tugas dan kuis tampil per mapel; rata-rata 83,33 sama dengan hitungan dari basis data. | Valid | [58](bukti-uji/UJ-58.jpg) |
 | UJ-59 | FR-SIS-08 | N | Lihat nilai siswa lain | Siswa memanggil API nilai dengan id siswa lain | Hanya nilai milik sendiri yang dikembalikan / 403 | Parameter siswa lain diabaikan: hanya 3 nilai milik sendiri yang dikembalikan. | Valid | Respons API |
 
 ### 3.4 Orang tua
@@ -123,11 +123,11 @@ Jenis P berarti skenario positif, N berarti skenario negatif. Kolom Bukti berisi
 |---|---|---|---|---|---|---|---|---|
 | UJ-60 | FR-ORT-01 | P | Login orang tua | Role Orang Tua, `parent1@school.com`, `demo123` | Masuk ke `/dashboard/parent` (bukan 404) | Masuk dan diarahkan ke /dashboard/parent. | Valid | [60](bukti-uji/UJ-60.jpg) |
 | UJ-61 | FR-ORT-01 | N | Login orang tua dengan password salah | `parent1@school.com`, `salah` | Pesan galat login | Ditolak dengan pesan "Email, kata sandi, atau peran tidak cocok. Periksa lalu coba lagi." dan tetap di halaman masuk. | Valid | [61](bukti-uji/UJ-61.jpg) |
-| UJ-62 | FR-ORT-02 | P | Lihat perkembangan anak | `parent1` memilih `student1` | Tampil kelas, ringkasan kuis, rata-rata nilai `student1` | Tampil kelas VII-A, jumlah kuis yang sudah dikerjakan, dan rata-rata nilai 83. | Valid | [62](bukti-uji/UJ-62.jpg) |
+| UJ-62 | FR-ORT-02 | P | Lihat perkembangan anak | `parent1` memilih `student1` | Tampil kelas, ringkasan kuis, rata-rata nilai `student1` | Tampil kelas VII-A, jumlah kuis yang sudah dikerjakan, dan rata-rata nilai 83,33. | Valid | [62](bukti-uji/UJ-62.jpg) |
 | UJ-63 | FR-ORT-02 | N | Akses data siswa yang bukan anaknya | `parent1` membuka URL/API dengan id `student2` | Ditolak 403 | Ketiga API menjawab 403; halaman menampilkan "Siswa ini tidak terhubung ke akun Anda.". | Valid | [63](bukti-uji/UJ-63.jpg) |
 | UJ-64 | FR-ORT-02 | P | Orang tua tanpa anak terhubung | Akun orang tua tanpa tautan | Pesan "Belum ada anak terhubung, hubungi admin" | Tampil pesan "Belum ada anak terhubung, hubungi admin.". | Valid | [64](bukti-uji/UJ-64.jpg) |
 | UJ-65 | FR-ORT-03 | P | Pantau ketuntasan tugas | `student1` mengumpulkan 3 dari 4 tugas | Tampil ketuntasan 75%; 1 tugas berstatus belum dikumpulkan | Tampil "3 dari 4 tugas sudah dikumpulkan, ketuntasan 75%"; satu tugas di kelompok Belum dikumpulkan. | Valid | [65](bukti-uji/UJ-65.jpg) |
-| UJ-66 | FR-ORT-04 | P | Lihat nilai anak | `student1` memiliki nilai tugas dan kuis | Nilai dan umpan balik sama dengan yang dilihat `student1` | 3 nilai dan rata-rata 83 sama dengan yang dilihat student1; umpan balik guru ikut tampil. | Valid | [66](bukti-uji/UJ-66.jpg) |
+| UJ-66 | FR-ORT-04 | P | Lihat nilai anak | `student1` memiliki nilai tugas dan kuis | Nilai dan umpan balik sama dengan yang dilihat `student1` | 3 nilai dan rata-rata 83,33 sama dengan yang dilihat student1; umpan balik guru ikut tampil. | Valid | [66](bukti-uji/UJ-66.jpg) |
 
 ### 3.5 Umum (bahasa, penilaian otomatis, hak akses, logout)
 
@@ -195,7 +195,7 @@ Cara mengukur:
 |---|---|---|
 | Lebar layar 360, 390, 768, 1024, 1366, dan 1920 px di Chrome (NFR-09) | 24 halaman keempat peran di enam lebar, total 144 tampilan. Tidak ada yang perlu digeser ke samping. Contoh: [360 px](bukti-uji/lebar-360.jpg), [1920 px](bukti-uji/lebar-1920.jpg) | Sesuai |
 | Lebar layar 500, 1366, dan 1920 px di Firefox | 72 tampilan, tidak ada yang perlu digeser ke samping | Sesuai |
-| Ukuran tombol dan tautan minimal 44 px (NFR-09) | Sesuai di semua halaman, kecuali tautan "Semua tugas" dan "Semua kuis" di halaman detail guru, tingginya 20 px | Sebagian |
+| Ukuran tombol dan tautan minimal 44 px (NFR-09) | Sesuai di 144 tampilan yang sama | Sesuai |
 | Google Chrome 154 (NFR-13) | 79 skenario dijalankan | Sesuai |
 | Mozilla Firefox 161 (NFR-13) | 79 skenario dijalankan | Sesuai |
 | Microsoft Edge (NFR-13) | Belum diuji | Menunggu uji manual |
@@ -232,11 +232,12 @@ Setelah selesai, hapus materi uji dari halaman Materi dan nonaktifkan tugas sert
 
 ## 7. Temuan
 
-Tidak ada skenario yang tidak valid. Empat hal kecil berikut ditemukan saat pengujian dan belum diperbaiki:
+Tidak ada skenario yang tidak valid. Tiga temuan dari putaran uji pertama sudah diperbaiki (`fix/temuan-uji`), lalu ke-79 skenario dijalankan ulang di kedua browser:
 
-| Kode | Temuan | Dampak |
+| Kode | Temuan | Perbaikan |
 |---|---|---|
-| B29 | Beranda guru masih menulis "Form penilaian belum tersedia", padahal guru sudah bisa menilai tugas | Teks keliru, fungsi tidak terganggu |
-| B30 | Tautan "Semua tugas" dan "Semua kuis" di halaman detail guru tingginya 20 px, di bawah target 44 px | Agak sulit ditekan di ponsel |
-| - | Rata-rata nilai di halaman siswa dan orang tua dibulatkan (83,33 tampil 83), sedangkan nilai per tugas dan kuis tampil dengan dua desimal | Perlu keputusan: tetap dibulatkan atau dua desimal |
-| - | Berkas `.exe` diterima saat mengumpulkan tugas (UJ-50) | Sesuai keputusan KT-09. Perlu diputuskan lagi bila skenario ini harus valid penuh |
+| B29 | Beranda guru menulis "Form penilaian belum tersedia", padahal guru sudah bisa menilai tugas | Teksnya kini menjelaskan cara memberi nilai |
+| B30 | Tautan "Semua tugas" dan "Semua kuis" di halaman detail guru tingginya 20 px | Area tekannya kini 44 px |
+| - | Rata-rata nilai di halaman siswa dan orang tua dibulatkan (83,33 tampil 83) | Kini tampil dengan paling banyak dua desimal, sama seperti nilai tugas dan kuis |
+
+Satu hal masih terbuka: berkas `.exe` diterima saat mengumpulkan tugas (UJ-50). Ini sesuai keputusan KT-09 dan perlu diputuskan lagi bila skenario itu harus valid penuh.

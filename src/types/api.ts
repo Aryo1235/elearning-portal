@@ -248,7 +248,7 @@ export interface ChildProgress {
   materials: { published: number }
   quizzes: { total: number; done: number; notDone: number }
   assignments: ChildAssignmentSummary
-  /** average: rata-rata persentase dibulatkan, null bila belum ada nilai. */
+  /** average: rata-rata persentase dua desimal, null bila belum ada nilai. */
   grades: { count: number; average: number | null }
 }
 
