@@ -1,6 +1,6 @@
 # DESIGN.md
 
-Arahan desain Science EduFun Portal. Semua pekerjaan UI wajib mengikuti file ini (lihat `AGENTS.md` Aturan 5). Versi ini menggantikan arahan biru tua dan oranye sebelumnya, yang dinilai pemilik proyek masih terasa buatan AI.
+Arahan desain EduFun Portal. Semua pekerjaan UI wajib mengikuti file ini (lihat `AGENTS.md` Aturan 5). Versi ini menggantikan arahan biru tua dan oranye sebelumnya, yang dinilai pemilik proyek masih terasa buatan AI.
 
 Dua alat dipakai saat bekerja, bukan diaudit belakangan:
 
@@ -20,7 +20,7 @@ Dua alat dipakai saat bekerja, bukan diaudit belakangan:
 | Tema | Terang saja, tanpa mode gelap |
 | Radius | `soft`: 8 / 12 / 20 px |
 | Tombol | Bentuk pil (hasil undian) |
-| Tanda | Inisial "S" di samping nama (hasil undian), sampai sekolah memberi logo resmi |
+| Tanda | Inisial "E" di samping nama (hasil undian), sampai sekolah memberi logo resmi |
 | Ikon | Lucide, terbatas (bagian 8) |
 | Mode antislop | Diterapkan saat bekerja |
 
@@ -165,12 +165,12 @@ Aturan:
 Sidebar biru gelap diganti sidebar **terang**, ditambah header di atas area isi:
 
 - **Sidebar (1024px ke atas):** lebar 248px, menempel di kiri, latar `surface`, garis rambut `rule` 1px di kanan. Tanpa bayangan.
-  - Atas: tanda inisial dan nama "Science EduFun" setinggi 64px, dipisah garis rambut, sejajar dengan header.
+  - Atas: tanda inisial dan nama "EduFun" setinggi 64px, dipisah garis rambut, sejajar dengan header.
   - Tengah: item halaman 16px 500 `ink`, tinggi 44px, radius 8: **Beranda, Materi, Tugas, Kuis, Nilai**. Hanya halaman yang sudah ada (admin saat ini Beranda, Kelas, Mata pelajaran, dan Akun pengguna). Setiap item diawali ikonnya (bagian 8).
   - Item aktif: isi `secondary` (mustard) dengan teks `ink` (4,51:1) dan `aria-current="page"`. Hover item lain: latar `paper`. Tidak ada garis warna di tepi kiri.
   - Bawah: nama pengguna, role (`muted`), dan tombol "Keluar", dipisah garis rambut.
 - **Header:** tinggi 64px, latar `paper`, garis rambut `rule` di bawah, menempel di atas area isi (`position: sticky`). Tanpa bayangan, tanpa blur.
-  - Kiri: nama sekolah dan role ("MTs Persis 1 Bogor · Siswa"), 14px.
+  - Kiri: role pengguna ("Siswa"), 14px. Nama sekolah belum ditampilkan karena belum ditetapkan.
   - Kanan: tombol bahasa (EN / ID) dan tombol akun berupa inisial nama (lingkaran 36px, latar `secondary-tint`, teks `ink`) yang membuka menu kecil berisi nama, role, dan "Keluar".
 - **Di bawah 1024px:** sidebar disembunyikan. Header menampilkan tombol "Menu" (dengan `aria-expanded`) di kiri. Tombol itu membuka laci dari kiri berisi isi sidebar yang sama (lebar 280px, latar `surface`, lapisan belakang teal 40%). Laci tertutup dengan tombol tutup, Escape, klik di luar, atau memilih halaman; fokus terkunci di dalam laci selama terbuka.
 
@@ -288,11 +288,11 @@ Kartu kecil di tengah layar kosong dihapus. Penggantinya layout terbelah:
 **Desktop (1024px ke atas), dua kolom penuh tinggi layar:**
 
 - **Kiri, 7 dari 12 kolom, panel teal pekat** (`inverse`):
-  - Atas: tanda dan nama "Science EduFun" dalam `inverse-ink`.
-  - Tengah-bawah: H1 44px yang menamai kategori dan tempat: "E-learning MTs Persis 1 Bogor". Produk ini e-learning untuk semua mata pelajaran sekolah, bukan khusus IPA; "Science EduFun" hanya nama aplikasi.
+  - Atas: tanda dan nama "EduFun" dalam `inverse-ink`.
+  - Tengah-bawah: H1 44px yang menamai kategori: "E-learning sekolah". Produk ini e-learning untuk semua mata pelajaran sekolah, bukan khusus IPA; "EduFun" hanya nama aplikasi.
   - Lead 18px `inverse-muted`: "Materi, tugas, kuis, dan nilai untuk kelas VII, VIII, dan IX."
   - Di bawahnya daftar terbuka empat baris (garis rambut `inverse-surface`), satu per role, berisi apa yang bisa dilakukan role itu menurut SRS. Contoh: "Siswa: membaca materi, mengumpulkan tugas, mengerjakan kuis, melihat nilai." Fakta, bukan slogan.
-  - **Slot foto sekolah**: bila pemilik proyek memberi foto asli (gedung, kelas, atau laboratorium MTs Persis 1 Bogor), foto itu mengisi sepertiga atas panel, rasio 4:3, radius 12. Sampai foto itu ada, slot **tidak ditampilkan**. Tidak ada foto stok, ilustrasi, atau gambar buatan AI.
+  - **Slot foto sekolah**: bila pemilik proyek memberi foto asli (gedung, kelas, atau laboratorium sekolah), foto itu mengisi sepertiga atas panel, rasio 4:3, radius 12. Sampai foto itu ada, slot **tidak ditampilkan**. Tidak ada foto stok, ilustrasi, atau gambar buatan AI.
 - **Kanan, 5 dari 12 kolom, latar `paper`**, form rata atas-tengah tanpa kotak:
   - H2 "Masuk".
   - Pilihan role sebagai **kontrol segmen** (satu baris empat pilihan: Siswa, Guru, Orang tua, Admin), radio group yang bisa dipakai dengan panah kiri-kanan. Segmen terpilih: latar `ink`, teks `paper`. Wadahnya pil `surface`.
@@ -482,7 +482,7 @@ const dmMono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "
 // <html lang="id" className={`${urbanist.variable} ${dmMono.variable}`}>
 ```
 
-Favicon (`src/app/icon.svg`): huruf "S" Urbanist 500 warna `paper` di kotak `ink` radius 8. Ini tanda sementara sampai sekolah memberi logo resmi.
+Favicon (`src/app/icon.svg`): huruf "E" Urbanist 500 warna `paper` di kotak `ink` radius 8. Ini tanda sementara sampai sekolah memberi logo resmi.
 
 ---
 

@@ -1,7 +1,6 @@
 export const en = {
   common: {
-    appName: "Science EduFun",
-    schoolName: "MTs Persis 1 Bogor",
+    appName: "EduFun",
     loading: "Loading...",
     saving: "Saving...",
     cancel: "Cancel",
@@ -70,7 +69,7 @@ export const en = {
     done: "Done",
   },
   auth: {
-    heading: "E-learning for MTs Persis 1 Bogor",
+    heading: "School e-learning",
     lead: "Materials, assignments, quizzes, and grades for grades VII, VIII, and IX.",
     roleListLabel: "What each role can do",
     roleStudent: "Read materials, see assignments and their deadlines, open quiz questions, and see grades.",
@@ -138,7 +137,7 @@ export const en = {
   },
   adminDashboard: {
     greeting: "Hello, {name}",
-    lead: "You are signed in as the admin of {school}.",
+    lead: "You are signed in as the school admin.",
     focusLabel: "User accounts",
     teachers: "Teachers",
     students: "Students",
@@ -473,8 +472,8 @@ export const en = {
     tryAgain: "Try again",
   },
   meta: {
-    title: "Science EduFun | MTs Persis 1 Bogor",
-    description: "E-learning portal of MTs Persis 1 Bogor for materials, assignments, quizzes, and grades of grades VII, VIII, and IX.",
+    title: "EduFun | E-learning",
+    description: "E-learning portal for materials, assignments, quizzes, and grades of grades VII, VIII, and IX.",
   },
   materials: {
     title: "Materials",

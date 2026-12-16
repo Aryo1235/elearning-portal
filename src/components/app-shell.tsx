@@ -92,7 +92,7 @@ export function Brand({ inverse = false, href }: { inverse?: boolean; href?: str
           inverse ? 'bg-secondary text-ink' : 'bg-ink text-paper',
         )}
       >
-        S
+        E
       </span>
       <span className={cn('text-lg leading-6 font-medium tracking-[-0.01em]', inverse ? 'text-inverse-ink' : 'text-ink')}>
         {dict.common.appName}
@@ -341,9 +341,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: ReactN
               <Menu className="size-5" strokeWidth={1.75} aria-hidden="true" />
               {dict.common.openMenu}
             </button>
-            <p className="hidden min-w-0 truncate text-sm leading-[22px] text-muted sm:block">
-              <span className="font-medium text-ink">{dict.common.schoolName}</span>
-              <span aria-hidden="true"> · </span>
+            <p className="hidden min-w-0 truncate text-sm leading-[22px] font-medium text-ink sm:block">
               {dict.roles[user.role]}
             </p>
             <div className="ml-auto flex items-center gap-1">

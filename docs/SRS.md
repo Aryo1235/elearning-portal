@@ -1,10 +1,10 @@
 # Software Requirements Specification (SRS)
-# Science EduFun Portal: Sistem E-Learning Berbasis Web untuk MTs Persis 1 Bogor
+# EduFun Portal: Sistem E-Learning Berbasis Web
 
 | Atribut | Isi |
 |---|---|
 | Versi dokumen | 1.0 |
-| Tanggal | 8 Desember 2026, pembaruan terakhir 17 Desember 2026 (`fix/nfr-tersisa` setelah langkah 27) |
+| Tanggal | 8 Desember 2026, pembaruan terakhir 17 Desember 2026 (`feat/hapus-nama-sekolah` setelah langkah 27) |
 | Status | Draf untuk ditinjau |
 | Acuan format | Adaptasi IEEE 830-1998 dan ISO/IEC/IEEE 29148:2018 |
 | Dasar penyusunan | Naskah skripsi (Prodi Teknologi Informasi, Universitas Bina Sarana Informatika, 2026) dan kode sumber repositori `elearning-portal` per tanggal dokumen |
@@ -23,7 +23,7 @@ Konvensi penandaan dalam dokumen ini:
 
 ### 1.1 Tujuan Dokumen
 
-Dokumen ini mendefinisikan kebutuhan perangkat lunak Science EduFun Portal secara lengkap dan dapat diuji. Dokumen dipakai untuk:
+Dokumen ini mendefinisikan kebutuhan perangkat lunak EduFun Portal secara lengkap dan dapat diuji. Dokumen dipakai untuk:
 
 1. Acuan implementasi tahap Code Generation pada model Waterfall.
 2. Acuan penyusunan diagram perancangan (Use Case, Activity, Sequence, Deployment, ERD, LRS).
@@ -34,7 +34,7 @@ Pembaca dokumen: penyusun skripsi, dosen pembimbing, penguji, dan pengembang.
 
 ### 1.2 Ruang Lingkup Produk
 
-Science EduFun Portal adalah aplikasi e-learning berbasis web untuk MTs Persis 1 Bogor. Aplikasi menyediakan distribusi materi (dokumen, video, teks), pengumpulan tugas, kuis pilihan ganda dengan penilaian otomatis, pengelolaan nilai dan umpan balik, serta pemantauan oleh orang tua melalui akun yang terhubung dengan akun siswa. Aplikasi melayani empat role: Admin, Guru, Siswa, dan Orang Tua, dengan antarmuka dwibahasa Indonesia dan Inggris.
+EduFun Portal adalah aplikasi e-learning berbasis web untuk sekolah. Aplikasi menyediakan distribusi materi (dokumen, video, teks), pengumpulan tugas, kuis pilihan ganda dengan penilaian otomatis, pengelolaan nilai dan umpan balik, serta pemantauan oleh orang tua melalui akun yang terhubung dengan akun siswa. Aplikasi melayani empat role: Admin, Guru, Siswa, dan Orang Tua, dengan antarmuka dwibahasa Indonesia dan Inggris.
 
 Tujuan produk (skripsi Bab 1.4):
 
@@ -112,7 +112,7 @@ Selain itu, hal berikut tidak dicakup karena tidak disebut di skripsi: komunikas
 
 ### 2.1 Perspektif Produk
 
-Science EduFun Portal adalah aplikasi web mandiri. Aplikasi tidak menggantikan atau terhubung dengan sistem sekolah lain. Arsitekturnya:
+EduFun Portal adalah aplikasi web mandiri. Aplikasi tidak menggantikan atau terhubung dengan sistem sekolah lain. Arsitekturnya:
 
 ```
 Browser (Admin/Guru/Siswa/Orang Tua)
@@ -189,7 +189,7 @@ Keterangan kolom:
 
 - **Prioritas**: Wajib (harus ada agar tujuan skripsi tercapai), Penting (diperlukan agar sistem layak dipakai), Opsional. Padanan dengan skala MoSCoW di PRD: Wajib = M (Must), Penting = S (Should), Opsional = C (Could).
 - **Sumber**: rujukan utama setiap FR adalah daftar kebutuhan fungsional skripsi Bab 3.2.2 butir 1 (a = Admin, b = Guru, c = Siswa, d = Orang Tua; angka = nomor butir). Bab lain dicantumkan sebagai rujukan pendukung.
-- **Status**: Selesai, Sebagian, atau Belum, berdasarkan pemeriksaan kode sampai `fix/nfr-tersisa` (17 Des 2026, setelah langkah 27). Kode cacat B1 sampai B10 dijelaskan di Lampiran B, ditambah B13, B14, dan B19 yang juga dirujuk dokumen ini. Daftar lengkap B11 ke atas ada di STATUS-FITUR.md bagian 4.2.
+- **Status**: Selesai, Sebagian, atau Belum, berdasarkan pemeriksaan kode sampai `feat/hapus-nama-sekolah` (17 Des 2026, setelah langkah 27). Kode cacat B1 sampai B10 dijelaskan di Lampiran B, ditambah B13, B14, dan B19 yang juga dirujuk dokumen ini. Daftar lengkap B11 ke atas ada di STATUS-FITUR.md bagian 4.2.
 
 ### 3.1 Admin
 
@@ -1103,8 +1103,8 @@ Aplikasi mengakses PostgreSQL hanya melalui Prisma Client (`src/lib/prisma.ts`, 
 | NFR-10 | Usability | Dwibahasa menyeluruh | 100% teks antarmuka berasal dari kamus `id`/`en`; tidak ada teks hardcode | Bab 1.6 | Selesai untuk halaman yang ada (lihat FR-UMM-01) |
 | NFR-11 | Pemeliharaan | Kode terstruktur dan terketik | `tsc --noEmit` dan `npm run lint` tanpa error; perubahan skema melalui `prisma migrate` | Turunan | Selesai (TypeScript strict; `tsc` dan `npm run lint` 0 error; perubahan skema lewat `prisma migrate` sejak `fix/nfr-tersisa`: migrasi awal `prisma/migrations/0_init`) |
 | NFR-12 | Keandalan | Integritas data pengumpulan dan nilai | Penulisan `Submission` + `QuizAnswer` + `Grade` dalam satu transaksi; constraint unik mencegah duplikasi; tidak ada nilai yang hilang pada klik ganda | Turunan | Selesai (transaksi kirim kuis; lima kiriman bersamaan menghasilkan satu `Submission`, satu `Grade`) |
-| NFR-13 | Kompatibilitas | Browser modern | Berfungsi pada versi terbaru Chrome, Firefox, dan Edge (KT-17) | Bab 3.2.2 butir 2.b.7 ("browser modern") | Sebagian (79 skenario dijalankan di Chrome 154 dan Firefox 161; Edge menunggu uji manual, HASIL-UJI.md bagian 6) |
-| NFR-14 | Portabilitas | Dapat dijalankan di OS yang mendukung Node.js dan PostgreSQL | Aplikasi berjalan dengan `npm install`, `npm run db:deploy`, `npm run build`, `npm start`; DB dapat dijalankan via `docker-compose.yml`. Pengguna membukanya di Windows 10/11 dan Android (KT-17) | Bab 3.2.2 butir 2.b.1 ("sistem operasi yang mendukung proses pengembangan aplikasi"); Node.js: Turunan (Bagian 2.4) | Sebagian (dijalankan dan dibuka di Linux; Windows dan Android menunggu uji manual, HASIL-UJI.md bagian 6) |
+| NFR-13 | Kompatibilitas | Browser modern | Berfungsi pada versi terbaru Chrome, Firefox, dan Edge (KT-17) | Bab 3.2.2 butir 2.b.7 ("browser modern") | Selesai (79 skenario dijalankan di Chrome 154 dan Firefox 161; Edge diuji manual di Windows, semua langkah sesuai, HASIL-UJI.md bagian 6) |
+| NFR-14 | Portabilitas | Dapat dijalankan di OS yang mendukung Node.js dan PostgreSQL | Aplikasi berjalan dengan `npm install`, `npm run db:deploy`, `npm run build`, `npm start`; DB dapat dijalankan via `docker-compose.yml`. Pengguna membukanya di Windows 10/11 dan Android (KT-17) | Bab 3.2.2 butir 2.b.1 ("sistem operasi yang mendukung proses pengembangan aplikasi"); Node.js: Turunan (Bagian 2.4) | Selesai (dijalankan dan dibuka di Linux; dibuka di Windows dan Android lewat uji manual, semua langkah sesuai, HASIL-UJI.md bagian 6) |
 | NFR-15 | Keamanan | HTTPS di produksi | Seluruh akses produksi melalui HTTPS; `NEXTAUTH_URL` memakai `https://` | Turunan | Selesai (situs live di Vercel: HTTP dialihkan 308 ke HTTPS, HSTS aktif, alamat login memakai `https://`) |
 | NFR-16 | Keamanan | Batas unggah berkas | Jenis yang diterima: PDF, DOC/DOCX, PPT/PPTX, JPG/PNG (KT-09, 16 Des 2026); ukuran paling besar 50 MB, yaitu batas paket gratis Supabase (11 Des 2026). Berlaku untuk jawaban tugas, lampiran tugas, dan materi; materi Dokumen hanya menerima PDF, DOC/DOCX, dan PPT/PPTX, materi Gambar hanya JPG/PNG. Jenis diperiksa di form dan di server dari akhiran nama berkas, bukan dari isinya. Berkas yang tersimpan sebelum aturan ini tetap bisa dibuka | Turunan | Selesai (`feat/unggah-berkas`, `feat/materi-video-dokumen`, `feat/batasi-jenis-berkas`) |
 | NFR-17 | Lingkungan | Perangkat keras pengguna | Dapat dipakai pada komputer, laptop, atau perangkat dengan browser dan koneksi internet | Bab 3.2.2 butir 2.a | Selesai (aplikasi web) |

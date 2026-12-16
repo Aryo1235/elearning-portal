@@ -1,6 +1,6 @@
-# Informasi Proyek: Science EduFun Portal
+# Informasi Proyek: EduFun Portal
 
-E-learning berbasis web untuk MTs Persis 1 Bogor (kelas VII, VIII, dan IX). Admin sekolah, guru, siswa, dan orang tua memakai satu aplikasi, dalam bahasa Indonesia atau Inggris. Kebutuhan lengkap ada di [docs/SRS.md](docs/SRS.md), cara menjalankan ada di [README.md](README.md).
+E-learning berbasis web untuk sekolah (kelas VII, VIII, dan IX). Admin sekolah, guru, siswa, dan orang tua memakai satu aplikasi, dalam bahasa Indonesia atau Inggris. Kebutuhan lengkap ada di [docs/SRS.md](docs/SRS.md), cara menjalankan ada di [README.md](README.md).
 
 ## Teknologi Utama
 

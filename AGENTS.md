@@ -4,7 +4,7 @@ Aturan kerja untuk agent AI (Claude Code, Codex, Kilo, dll.) di repo ini. Baca s
 
 ## Proyek
 
-Science EduFun Portal: e-learning berbasis web untuk MTs Persis 1 Bogor (siswa kelas VII, VIII, IX). Proyek ini adalah implementasi skripsi, jadi **skripsi adalah sumber kebenaran fitur**.
+EduFun Portal: e-learning berbasis web untuk sekolah (siswa kelas VII, VIII, IX). Nama sekolah belum ditetapkan, jadi jangan menulis nama sekolah di web maupun dokumen. Proyek ini adalah implementasi skripsi, jadi **skripsi adalah sumber kebenaran fitur**.
 
 - Kebutuhan dan status fitur: [docs/SRS.md](docs/SRS.md) (ID `FR-ADM-xx`, `FR-GRU-xx`, `FR-SIS-xx`, `FR-ORT-xx`, `FR-UMM-xx`)
 - Prioritas dan urutan pengerjaan: [docs/PRD.md](docs/PRD.md) bagian 9 (milestone M1 sampai M5)

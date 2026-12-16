@@ -1,4 +1,4 @@
-# Hasil Pengujian Science EduFun Portal
+# Hasil Pengujian EduFun Portal
 
 Bahan untuk Bab 4 skripsi. Skenario dan hasil yang diharapkan diambil dari [SRS.md](SRS.md) bagian 8. Kolom Hasil yang Didapat dan Kesimpulan diisi dari pengujian yang benar-benar dijalankan pada 16 Desember 2026.
 
@@ -15,7 +15,7 @@ Bahan untuk Bab 4 skripsi. Skenario dan hasil yang diharapkan diambil dari [SRS.
 
 - Semua skenario dijalankan dua kali, di Chrome dan di Firefox, dengan kesimpulan yang sama.
 - Semua target kecepatan tercapai (bagian 4).
-- Edge di Windows dan ponsel Android **belum diuji**. Langkah ujinya ada di bagian 6.
+- Uji manual 12 langkah di Edge (Windows) dan Chrome (Android) sesuai semua (bagian 6).
 
 ## 2. Cara dan lingkungan pengujian
 
@@ -25,7 +25,7 @@ Browser dijalankan oleh skrip yang mengetik, mengeklik, dan mengunggah berkas se
 
 | Bagian | Keterangan |
 |---|---|
-| Aplikasi | Build produksi (`npm run build` dan `npm start`) dari `master` commit `234f768` ditambah `fix/temuan-uji` dan `feat/batasi-jenis-berkas`. Kecepatan di bagian 4 diukur sebelumnya, pada commit `1011774` |
+| Aplikasi | Build produksi (`npm run build` dan `npm start`) dari `master` commit `2a125d3` ditambah `feat/hapus-nama-sekolah`. Kecepatan di bagian 4 diukur sebelumnya, pada commit `1011774` |
 | Komputer | AMD Ryzen 5 5500U, RAM 18 GB, Ubuntu 26.04 |
 | Perangkat lunak | Node.js 26, PostgreSQL 16 |
 | Browser | Google Chrome 154 dan Mozilla Firefox 161, lebar layar 1366 x 768 |
@@ -196,37 +196,35 @@ Cara mengukur:
 | Ukuran tombol dan tautan minimal 44 px (NFR-09) | Sesuai di 144 tampilan yang sama | Sesuai |
 | Google Chrome 154 (NFR-13) | 79 skenario dijalankan | Sesuai |
 | Mozilla Firefox 161 (NFR-13) | 79 skenario dijalankan | Sesuai |
-| Microsoft Edge (NFR-13) | Belum diuji | Menunggu uji manual |
-| Windows 10/11 dan Android (NFR-14) | Belum diuji | Menunggu uji manual |
+| Microsoft Edge di Windows (NFR-13) | 11 langkah uji manual (bagian 6) | Sesuai |
+| Windows dan Android (NFR-14) | Uji manual di perangkat asli: 11 langkah di Windows, 12 langkah di Android (bagian 6) | Sesuai |
 | HTTPS di situs live (NFR-15) | Alamat `http://` dialihkan ke `https://`, dan alamat login memakai `https://` | Sesuai |
 
 ## 6. Uji manual di Windows dan Android
 
-Bagian ini dikerjakan dengan perangkat asli. Buka https://elearning-portal-lime.vercel.app, jalankan langkahnya, lalu isi kolom hasil dengan "Sesuai" atau tulis apa yang berbeda. Tugas, kuis, dan jawaban yang dibuat di sini tersimpan di situs live.
+Bagian ini dikerjakan langsung oleh pemilik proyek dengan perangkat asli di situs https://elearning-portal-lime.vercel.app. Semua langkah sesuai dengan hasil yang diharapkan.
 
 | No | Langkah | Hasil yang diharapkan | Edge di Windows | Chrome di Android |
 |---|---|---|---|---|
-| 1 | Masuk sebagai Guru (`teacher1@school.com`) | Beranda guru tampil | | |
-| 2 | Buka Materi, tekan Tambah materi, pilih mapel VII-A, jenis Dokumen, unggah satu PDF, status Terbit, simpan | Materi muncul di daftar Sudah terbit | | |
-| 3 | Buka Tugas, buat tugas jenis Teks untuk VII-A dengan tenggat besok | Tugas muncul di Masih berjalan. Pemilih tanggal bisa dipakai | | |
-| 4 | Buka Kuis, buat kuis VII-A dengan 2 soal | Kuis muncul di daftar | | |
-| 5 | Keluar, lalu masuk sebagai Siswa (`student1@school.com`) | Beranda siswa tampil | | |
-| 6 | Buka Materi, buka PDF tadi | PDF terbuka atau terunduh | | |
-| 7 | Buka Tugas, kirim jawaban untuk tugas tadi | Tugas pindah ke Sudah dikumpulkan | | |
-| 8 | Buka Kuis, kerjakan kuis tadi sampai selesai | Nilai langsung tampil dan sesuai jawaban | | |
-| 9 | Tekan EN di kanan atas, lalu muat ulang halaman | Semua teks berbahasa Inggris dan tetap Inggris. Tekan ID untuk mengembalikan | | |
-| 10 | Keluar, masuk sebagai Orang tua (`parent1@school.com`), pilih anak, buka Nilai | Nilai kuis tadi tampil | | |
-| 11 | Khusus ponsel: buka Menu dan gulir setiap halaman | Tidak ada halaman yang bergeser ke samping, semua tombol mudah ditekan | Tidak perlu | |
-| 12 | Keluar, lalu tekan tombol Kembali | Tetap di halaman masuk | | |
+| 1 | Masuk sebagai Guru (`teacher1@school.com`) | Beranda guru tampil | Sesuai | Sesuai |
+| 2 | Buka Materi, tekan Tambah materi, pilih mapel VII-A, jenis Dokumen, unggah satu PDF, status Terbit, simpan | Materi muncul di daftar Sudah terbit | Sesuai | Sesuai |
+| 3 | Buka Tugas, buat tugas jenis Teks untuk VII-A dengan tenggat besok | Tugas muncul di Masih berjalan. Pemilih tanggal bisa dipakai | Sesuai | Sesuai |
+| 4 | Buka Kuis, buat kuis VII-A dengan 2 soal | Kuis muncul di daftar | Sesuai | Sesuai |
+| 5 | Keluar, lalu masuk sebagai Siswa (`student1@school.com`) | Beranda siswa tampil | Sesuai | Sesuai |
+| 6 | Buka Materi, buka PDF tadi | PDF terbuka atau terunduh | Sesuai | Sesuai |
+| 7 | Buka Tugas, kirim jawaban untuk tugas tadi | Tugas pindah ke Sudah dikumpulkan | Sesuai | Sesuai |
+| 8 | Buka Kuis, kerjakan kuis tadi sampai selesai | Nilai langsung tampil dan sesuai jawaban | Sesuai | Sesuai |
+| 9 | Tekan EN di kanan atas, lalu muat ulang halaman | Semua teks berbahasa Inggris dan tetap Inggris. Tekan ID untuk mengembalikan | Sesuai | Sesuai |
+| 10 | Keluar, masuk sebagai Orang tua (`parent1@school.com`), pilih anak, buka Nilai | Nilai kuis tadi tampil | Sesuai | Sesuai |
+| 11 | Khusus ponsel: buka Menu dan gulir setiap halaman | Tidak ada halaman yang bergeser ke samping, semua tombol mudah ditekan | Tidak perlu | Sesuai |
+| 12 | Keluar, lalu tekan tombol Kembali | Tetap di halaman masuk | Sesuai | Sesuai |
 
-Catat juga versi browser dan sistem operasinya:
+Perangkat yang dipakai:
 
-| Perangkat | Sistem operasi | Versi browser | Tanggal uji |
+| Perangkat | Sistem operasi | Browser | Hasil diterima |
 |---|---|---|---|
-| Komputer Windows | | | |
-| Ponsel Android | | | |
-
-Setelah selesai, hapus materi uji dari halaman Materi dan nonaktifkan tugas serta kuis uji. Tugas dan kuis yang sudah dikerjakan siswa tidak bisa dihapus.
+| Komputer Windows | Windows, versi belum dicatat | Microsoft Edge, versi belum dicatat | 17 Des 2026 |
+| Ponsel Android | Android, versi belum dicatat | Google Chrome, versi belum dicatat | 17 Des 2026 |
 
 ## 7. Temuan
 
