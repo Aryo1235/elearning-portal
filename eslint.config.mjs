@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Worktree lokal Kilo Code berisi salinan repo dari commit lain.
+    ".kilo/**",
   ]),
 ]);
 
