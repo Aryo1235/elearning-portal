@@ -57,7 +57,7 @@ Fitur belum selesai sebelum agent **menjalankannya sendiri** dan melihat hasilny
 Jalankan semua langkah ini, berurutan:
 
 1. **Typecheck**: `npx tsc --noEmit` harus 0 error.
-2. **Lint file yang diubah**: `npx eslint <file-file yang diubah>` tidak boleh menambah error baru. Repo ini masih punya sekitar 44 error lint lama (`npm run lint` gagal di `master`); jangan menambah, dan kalau menyentuh file yang punya error lama, perbaiki sekalian bila aman.
+2. **Lint file yang diubah**: `npx eslint <file-file yang diubah>` harus 0 error dan 0 warning. `npm run lint` (seluruh repo) sudah bersih di `master`; jangan menambah error atau warning baru.
 3. **Build**: `npm run build` harus sukses.
 4. **Uji jalan (wajib)**: jalankan aplikasi lalu coba fiturnya seperti pengguna sungguhan.
    - **API**: login dengan curl lalu panggil endpoint-nya. Resep login (sudah diuji jalan):
@@ -92,6 +92,7 @@ Jalankan semua langkah ini, berurutan:
 - Belum ada folder migrasi. Perubahan schema diterapkan dengan `npx prisma db push`, lalu `npx prisma generate` jika perlu.
 - Jika schema berubah, perbarui juga `src/lib/seed.ts` supaya seed tetap jalan, lalu uji `npm run db:seed`.
 - `npm run db:seed` menghapus semua data. Jangan jalankan jika user sedang memakai data yang tidak boleh hilang; tanya dulu.
+- Sebelum `db push` atau `db:seed`, pastikan database tujuannya. `DATABASE_URL` yang terpasang di terminal (misalnya dari proyek lain) mengalahkan isi `.env`; lepas dulu dengan `unset DATABASE_URL`.
 - Jangan commit `.env` atau rahasia apa pun.
 
 ## Aturan 5: Tampilan (UI)

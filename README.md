@@ -1,235 +1,82 @@
-# 🎓 EduFun Portal - Child-Friendly E-Learning Platform
+# Science EduFun Portal
 
-A comprehensive, secure, and engaging web-based E-Learning Portal designed specifically for elementary schools. Built with modern technologies and child-friendly design principles.
+E-learning berbasis web untuk MTs Persis 1 Bogor, kelas VII, VIII, dan IX. Dibuat sebagai implementasi skripsi. Antarmuka tersedia dalam bahasa Indonesia (bawaan) dan Inggris.
 
-## ✨ Features
+## Fitur per peran
 
-### 👥 User Roles
-- **School Admin**: Manage teachers, students, classes, and subjects
-- **Teacher**: Create learning materials, assignments, and quizzes
-- **Student**: View materials, submit assignments, take quizzes
-- **Parent**: Monitor child's academic progress (optional)
+- **Admin**: mengelola akun guru, siswa, dan orang tua, kelas, mata pelajaran beserta KKM, serta hubungan orang tua dan anak. Beranda menampilkan jumlah akun, kelas, dan mapel.
+- **Guru**: membuat, mengubah, dan menghapus materi (teks, dokumen, gambar, tautan video), tugas, dan kuis pilihan ganda. Menilai tugas, memberi umpan balik, dan melihat hasil kuis per siswa.
+- **Siswa**: membaca materi kelasnya, mengumpulkan tugas (teks atau berkas), mengerjakan kuis dengan hitung mundur dan nilai otomatis, serta melihat nilai.
+- **Orang tua**: melihat ringkasan, tugas, dan nilai anak yang terhubung ke akunnya.
 
-### 📚 Core Functionality
-- **Learning Materials**: Upload and manage educational content (PDF, video, text)
-- **Assignments**: Create assignments with deadlines and submission tracking
-- **Quizzes**: Build interactive quizzes with automatic grading
-- **Progress Tracking**: Monitor student performance and learning outcomes
-- **Class Management**: Organize students by grade levels (VII, VIII, IX)
-- **Subject Management**: Curriculum organization per class
+Semua akun dibuat oleh admin; tidak ada pendaftaran mandiri. Daftar kebutuhan lengkap ada di [docs/SRS.md](docs/SRS.md).
 
-## 🛠️ Technology Stack
+## Teknologi
 
-- **Frontend**: Next.js 14 (App Router), React 18, Tailwind CSS 3
-- **Authentication**: NextAuth.js with credentials provider
-- **Database**: PostgreSQL with Prisma ORM
-- **Forms**: React Hook Form with Zod validation
-- **UI Components**: Custom components with child-friendly design
-- **Icons**: Lucide React
-- **Styling**: Tailwind CSS with custom theme
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, PostgreSQL 16, Prisma 7, NextAuth 4 (email dan kata sandi, sesi JWT), zod 4, dan Supabase Storage untuk berkas.
 
-## 🚀 Quick Start
+## Menjalankan di komputer sendiri
 
-### Prerequisites
-- Node.js 18+ 
-- PostgreSQL database
-- npm or yarn
+Yang dibutuhkan: Node.js 20.19 ke atas, 22.12 ke atas, atau 24, serta Docker.
 
-### 1. Clone and Install
 ```bash
-git clone <repository-url>
+git clone https://github.com/Aryo1235/elearning-portal.git
 cd elearning-portal
+cp .env.example .env        # lalu isi NEXTAUTH_SECRET
+docker compose up -d        # PostgreSQL di localhost:5433
 npm install
+npm run db:push             # buat tabel
+npm run db:seed             # isi data demo
+npm run dev                 # http://localhost:3000
 ```
 
-### 2. Environment Setup
-Copy `.env.local.example` to `.env.local` and configure:
+`npm run db:seed` **menghapus semua data** di database yang ditunjuk `DATABASE_URL`, lalu mengisinya dengan data demo. Periksa `DATABASE_URL` sebelum menjalankannya. Variabel `DATABASE_URL` yang sudah terpasang di terminal (misalnya dari proyek lain) mengalahkan isi `.env`; cek dengan `echo $DATABASE_URL` dan lepas dengan `unset DATABASE_URL`.
 
-```env
-# Database
-DATABASE_URL="postgresql://username:password@localhost:5432/elearning_portal"
+Unggah berkas butuh `SUPABASE_URL` dan `SUPABASE_SECRET_KEY`. Tanpa keduanya, fitur lain tetap bisa dipakai.
 
-# NextAuth.js
-NEXTAUTH_URL="http://localhost:3000"
-NEXTAUTH_SECRET="your-secret-key-here"
-```
+### Akun demo
 
-### 3. Database Setup
-```bash
-# Push schema to database
-npm run db:push
+Semua memakai kata sandi `demo123`. Di halaman masuk, pilih peran yang sesuai dengan akunnya.
 
-# Seed with demo data
-npm run db:seed
-```
+| Peran | Email |
+|---|---|
+| Admin | `admin@school.com` |
+| Guru | `teacher1@school.com` sampai `teacher10@school.com` |
+| Siswa | `student1@school.com` sampai `student10@school.com` |
+| Orang tua | `parent1@school.com` sampai `parent10@school.com` |
 
-### 4. Run Development Server
-```bash
-npm run dev
-```
+## Perintah
 
-Visit `http://localhost:3000` to see your application!
+| Perintah | Kegunaan |
+|---|---|
+| `npm run dev` | Server pengembangan |
+| `npm run build` lalu `npm run start` | Versi produksi |
+| `npm run lint` | Memeriksa kode dengan ESLint |
+| `npx tsc --noEmit` | Memeriksa tipe TypeScript |
+| `npm run db:push` | Menerapkan schema Prisma ke database |
+| `npm run db:seed` | Menghapus semua data lalu mengisi data demo |
+| `npm run db:studio` | Melihat isi database |
 
-## 👤 Demo Accounts
-
-### Admin Account
-- **Email**: `admin@school.com`
-- **Password**: `demo123`
-- **Role**: School Administrator
-
-### Teacher Account
-- **Email**: `teacher.math@school.com` 
-- **Password**: `demo123`
-- **Role**: Teacher
-
-### Student Account
-- **Email**: `student1@school.com`
-- **Password**: `demo123`
-- **Role**: Student
-
-## 📁 Project Structure
+## Susunan folder
 
 ```
-elearning-portal/
-├── src/
-│   ├── app/                    # Next.js App Router
-│   │   ├── (auth)/            # Authentication pages
-│   │   ├── (dashboard)/       # Role-based dashboards
-│   │   ├── api/               # API routes
-│   │   └── globals.css        # Global styles
-│   ├── components/            # Reusable UI components
-│   ├── lib/                   # Utilities and configurations
-│   └── types/                 # TypeScript type definitions
-├── prisma/
-│   ├── schema.prisma          # Database schema
-│   └── migrations/            # Database migrations
-└── public/                    # Static assets
+prisma/schema.prisma     Schema database
+src/app/                 Halaman per peran (admin, teacher, student, parent) dan route API (api/)
+src/components/          Komponen yang dipakai bersama
+src/contexts/            Pilihan bahasa
+src/lib/                 Logika server, skema validasi (schemas/), kamus teks (dictionaries/), dan seed
+docs/                    SRS, PRD, status fitur, dan diagram UML
 ```
 
-## 🎨 Design Philosophy
+## Dokumen
 
-### Child-Friendly Design
-- **Colors**: Soft, bright colors that are engaging but not overwhelming
-- **Typography**: Large, readable fonts with clear hierarchy
-- **Icons**: Simple, colorful emoji-style icons
-- **Layout**: Card-based design with generous spacing
-- **Animations**: Subtle transitions, no flashing effects
+- [docs/SRS.md](docs/SRS.md): kebutuhan sistem, rancangan data, dan skenario uji
+- [docs/PRD.md](docs/PRD.md): prioritas dan milestone
+- [docs/STATUS-FITUR.md](docs/STATUS-FITUR.md): status terbaru tiap fitur dan bug
+- [docs/diagram/](docs/diagram/): diagram UML untuk naskah skripsi
+- [DESIGN.md](DESIGN.md): arahan tampilan
+- [AGENTS.md](AGENTS.md): aturan kerja di repo ini
 
-### Accessibility
-- WCAG 2.1 AA compliance for color contrast
-- Keyboard navigation support
-- Screen reader compatibility
-- High contrast mode support
-- Simple language appropriate for elementary students
+## Deploy
 
-## 🔒 Security Features
-
-### Authentication & Authorization
-- Role-based access control (RBAC)
-- Secure session management with NextAuth.js
-- Password hashing with bcrypt (12 salt rounds)
-- JWT tokens with short expiration times
-
-### Data Protection
-- Input validation with Zod schemas
-- SQL injection prevention through Prisma ORM
-- XSS protection with React's built-in escaping
-- File upload security with type validation
-- HTTPS enforcement in production
-
-### Child Safety
-- Content filtering for uploaded materials
-- Privacy protection for student data (COPPA compliance)
-- Audit logging for administrative actions
-- Session timeout for inactive users
-
-## 🎯 Key Pages
-
-### Authentication
-- **Login Page**: Role-based authentication with child-friendly interface
-
-### Admin Dashboard
-- **User Management**: Create/edit/delete teachers, students, parents
-- **Class Management**: Create classes (grades VII-IX), assign teachers
-- **Subject Management**: Add subjects to classes
-- **Platform Monitoring**: View system usage and statistics
-
-### Teacher Dashboard
-- **Content Creation**: Upload learning materials (PDF, video, text)
-- **Assignment Management**: Create assignments with deadlines
-- **Quiz Builder**: Create multiple-choice quizzes
-- **Grading Interface**: Review and grade student submissions
-- **Student Overview**: View class rosters and progress
-
-### Student Dashboard
-- **Learning Materials**: Browse and view published materials
-- **Assignment Submission**: Submit homework and projects
-- **Quiz Interface**: Take interactive quizzes with immediate feedback
-- **Progress Tracking**: View grades and learning progress
-
-## 🚀 Deployment
-
-### Vercel (Recommended)
-1. Push your code to GitHub
-2. Connect your repository to Vercel
-3. Configure environment variables
-4. Deploy!
-
-### Environment Variables for Production
-```env
-DATABASE_URL=<your-production-database-url>
-NEXTAUTH_URL=<your-production-url>
-NEXTAUTH_SECRET=<generate-strong-secret>
-```
-
-## 📚 Database Schema
-
-The application uses a comprehensive PostgreSQL schema with the following main entities:
-
-- **Users**: Authentication and role management
-- **Classes**: Grade levels and academic organization
-- **Subjects**: Curriculum subjects per class
-- **Materials**: Educational content (PDF, video, text)
-- **Assignments**: Homework and projects with deadlines
-- **Quizzes**: Interactive assessments with questions and answers
-- **Submissions**: Student work submissions
-- **Grades**: Performance tracking and analytics
-
-## 🔧 Development Commands
-
-```bash
-# Development
-npm run dev          # Start development server
-npm run build        # Build for production
-npm run start        # Start production server
-
-# Database
-npm run db:push      # Push schema changes
-npm run db:seed      # Seed database with demo data
-npm run db:studio    # Open Prisma Studio
-
-# Code Quality
-npm run lint         # Run ESLint
-```
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Built with love for elementary school education
-- Inspired by the need for child-friendly digital learning platforms
-- Special thanks to the open-source community for amazing tools and libraries
-
----
-
-**Made with ❤️ for elementary school students and educators**
+Situs live berjalan di Vercel dengan database dan penyimpanan Supabase. Setiap merge ke `master` otomatis ter-deploy. Isi variabel yang ada di `.env.example` di pengaturan proyek Vercel, dengan `NEXTAUTH_SECRET` yang berbeda dari lokal. Bila schema berubah, jalankan `npx prisma db push` ke database Supabase sebelum merge.

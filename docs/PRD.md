@@ -222,7 +222,7 @@ Format: *Sebagai <role>, saya ingin <aksi>, agar <manfaat>.* Setiap story meruju
 
 ## 7. Cakupan Fitur, Prioritas, dan Status
 
-Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `4fc6e19` ditambah langkah 25 `feat/materi-video-dokumen` (PR #30, 16 Des 2026).
+Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `242725e` ditambah langkah 26 `chore/rapikan-repo` (PR #32, 16 Des 2026).
 
 Pemetaan ke skala prioritas SRS (Bagian 3):
 
@@ -390,7 +390,7 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 
 ### M5. Penyesuaian data kelas VII-IX dan perbaikan sisa
 
-- **Status**: Sebagian. Sudah selesai: seed VII-IX, kuis seed, dan skala 0-100 (`chore/seed-mts`, `feat/validasi-kuis-server`), perbaikan buat materi (`fix/api-foundation`), terjemahan halaman dan guard halaman materi (`feat/redesign-ui`), ubah dan hapus materi (`feat/materi-edit-hapus`), materi dokumen, video, dan gambar (`feat/materi-video-dokumen`). Belum: teks "elementary" di README (langkah 26).
+- **Status**: Selesai: seed VII-IX, kuis seed, dan skala 0-100 (`chore/seed-mts`, `feat/validasi-kuis-server`), perbaikan buat materi (`fix/api-foundation`), terjemahan halaman dan guard halaman materi (`feat/redesign-ui`), ubah dan hapus materi (`feat/materi-edit-hapus`), materi dokumen, video, dan gambar (`feat/materi-video-dokumen`), serta teks bertema sekolah dasar di README dan PROJECT_INFO.md (`chore/rapikan-repo`).
 - **Lingkup**
   - Seed kelas VII/VIII/IX, mapel IPA, tahun ajaran 2026/2027 [Asumsi].
   - Kuis seed dengan beberapa soal dan 4 opsi per soal.
@@ -457,7 +457,7 @@ Metrik dampak di sekolah, seperti waktu rekap nilai guru atau tingkat ketepatan 
 4. Satu mapel per kelas diampu paling banyak satu guru (`Subject.teacherId`); guru pengampu boleh kosong (KT-27 a, diputuskan 13 Des 2026).
 5. Mata pelajaran yang dimuat di sistem diawali dengan IPA, sesuai nama produk. Mapel lain dapat ditambah Admin. [Asumsi]
 6. Sistem dijalankan dan diuji di lingkungan lokal atau server sekolah. Lokasi hosting produksi tidak disebut skripsi. [Asumsi]
-7. Bahasa default antarmuka Bahasa Indonesia sejak `feat/redesign-ui` (mengikuti DESIGN.md), dan pilihan pengguna tersimpan di browser. Sesuai rekomendasi KT-11 a; perlu dikonfirmasi pemilik proyek sebagai keputusan.
+7. Bahasa default antarmuka Bahasa Indonesia sejak `feat/redesign-ui` (mengikuti DESIGN.md), dan pilihan pengguna tersimpan di browser. Diputuskan 16 Des 2026 (KT-11 a).
 
 ### 11.3 Pertanyaan terbuka
 
@@ -475,7 +475,7 @@ Daftar lengkap dan acuan resmi ada di SRS Lampiran A (KT-01 s.d. KT-29). Tabel i
 | KT-08 | Model mata pelajaran. `Subject` terikat ke satu kelas, sehingga IPA di tiga tingkat menjadi tiga record | a) Pertahankan (mapel = mapel per kelas). b) Pisah master `Subject` dan tabel pengampu `ClassSubject` | a), jelaskan di kamus data | M4, Asumsi 4 **Diputuskan 9 Des 2026: a)** |
 | KT-09 | Penyimpanan berkas dan batas unggah | a) Folder lokal server (`public/uploads`). b) Layanan penyimpanan objek. c) Video hanya via tautan | a) untuk dokumen, c) untuk video | 7.2, M3, M5, R6 **Diputuskan 11 Des 2026: b)**. **14 Des 2026: c) untuk video**: video materi lewat tautan saja, dokumen materi lewat unggah berkas, gambar materi diunggah dan tampil langsung |
 | KT-10 | Tipe materi `IMAGE` dan "refleksi materi" (tidak disebut skripsi) | a) Hapus. b) Pertahankan dan sebut di skripsi | a) untuk refleksi materi. `IMAGE` boleh dipertahankan sebagai dokumen | M5 **Diputuskan 9 Des 2026: a)** |
-| KT-11 | Bahasa default. Dulu kode default `en`, sekolah berbahasa Indonesia | a) Default `id`. b) Default `en` | a) **Diterapkan di `feat/redesign-ui`** (perlu dikonfirmasi pemilik proyek) | Asumsi 7, M5 |
+| KT-11 | Bahasa default. Dulu kode default `en`, sekolah berbahasa Indonesia | a) Default `id`. b) Default `en` | a) **Diputuskan 16 Des 2026**, diterapkan sejak `feat/redesign-ui` | Asumsi 7, M5 |
 | KT-12 | Atribut profil (NIP, NIS/NISN, telepon). Profil hanya berisi `userId` | a) Tambah atribut. b) Biarkan | b) **Diputuskan 14 Des 2026: b)** ERD skripsi tidak memuatnya | M4 |
 | KT-13 | KKM (`passingScore`) dan nilai huruf (`gradeLetter`). Tidak dibahas skripsi | a) Hapus dari tampilan. b) Pakai ketentuan resmi sekolah (perlu data dari sekolah) | a), kecuali sekolah memberikan ketentuan | 7.2 (nilai huruf), M5 **Diputuskan 9 Des 2026: KKM per mapel, sementara 75 untuk semua mapel sampai ada angka resmi sekolah; nilai huruf tidak dipakai** |
 | KT-14 | Sumber kebenaran nilai: `Submission.score` dan `Grade` | a) `Grade` untuk rekap, `Submission` untuk detail. b) Hapus `Grade`, rekap dari `Submission` | a) | M1, M3, R7 **Diputuskan 9 Des 2026: a)** |
