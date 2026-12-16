@@ -1,3 +1,5 @@
+import { FILE_TYPE_MESSAGE, UPLOAD_TYPES, hasAllowedType } from '@/lib/files'
+
 /**
  * Penyimpanan berkas di Supabase Storage (KT-09 b). Hanya untuk server: memakai SUPABASE_SECRET_KEY.
  * Semua berkas ada di satu bucket publik `berkas`, dipisah folder (`tugas/` dan `materi/`).
@@ -66,11 +68,16 @@ const publicPrefix = () => `${config().base}/object/public/${BUCKET}/`
 const publicFileUrl = (path: string) => `${publicPrefix()}${encodePath(path)}`
 
 /**
- * Memeriksa berkas yang diserahkan browser: harus berada di `folder` milik pengirim, sudah terunggah, dan tidak
- * kosong. Mengembalikan alamat publiknya, atau pesan penolakan untuk field itu.
+ * Memeriksa berkas yang diserahkan browser: harus berada di `folder` milik pengirim, berjenis `types`, sudah
+ * terunggah, dan tidak kosong. Mengembalikan alamat publiknya, atau pesan penolakan untuk field itu.
  */
-export async function checkUploadedFile(path: string, folder: string): Promise<{ url: string } | { error: string }> {
+export async function checkUploadedFile(
+  path: string,
+  folder: string,
+  types: readonly string[] = UPLOAD_TYPES,
+): Promise<{ url: string } | { error: string }> {
   const inFolder = path.startsWith(folder) && !path.split('/').includes('..')
+  if (inFolder && !hasAllowedType(path.slice(path.lastIndexOf('/') + 1), types)) return { error: FILE_TYPE_MESSAGE }
   const size = inFolder ? await storedFileSize(path) : null
   if (size === null) return { error: 'File was not uploaded' }
   if (size === 0) return { error: 'File is empty' }

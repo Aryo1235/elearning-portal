@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { FILE_TYPE_MESSAGE, hasAllowedType } from '@/lib/files'
 import { ASSIGNMENT_LIMITS } from '@/lib/schemas/limits'
 import { NO_NUL_MESSAGE, hasNoNul, isWellFormedText } from '@/lib/schemas/text'
 
@@ -97,14 +98,15 @@ export const updateAssignmentSchema = z
   })
   .refine((input) => Object.values(input).some((value) => value !== undefined), 'Nothing to update')
 
-/** Nama berkas yang akan diunggah siswa (jawaban) atau guru (lampiran). Jenis dan ukurannya tidak dibatasi (KT-09). */
+/** Nama berkas yang akan diunggah siswa (jawaban) atau guru (lampiran). Jenisnya dibatasi (KT-09). */
 export const uploadRequestSchema = z.object({
   fileName: z
     .string({ error: 'File name is required' })
     .trim()
     .min(1, 'File name is required')
     .max(ASSIGNMENT_LIMITS.fileName)
-    .refine(hasNoNul, NO_NUL_MESSAGE),
+    .refine(hasNoNul, NO_NUL_MESSAGE)
+    .refine((name) => hasAllowedType(name), FILE_TYPE_MESSAGE),
 })
 
 /**

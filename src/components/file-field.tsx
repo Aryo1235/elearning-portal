@@ -38,7 +38,7 @@ interface FileFieldProps {
   onSelect: (file: File) => void
   /** Tanpa ini tombol Hapus berkas tidak tampil, mis. bila berkas wajib dan yang tampil adalah berkas tersimpan. */
   onRemove?: () => void
-  /** Saran jenis berkas untuk jendela pilih berkas, mis. `image/*`. Tidak membatasi; pemeriksaan tetap di pemanggil. */
+  /** Saran jenis berkas untuk jendela pilih berkas, mis. `.pdf,.docx`. Tidak membatasi; pemeriksaan tetap di pemanggil. */
   accept?: string
 }
 

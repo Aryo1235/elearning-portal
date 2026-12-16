@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { jsonError, readJson, requireApiRole, validationError, type ApiUser } from '@/lib/api-guard'
 import { isUuid } from '@/lib/ids'
-import { materialFolder, materialInclude, planMaterialFile, removeUnusedMaterialFile } from '@/lib/materials'
+import { materialFileTypes, materialFolder, materialInclude, planMaterialFile, removeUnusedMaterialFile } from '@/lib/materials'
 import { updateMaterialSchema } from '@/lib/schemas/material'
 import { StorageNotConfigured, checkUploadedFile } from '@/lib/storage'
 
@@ -52,7 +52,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (!early.ok) return jsonError(400, 'Validation failed', { fields: { [early.field]: early.message } })
     let uploadedUrl: string | undefined
     if (early.upload && fileInput.filePath) {
-      const checked = await checkUploadedFile(fileInput.filePath, materialFolder(user.id))
+      const checked = await checkUploadedFile(
+        fileInput.filePath,
+        materialFolder(user.id),
+        materialFileTypes(early.data.fileType),
+      )
       if ('error' in checked) return jsonError(400, 'Validation failed', { fields: { filePath: checked.error } })
       uploadedUrl = checked.url
     }

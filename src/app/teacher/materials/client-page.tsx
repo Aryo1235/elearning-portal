@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Dialog } from '@/components/ui/dialog'
 import { Field, FormMessage, controlClass, textareaClass } from '@/components/ui/field'
-import { STORAGE_MAX_MB, fileProblem } from '@/lib/files'
+import { DOCUMENT_TYPES, IMAGE_TYPES, STORAGE_MAX_MB, acceptTypes, fileProblem, hasAllowedType } from '@/lib/files'
 import { MATERIAL_LIMITS } from '@/lib/schemas/limits'
 import { Row, RowList } from '@/components/ui/rows'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
@@ -76,9 +76,8 @@ const isHttpLink = (link: string) => {
   }
 }
 
-/** Sebagian perangkat tidak memberi jenis berkas, jadi ekstensinya ikut dilihat. */
-const isImageFile = (file: File) =>
-  file.type ? file.type.startsWith('image/') : /\.(jpe?g|png|gif|webp|avif|bmp|svg|heic|heif|tiff?)$/i.test(file.name)
+/** Jenis berkas yang diterima untuk materi Gambar atau Dokumen; server memeriksa aturan yang sama. */
+const fileTypes = (type: FileType) => (type === 'IMAGE' ? IMAGE_TYPES : DOCUMENT_TYPES)
 
 type FieldErrors = { title?: string; video?: string; file?: string }
 const fieldIds = {
@@ -245,15 +244,17 @@ export default function TeacherMaterialsClient({ user }: { user: ShellUser }) {
     setFieldErrors((prev) => ({ ...prev, video: undefined, file: undefined }))
   }
 
+  const wrongType = form.fileType === 'IMAGE' ? t.errorNotImage : t.errorNotDocument
+
   const selectFile = (chosen: File) => {
-    const problem = fileProblem(chosen)
+    const problem = fileProblem(chosen, fileTypes(form.fileType))
     const message =
-      problem === 'empty'
-        ? a.fileEmpty
-        : problem === 'tooLarge'
-          ? fill(a.fileTooLarge, { n: STORAGE_MAX_MB })
-          : form.fileType === 'IMAGE' && !isImageFile(chosen)
-            ? t.errorNotImage
+      problem === 'type'
+        ? wrongType
+        : problem === 'empty'
+          ? a.fileEmpty
+          : problem === 'tooLarge'
+            ? fill(a.fileTooLarge, { n: STORAGE_MAX_MB })
             : undefined
     if (!message) setPicked({ file: chosen })
     setFieldErrors((prev) => ({ ...prev, file: message }))
@@ -271,8 +272,9 @@ export default function TeacherMaterialsClient({ user }: { user: ShellUser }) {
     if (usesUpload(form.fileType)) {
       if (!picked && !currentFileUrl && !legacyWithoutFile) {
         found.file = form.fileType === 'PDF' ? t.errorDocumentRequired : t.errorImageRequired
-      } else if (picked && form.fileType === 'IMAGE' && !isImageFile(picked.file)) {
-        found.file = t.errorNotImage
+      } else if (picked && !hasAllowedType(picked.file.name, fileTypes(form.fileType))) {
+        // Jenis materi bisa diganti setelah berkas dipilih.
+        found.file = wrongType
       }
     }
     return found
@@ -659,7 +661,7 @@ export default function TeacherMaterialsClient({ user }: { user: ShellUser }) {
                   label={form.fileType === 'PDF' ? t.fieldDocument : t.fieldImage}
                   required
                   hint={fill(form.fileType === 'PDF' ? t.documentHint : t.imageHint, { n: STORAGE_MAX_MB })}
-                  accept={form.fileType === 'IMAGE' ? 'image/*' : undefined}
+                  accept={acceptTypes(fileTypes(form.fileType))}
                   error={fieldErrors.file}
                   disabled={saving}
                   file={picked?.file ?? null}

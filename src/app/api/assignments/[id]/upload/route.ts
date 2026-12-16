@@ -10,7 +10,7 @@ import { StorageNotConfigured, createUploadUrl } from '@/lib/storage'
 
 /**
  * Meminta alamat unggah untuk berkas tugas (FR-SIS-04). Browser mengunggah langsung ke `uploadUrl`, lalu
- * mengirim `filePath` lewat POST /api/assignments/[id]/submit. Jenis dan ukuran berkas tidak dibatasi (KT-09).
+ * mengirim `filePath` lewat POST /api/assignments/[id]/submit. Jenis berkas dibatasi (KT-09).
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { user, response } = await requireApiRole(['STUDENT'])
