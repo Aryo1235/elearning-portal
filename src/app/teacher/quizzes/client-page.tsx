@@ -44,6 +44,7 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
       body: JSON.stringify({ ...payload, subjectId: selectedSubject }),
     })
     if (response.status === 400) return dict.quizzes.errorInvalid
+    if (response.status === 401) return dict.errors.authSessionRequired
     if (response.status === 403) return dict.quizzes.errorForbidden
     if (!response.ok) return dict.common.saveError
     setOpen(false)
@@ -117,7 +118,7 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
       {list.loading ? (
         <ListSkeleton rows={3} />
       ) : list.error ? (
-        <ErrorState onRetry={list.reload} message={dict.quizzes.loadError} />
+        <ErrorState onRetry={list.reload} message={dict.quizzes.loadError} cause={list.error} />
       ) : quizzes.length === 0 ? (
         <EmptyState message={dict.quizzes.teacherEmpty} />
       ) : (
@@ -137,7 +138,7 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
         initial={emptyValues}
         blocked={
           options.error ? (
-            <ErrorState onRetry={options.reload} message={dict.quizzes.optionsError} />
+            <ErrorState onRetry={options.reload} message={dict.quizzes.optionsError} cause={options.error} />
           ) : !hasSubjects ? (
             <FormMessage tone="info">{dict.quizzes.noSubjects}</FormMessage>
           ) : undefined

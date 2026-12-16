@@ -2,8 +2,10 @@
 
 import { ReactNode } from 'react'
 import { AlertCircle } from 'lucide-react'
+import Link from 'next/link'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { Button } from './button'
+import type { LoadFailure } from '@/lib/use-fetch'
+import { Button, buttonClasses } from './button'
 
 /** Kerangka memuat berbentuk baris daftar asli: garis rambut, balok `surface` (DESIGN.md 9.3). */
 export function ListSkeleton({ rows = 3 }: { rows?: number }) {
@@ -37,20 +39,44 @@ export function EmptyState({ message, action }: { message: string; action?: Reac
   )
 }
 
-/** Keadaan error: menyebut apa yang gagal dan tombol yang benar-benar memuat ulang. */
-export function ErrorState({ onRetry, message }: { onRetry: () => void; message?: string }) {
+/**
+ * Keadaan error: menyebut apa yang gagal, penyebabnya (`cause` dari useFetch), dan langkah berikutnya. Sesi yang habis
+ * tidak akan pulih dengan memuat ulang, jadi tombolnya diganti tautan ke halaman masuk.
+ */
+export function ErrorState({
+  onRetry,
+  message,
+  cause,
+}: {
+  onRetry: () => void
+  message?: string
+  cause: LoadFailure | null
+}) {
   const { dict } = useLanguage()
+  const hints: Record<LoadFailure, string> = {
+    session: dict.errors.authSessionRequired,
+    forbidden: dict.common.loadErrorForbidden,
+    missing: dict.common.loadErrorMissing,
+    server: dict.common.loadErrorServer,
+    offline: dict.common.loadErrorOffline,
+  }
   return (
     <div role="alert" className="border-y border-rule py-8">
       <p className="flex items-start gap-2 font-medium text-danger">
         <AlertCircle className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         {message ?? dict.common.loadError}
       </p>
-      <p className="mt-1 text-sm leading-[22px] text-muted">{dict.common.loadErrorHint}</p>
+      <p className="mt-1 text-sm leading-[22px] text-muted">{hints[cause ?? 'server']}</p>
       <div className="mt-5">
-        <Button variant="secondary" onClick={onRetry}>
-          {dict.common.retry}
-        </Button>
+        {cause === 'session' ? (
+          <Link href="/auth/login" className={buttonClasses('secondary')}>
+            {dict.common.signInAgain}
+          </Link>
+        ) : (
+          <Button variant="secondary" onClick={onRetry}>
+            {dict.common.retry}
+          </Button>
+        )}
       </div>
     </div>
   )

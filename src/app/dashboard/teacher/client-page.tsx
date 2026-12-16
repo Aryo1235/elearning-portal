@@ -86,7 +86,7 @@ export default function TeacherDashboardClient({ user }: { user: ShellUser }) {
           </div>
         </>
       ) : error ? (
-        <ErrorState message={t.loadError} onRetry={reload} />
+        <ErrorState message={t.loadError} onRetry={reload} cause={error} />
       ) : (
         <>
           {totalUngraded > 0 ? (

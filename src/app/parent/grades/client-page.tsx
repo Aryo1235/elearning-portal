@@ -68,7 +68,7 @@ function ChildGradeList({ child, picker, subject }: { child: ParentChild; picker
       {loading ? (
         <ListSkeleton rows={4} />
       ) : error || !data ? (
-        <ErrorState onRetry={reload} message={t.loadError} />
+        <ErrorState onRetry={reload} message={t.loadError} cause={error} />
       ) : grades.length === 0 ? (
         <EmptyState message={t.empty} />
       ) : (

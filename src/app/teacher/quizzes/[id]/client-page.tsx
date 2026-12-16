@@ -68,7 +68,7 @@ export default function QuizResultsClient({ user, quizId }: { user: ShellUser; q
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isActive }),
       })
-      const message = await quizActionError(response, t)
+      const message = await quizActionError(response, dict)
       if (message) {
         if (isActive) setPageError(message)
         else setConfirmError(message)
@@ -89,7 +89,7 @@ export default function QuizResultsClient({ user, quizId }: { user: ShellUser; q
     setConfirmError('')
     try {
       const response = await fetch(`/api/quizzes/${quizId}`, { method: 'DELETE' })
-      const message = await quizActionError(response, t)
+      const message = await quizActionError(response, dict)
       if (message) {
         setConfirmError(message)
         // Ada siswa yang baru mulai: muat ulang supaya tombol Hapus diganti catatan.
@@ -174,7 +174,7 @@ export default function QuizResultsClient({ user, quizId }: { user: ShellUser; q
       {loading ? (
         <ListSkeleton rows={5} />
       ) : error || !quiz ? (
-        <ErrorState onRetry={reload} message={t.resultsLoadError} />
+        <ErrorState onRetry={reload} message={t.resultsLoadError} cause={error} />
       ) : results.length === 0 ? (
         <EmptyState message={fill(t.resultsNoStudents, { class: quiz.class.name })} />
       ) : (

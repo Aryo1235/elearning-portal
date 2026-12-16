@@ -50,7 +50,7 @@ export default function TeacherGradesClient({ user }: { user: ShellUser }) {
       {loading ? (
         <ListSkeleton rows={5} />
       ) : error ? (
-        <ErrorState onRetry={reload} message={t.loadError} />
+        <ErrorState onRetry={reload} message={t.loadError} cause={error} />
       ) : all.length === 0 ? (
         <EmptyState message={t.teacherEmpty} />
       ) : (

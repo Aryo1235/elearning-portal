@@ -1,6 +1,6 @@
 # Status Fitur Science EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: `feat/batasi-jenis-berkas` setelah langkah 27 (16 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: `fix/nfr-tersisa` setelah langkah 27 (17 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -16,9 +16,9 @@ Arti status:
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
 | Kebutuhan fungsional (FR) | 30 | 0 | 0 | 0 | 30 |
-| Kebutuhan nonfungsional (NFR) | 13 | 5 | 0 | 0 | 18 |
+| Kebutuhan nonfungsional (NFR) | 16 | 2 | 0 | 0 | 18 |
 | Bug lama B1 s.d. B10 | 9 diperbaiki | 1 | 0 masih ada | | 10 |
-| Bug baru B11 s.d. B30 | 19 diperbaiki | 1 | 0 terbuka | | 20 |
+| Bug baru B11 s.d. B31 | 21 diperbaiki | 0 | 0 terbuka | | 21 |
 | Skenario uji black box (UJ) | 79 valid | 0 valid sebagian | | 0 belum diuji | 79 |
 
 Gambaran singkat:
@@ -100,21 +100,21 @@ Gambaran singkat:
 | NFR-01 | Password di-hash bcrypt | **Selesai** | 31 dari 31 akun berawalan `$2b$12$` |
 | NFR-02 | Kontrol akses di server | **Selesai** (halaman dan API yang ada) | Semua `page.tsx` memanggil `requireX()` dan semua route API memanggil `requireApiRole()`. UJ-37, 39, 46, 59, 63, dan 73 s.d. 77 lulus. B4, B5, B6, B7, B8, B9, dan B14 diperbaiki. `middleware.ts` belum ada (usulan, bukan kriteria) |
 | NFR-03 | Sesi terbatas, status akun dicek ulang | **Selesai** | Sesi paling lama 8 jam sejak login (KT-16). Status dan role akun dicek ke database setiap kali sesi dibaca: akun yang dinonaktifkan atau diubah role-nya langsung kehilangan akses. Sejak langkah 21 sesi juga berakhir bila admin mereset kata sandi akun itu |
-| NFR-04 | Rahasia tidak masuk repositori | **Sebagian** | `.env*` diabaikan git kecuali `.env.example` (tanpa rahasia). `elearning-portal.zip` yang berisi `.env` lama sudah dihapus dari `master`, tetapi masih ada di riwayat git (B12). Tinggal pemilik repo memastikan Vercel tidak memakai `NEXTAUTH_SECRET` lama itu |
+| NFR-04 | Rahasia tidak masuk repositori | **Selesai** | `.env*` diabaikan git kecuali `.env.example` (tanpa rahasia). `elearning-portal.zip` yang berisi `.env` lama sudah dihapus dari `master`; isinya masih ada di riwayat git, tetapi tidak dipakai lagi. Diperiksa 17 Des 2026: token sesi situs live tidak bisa dibuka dengan kedua kunci lama (B12) |
 | NFR-05 | Kunci jawaban aman, penilaian di server | **Selesai** | Kunci tidak pernah dikirim ke siswa (daftar, mulai, kirim). Nilai dihitung di server; `score` dari klien diabaikan |
 | NFR-06 | Validasi masukan di server | **Selesai** | Semua endpoint yang menerima body divalidasi zod dengan pesan per field: POST materi; POST dan PATCH kuis; simpan jawaban dan kirim kuis; POST dan PATCH tugas, kirim tugas, alamat unggah berkas, dan nilai tugas; POST dan PATCH kelas, mapel, dan akun admin. Body bukan JSON 400. Teks berisi karakter NUL (B27) atau surrogate tunggal (B28) 400 |
 | NFR-07 | Waktu respons halaman dan API | **Selesai** | 50 pengguna bersamaan di build produksi lokal, jaringan 10 Mbps: halaman p95 1,48 detik (paling lama 2,74), API baca p95 0,30 detik. Situs live, satu pengguna: p95 1,09 detik |
 | NFR-08 | Waktu penilaian otomatis | **Selesai** | 30 pengiriman kuis 50 soal, sepuluh siswa bersamaan: p95 0,57 detik (build produksi lokal) |
 | NFR-09 | Antarmuka responsif | **Selesai** | 24 halaman keempat role di 360, 390, 768, 1024, 1366, dan 1920 px tanpa geser mendatar, semua target sentuh minimal 44 px |
 | NFR-10 | Dwibahasa menyeluruh | **Selesai** (halaman yang ada) | Lihat FR-UMM-01 |
-| NFR-11 | Kode rapi dan terketik | **Sebagian** | `tsc`: 0 error. `eslint src`: 0 error, 0 warning. `npm run lint` lulus dan tidak lagi memeriksa `.kilo/` (B26). Perubahan schema tetap lewat `prisma db push`, tanpa folder migrasi (diputuskan 16 Des 2026, dicatat sebagai keterbatasan) |
+| NFR-11 | Kode rapi dan terketik | **Selesai** | `tsc`: 0 error. `eslint src`: 0 error, 0 warning. Perubahan schema lewat `prisma migrate` sejak `fix/nfr-tersisa`: migrasi awal `0_init` diuji di database kosong, di database lama dari `db push`, dan dengan satu kolom percobaan |
 | NFR-12 | Integritas data nilai | **Selesai** | Kirim kuis dalam satu transaksi dengan constraint unik (`studentId`, `quizId`). Lima kiriman bersamaan: satu tersimpan, empat 409 |
 | NFR-13 | Kompatibilitas browser | **Sebagian** | 79 skenario dijalankan di Chrome 154 dan Firefox 161 dengan hasil sama. Edge menunggu uji manual pemilik repo (HASIL-UJI.md bagian 6). Safari tidak termasuk target (KT-17) |
 | NFR-14 | Portabilitas OS | **Sebagian** | Jalan di Linux. Windows 10/11 dan Android menunggu uji manual pemilik repo (KT-17) |
 | NFR-15 | HTTPS di produksi | **Selesai** | Situs live di Vercel: HTTP dialihkan ke HTTPS, alamat login memakai `https://` |
 | NFR-16 | Batas unggah berkas | **Selesai** | Ukuran paling besar 50 MB (batas paket gratis Supabase), diperiksa di form dan ditolak penyimpanan, untuk tugas dan materi. Jenis yang diterima: PDF, DOC/DOCX, PPT/PPTX, JPG/PNG (KT-09, 16 Des 2026); materi Dokumen tanpa gambar, materi Gambar hanya JPG/PNG. Diperiksa di form dan di server dari akhiran nama berkas |
 | NFR-17 | Perangkat pengguna | **Selesai** | Aplikasi web, cukup lewat browser |
-| NFR-18 | Pesan galat dapat dipahami | **Sebagian** | Pesan login dan pesan memuat sudah jelas. Form kuis menyebut penyebab 400/403 (langkah 5). Form tugas menampilkan penyebab 400 di bawah kolom yang salah dan 403 sebagai pesan form (langkah 10). Pesan field dari API masih berbahasa Inggris; form menerjemahkannya |
+| NFR-18 | Pesan galat dapat dipahami | **Selesai** | `fix/nfr-tersisa`: halaman yang gagal memuat data menyebut penyebabnya (sesi berakhir, tidak berhak, data tidak ada, server bermasalah, server tidak terjangkau); dulu selalu menyalahkan koneksi internet. Halaman masuk tidak lagi menyalahkan kata sandi saat server bermasalah. Form kuis dan tugas menyebut sesi yang berakhir. Pesan field dari API tetap berbahasa Inggris dan diterjemahkan form |
 
 ## 4. Daftar bug
 
@@ -138,7 +138,7 @@ Gambaran singkat:
 | Kode | Prioritas | Masalah | Lokasi |
 |---|---|---|---|
 | B11 | **Tinggi** | **Diperbaiki** (`fix/halaman-galat`). Orang tua setelah login masuk ke 404 tanpa menu, sehingga tidak bisa logout | `src/lib/auth-utils.ts:27-28`, `src/app/auth/login/page.tsx:20` |
-| B12 | **Tinggi** | **Sebagian diperbaiki** (`chore/rapikan-repo`): zip dihapus dari `master`, dan rahasia di dalamnya sudah berbeda dengan `.env` lokal. Isi lama masih ada di riwayat git, jadi dianggap bocor dan tidak boleh dipakai lagi, termasuk di Vercel. Masalahnya: `elearning-portal.zip` di repo (commit `d7aa73e`, sudah di-push) berisi `.env` dan `.env.local` lengkap dengan `NEXTAUTH_SECRET` dan `DATABASE_URL` | root repo |
+| B12 | **Tinggi** | **Diperbaiki** (`chore/rapikan-repo`): zip dihapus dari `master`. Isi lama masih ada di riwayat git, jadi dianggap bocor dan tidak boleh dipakai lagi. Diperiksa 17 Des 2026: `.env` lokal dan situs live memakai kunci lain. Dulu: `elearning-portal.zip` di repo (commit `d7aa73e`, sudah di-push) berisi `.env` dan `.env.local` lengkap dengan `NEXTAUTH_SECRET` dan `DATABASE_URL` | root repo |
 | B13 | **Tinggi** | **Diperbaiki** (`fix/cascade-hapus`, KT-26). `onDelete: Cascade`: menghapus guru, kelas, atau mapel ikut menghapus nilai siswa. Kini relasi ke data belajar memakai `Restrict`, jadi basis data menolak hapus seperti itu | `prisma/schema.prisma:131,159-163,180-184,209-213,266-276,307-309,320-332` dll. |
 | B14 | Rendah | **Diperbaiki** (`fix/api-foundation`). Role salah dijawab 401, seharusnya 403 | `api/teacher/data/route.ts:10`, POST `api/assignments` dan `api/quizzes` |
 | B15 | Sedang | **Diperbaiki** (`fix/api-foundation`). Kelas tidak dicek sepasang dengan mapel, sehingga konten bisa dikirim ke kelas mana pun | POST `api/materials`, `api/assignments`, `api/quizzes` |
@@ -157,6 +157,7 @@ Gambaran singkat:
 | B28 | Rendah | **Diperbaiki** (`fix/validasi-teks-kuis`). Teks berisi surrogate UTF-16 tunggal (potongan emoji yang rusak, mis. `\ud800`) di judul, deskripsi, soal, dan pilihan kuis; judul, deskripsi, instruksi, dan alamat lampiran tugas; jawaban teks siswa; serta umpan balik guru berakhir 500 karena Prisma menolaknya. Kini ditolak 400 dengan nama field, sama seperti materi, kelas, mapel, dan akun yang sudah lebih dulu memakai `isWellFormedText`. Emoji utuh tetap diterima | `src/lib/schemas/quiz.ts`, `src/lib/schemas/assignment.ts` |
 | B29 | Rendah | **Diperbaiki** (`fix/temuan-uji`). Beranda guru masih menulis "Form penilaian belum tersedia", padahal penilaian sudah ada sejak langkah 12. Teksnya kini menjelaskan cara memberi nilai | `focusNote` di `src/lib/dictionaries/id.ts` dan `en.ts` |
 | B30 | Rendah | **Diperbaiki** (`fix/temuan-uji`). Tautan kembali "Semua tugas" dan "Semua kuis" tingginya 20 px, di bawah target sentuh 44 px. Kini 44 px | `src/app/teacher/assignments/[id]`, `src/app/teacher/quizzes/[id]` |
+| B31 | Sedang | **Diperbaiki** (`fix/nfr-tersisa`). Bila guru mengganti tugas menjadi Teks saat siswa sudah memilih berkas di dialog, berkas itu tetap ikut dikirim sehingga jawaban teksnya selalu ditolak 422, dengan pesan yang menyalahkan koneksi. Kini siswa diberi tahu perubahannya, kotak jawaban tampil, dan berkasnya tidak dikirim | `src/app/student/assignments/client-page.tsx` |
 
 ## 5. Yang sedang berjalan
 
@@ -196,7 +197,8 @@ Gambaran singkat:
 | Merapikan repo: ESLint, `.env.example`, README, hapus zip lama | `chore/rapikan-repo` | **Selesai**, di-merge lewat PR #32 |
 | Hasil uji black box, kecepatan, dan kompatibilitas untuk Bab 4 | `docs/hasil-uji-black-box` | **Selesai**, di-merge lewat PR #33. Uji manual Edge dan Android menyusul |
 | Temuan uji: teks Beranda guru (B29), tautan kembali (B30), rata-rata nilai dua desimal | `fix/temuan-uji` | **Selesai**, di-merge lewat PR #34 |
-| Jenis berkas unggahan dibatasi (NFR-16, UJ-50) | `feat/batasi-jenis-berkas` | **Selesai**, PR #35 |
+| Jenis berkas unggahan dibatasi (NFR-16, UJ-50) | `feat/batasi-jenis-berkas` | **Selesai**, di-merge lewat PR #35 |
+| NFR yang masih sebagian: rahasia produksi (NFR-04), migrasi Prisma (NFR-11), pesan penyebab galat (NFR-18) | `fix/nfr-tersisa` | **Selesai**, PR #36. NFR-13 dan NFR-14 menunggu uji manual |
 
 ## 6. Rencana kerja
 
@@ -214,7 +216,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 
 | # | Tahap | Branch | Sesi | Menutup | Status |
 |---|---|---|---|---|---|
-| 0 | Prasyarat | PR `feat/redesign-ui`, tangani B12 | | B12 | PR selesai. Zip dihapus di langkah 26; B12 tinggal pengecekan rahasia di Vercel |
+| 0 | Prasyarat | PR `feat/redesign-ui`, tangani B12 | | B12 | PR selesai. Zip dihapus di langkah 26; rahasia di Vercel sudah diperiksa (B12) |
 | 1 | Fondasi | `fix/api-foundation` | 1 | B1, B3 (sebagian, diatasi lewat helper; skema belum diseragamkan), B4, B14, B15, B19, B22, B24 | Selesai (PR #3) |
 | 2 | Fondasi | `fix/halaman-galat` | 0,5 | B11, B20, B21 | Selesai (PR #5) |
 | 3 | Fondasi | `fix/sesi-isactive` | 0,5 | B8, NFR-03 | Selesai (PR #6) |
@@ -240,7 +242,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 23 | M4 Admin | `feat/admin-statistik` | 0,5 | KT-15 | Selesai (PR #28) |
 | 24 | M5 Materi | `feat/materi-edit-hapus` | 1 | FR-GRU-02 | Selesai (PR #29) |
 | 25 | M5 Materi | `feat/materi-video-dokumen` | 1 | FR-GRU-02, FR-SIS-02, B2 | Selesai (PR #30) |
-| 26 | Kapan saja | `chore/rapikan-repo` | 0,5 | B26, NFR-04 (bersama B12 di langkah 0), NFR-11 (migrasi Prisma diputuskan tidak dipakai) | **Selesai** (PR #32) |
+| 26 | Kapan saja | `chore/rapikan-repo` | 0,5 | B26, NFR-04 (bersama B12 di langkah 0), NFR-11 (migrasi Prisma menyusul di `fix/nfr-tersisa`) | **Selesai** (PR #32) |
 | 27 | M6 | `docs/hasil-uji-black-box` | 2 | Bab 4 skripsi | **Selesai**, PR #33. Uji manual Edge dan Android menyusul |
 
 Total sekitar 27 sesi.
@@ -258,7 +260,7 @@ Langkah 23 (statistik admin), yang dulu paling aman ditunda, sudah selesai (PR #
 #### Langkah 0. Prasyarat
 
 - [x] Buat PR `feat/redesign-ui` lewat link yang sudah disiapkan, cek, lalu merge ke `master`
-- [ ] B12: zip sudah dihapus dari `master` (langkah 26) dan rahasia di `.env` lokal sudah berbeda dari isi zip. Sisanya: pemilik repo memastikan `NEXTAUTH_SECRET` di Vercel bukan nilai lama itu. Riwayat git tidak ditulis ulang
+- [x] B12: zip sudah dihapus dari `master` (langkah 26). `NEXTAUTH_SECRET` di `.env` lokal dan di Vercel bukan nilai lama dari zip (diperiksa 17 Des 2026). Riwayat git tidak ditulis ulang
 - [x] Jawab keputusan tahap fondasi di bagian 7 (semua diputuskan 9 Des 2026, lihat 7.1)
 
 #### Langkah 1. `fix/api-foundation`
@@ -629,14 +631,15 @@ Bisa dikerjakan kapan saja.
 | 16 Des 2026 | KT-17 halaman utama tampil paling lama 3 detik pada koneksi biasa. Browser: Chrome, Firefox, dan Edge versi terbaru. Sistem operasi: Windows 10/11 dan Android. Safari dan macOS tidak termasuk |
 | 16 Des 2026 | Rata-rata nilai di halaman siswa dan orang tua ditampilkan paling banyak dua desimal (83,33), sama seperti nilainya (KT-03). Sebelumnya dibulatkan |
 | 16 Des 2026 | KT-09 jenis berkas dibatasi ke PDF, DOC/DOCX, PPT/PPTX, dan JPG/PNG untuk jawaban tugas, lampiran tugas, dan materi (menggantikan "tanpa batas jenis" dari 11 Des 2026). Berkas yang sudah tersimpan dibiarkan |
+| 17 Des 2026 | Perubahan schema memakai `prisma migrate` (folder `prisma/migrations`), menggantikan keputusan 16 Des 2026 untuk tetap memakai `prisma db push`. Edge (Windows) dan Android diuji manual oleh pemilik repo |
 
 ### 7.2 Masih ditunggu
 
 Satu hal ini menunggu pemilik repo.
 
-| Dibutuhkan sebelum | Keputusan |
+| Dibutuhkan sebelum | Yang ditunggu |
 |---|---|
-| Kapan saja | B12: pastikan `NEXTAUTH_SECRET` di Vercel bukan nilai lama dari `elearning-portal.zip` |
+| Sidang | NFR-13 dan NFR-14: uji manual 12 langkah di Edge (Windows) dan Chrome (Android), [HASIL-UJI.md](HASIL-UJI.md) bagian 6 |
 
 ## 8. Hasil uji black box saat ini
 

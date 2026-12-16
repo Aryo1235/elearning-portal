@@ -200,6 +200,7 @@ export function AssignmentFormDialog({
       401: dict.errors.authSessionRequired,
       403: t.errorForbidden,
       404: t.errorTeacherGone,
+      503: t.fileUnavailable,
     }
     setErrors({ form: messages[response.status] ?? dict.common.saveError })
   }

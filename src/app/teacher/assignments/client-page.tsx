@@ -120,7 +120,7 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
       {list.loading ? (
         <ListSkeleton rows={4} />
       ) : list.error ? (
-        <ErrorState onRetry={list.reload} message={dict.assignments.loadError} />
+        <ErrorState onRetry={list.reload} message={dict.assignments.loadError} cause={list.error} />
       ) : assignments.length === 0 ? (
         <EmptyState message={dict.assignments.teacherEmpty} />
       ) : (
@@ -165,7 +165,7 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
           initial={emptyForm}
           blocked={
             options.error ? (
-              <ErrorState onRetry={options.reload} message={dict.assignments.optionsLoadError} />
+              <ErrorState onRetry={options.reload} message={dict.assignments.optionsLoadError} cause={options.error} />
             ) : !hasSubjects ? (
               <FormMessage tone="info">{dict.assignments.noSubjects}</FormMessage>
             ) : undefined

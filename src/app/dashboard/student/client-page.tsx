@@ -29,7 +29,7 @@ export default function StudentDashboardClient({ user }: { user: ShellUser }) {
   const grades = useFetch<StudentGrade[]>('/api/grades')
 
   const todoLoading = assignments.loading || quizzes.loading
-  const todoError = assignments.error || quizzes.error
+  const todoError = assignments.error ?? quizzes.error
   const reloadTodo = () => {
     assignments.reload()
     quizzes.reload()
@@ -173,7 +173,7 @@ export default function StudentDashboardClient({ user }: { user: ShellUser }) {
           </div>
         </>
       ) : todoError ? (
-        <ErrorState message={t.todoLoadError} onRetry={reloadTodo} />
+        <ErrorState message={t.todoLoadError} onRetry={reloadTodo} cause={todoError} />
       ) : (
         <>
           {renderFocus()}
@@ -236,7 +236,7 @@ export default function StudentDashboardClient({ user }: { user: ShellUser }) {
         {grades.loading ? (
           <ListSkeleton rows={2} />
         ) : grades.error ? (
-          <ErrorState message={t.gradesLoadError} onRetry={grades.reload} />
+          <ErrorState message={t.gradesLoadError} onRetry={grades.reload} cause={grades.error} />
         ) : gradeList.length === 0 ? (
           <EmptyState message={t.recentGradesEmpty} />
         ) : (

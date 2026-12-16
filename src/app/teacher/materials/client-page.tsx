@@ -493,7 +493,7 @@ export default function TeacherMaterialsClient({ user }: { user: ShellUser }) {
       {firstLoad ? (
         <ListSkeleton rows={4} />
       ) : list.error ? (
-        <ErrorState onRetry={list.reload} message={t.loadError} />
+        <ErrorState onRetry={list.reload} message={t.loadError} cause={list.error} />
       ) : materials.length === 0 ? (
         <EmptyState message={t.teacherEmpty} />
       ) : (
@@ -563,7 +563,7 @@ export default function TeacherMaterialsClient({ user }: { user: ShellUser }) {
         }
       >
         {!editing && options.error ? (
-          <ErrorState onRetry={options.reload} message={t.optionsError} />
+          <ErrorState onRetry={options.reload} message={t.optionsError} cause={options.error} />
         ) : !editing && !hasSubjects ? (
           <FormMessage tone="info">{t.noSubjects}</FormMessage>
         ) : (

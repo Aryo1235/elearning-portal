@@ -136,7 +136,7 @@ export default function AdminClassesClient({ user }: { user: ShellUser }) {
       {firstLoad ? (
         <ListSkeleton />
       ) : error ? (
-        <ErrorState onRetry={reload} message={t.loadError} />
+        <ErrorState onRetry={reload} message={t.loadError} cause={error} />
       ) : classes.length === 0 ? (
         <EmptyState message={t.empty} />
       ) : (

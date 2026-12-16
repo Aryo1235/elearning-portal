@@ -166,7 +166,7 @@ export default function AdminSubjectsClient({ user, classId }: { user: ShellUser
       {firstLoad ? (
         <ListSkeleton rows={4} />
       ) : error ? (
-        <ErrorState onRetry={reload} message={t.loadError} />
+        <ErrorState onRetry={reload} message={t.loadError} cause={error} />
       ) : !selected ? (
         <EmptyState
           message={t.noClasses}

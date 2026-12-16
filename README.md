@@ -25,7 +25,7 @@ cd elearning-portal
 cp .env.example .env        # lalu isi NEXTAUTH_SECRET
 docker compose up -d        # PostgreSQL di localhost:5433
 npm install
-npm run db:push             # buat tabel
+npm run db:deploy           # buat tabel dari prisma/migrations
 npm run db:seed             # isi data demo
 npm run dev                 # http://localhost:3000
 ```
@@ -53,7 +53,8 @@ Semua memakai kata sandi `demo123`. Di halaman masuk, pilih peran yang sesuai de
 | `npm run build` lalu `npm run start` | Versi produksi |
 | `npm run lint` | Memeriksa kode dengan ESLint |
 | `npx tsc --noEmit` | Memeriksa tipe TypeScript |
-| `npm run db:push` | Menerapkan schema Prisma ke database |
+| `npm run db:deploy` | Menerapkan migrasi di `prisma/migrations` ke database |
+| `npm run db:migrate -- --name <nama>` | Membuat migrasi baru setelah `prisma/schema.prisma` diubah, lalu menerapkannya di database lokal |
 | `npm run db:seed` | Menghapus semua data lalu mengisi data demo |
 | `npm run db:studio` | Melihat isi database |
 
@@ -80,4 +81,4 @@ docs/                    SRS, PRD, status fitur, dan diagram UML
 
 ## Deploy
 
-Situs live berjalan di Vercel dengan database dan penyimpanan Supabase. Setiap merge ke `master` otomatis ter-deploy. Isi variabel yang ada di `.env.example` di pengaturan proyek Vercel, dengan `NEXTAUTH_SECRET` yang berbeda dari lokal. Bila schema berubah, jalankan `npx prisma db push` ke database Supabase sebelum merge.
+Situs live berjalan di Vercel dengan database dan penyimpanan Supabase. Setiap merge ke `master` otomatis ter-deploy. Isi variabel yang ada di `.env.example` di pengaturan proyek Vercel, dengan `NEXTAUTH_SECRET` yang berbeda dari lokal. Bila ada migrasi baru, jalankan `npm run db:deploy` ke database Supabase sebelum merge.

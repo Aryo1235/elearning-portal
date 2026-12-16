@@ -9,6 +9,7 @@ import { Field, FormMessage, controlClass } from '@/components/ui/field'
 import { LanguageToggle } from '@/components/language-toggle'
 import { Brand, type Role } from '@/components/app-shell'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { SIGN_IN_SERVER_ERROR } from '@/lib/account-rules'
 import { cn } from '@/lib/utils'
 
 const ROLES: Role[] = ['STUDENT', 'TEACHER', 'PARENT', 'ADMIN']
@@ -37,7 +38,7 @@ export default function LoginPage() {
     try {
       const result = await signIn('credentials', { email, password, role, redirect: false })
       if (result?.error) {
-        setError(dict.auth.invalid)
+        setError(result.error === SIGN_IN_SERVER_ERROR ? dict.auth.serverError : dict.auth.invalid)
         setSubmitting(false)
         return
       }

@@ -121,7 +121,7 @@ export function ParentChildFrame({
     body = (
       <>
         {header}
-        <ErrorState message={t.childrenLoadError} onRetry={fetched.reload} />
+        <ErrorState message={t.childrenLoadError} onRetry={fetched.reload} cause={fetched.error} />
       </>
     )
   } else if (list.length === 0) {
