@@ -1,4 +1,4 @@
-# Diagram Perancangan Science EduFun Portal
+# Diagram Perancangan EduFun Portal
 
 Folder ini berisi diagram perancangan untuk naskah skripsi (bab perancangan). Semua berkas memakai format draw.io (`.drawio`, XML tidak terkompresi). Gayanya hitam putih dengan huruf Helvetica supaya rapi saat dicetak.
 

@@ -1,6 +1,6 @@
-# Science EduFun Portal
+# EduFun Portal
 
-E-learning berbasis web untuk MTs Persis 1 Bogor, kelas VII, VIII, dan IX. Dibuat sebagai implementasi skripsi. Antarmuka tersedia dalam bahasa Indonesia (bawaan) dan Inggris.
+E-learning berbasis web untuk sekolah, kelas VII, VIII, dan IX. Dibuat sebagai implementasi skripsi. Antarmuka tersedia dalam bahasa Indonesia (bawaan) dan Inggris.
 
 ## Fitur per peran
 

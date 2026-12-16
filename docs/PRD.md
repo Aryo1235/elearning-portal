@@ -1,10 +1,10 @@
 # Product Requirements Document (PRD)
-# Science EduFun Portal
+# EduFun Portal
 
 | Item | Keterangan |
 |---|---|
-| Produk | Science EduFun Portal (e-learning berbasis web) |
-| Objek penelitian | MTs Persis 1 Bogor |
+| Produk | EduFun Portal (e-learning berbasis web) |
+| Objek penelitian | Sekolah, nama belum ditetapkan |
 | Konteks | Skripsi Prodi Teknologi Informasi, Universitas Bina Sarana Informatika, 2026 |
 | Stack | Next.js (App Router), TypeScript, Tailwind CSS, PostgreSQL, Prisma ORM |
 | Model pengembangan | Waterfall: Analisa Kebutuhan, Desain, Code Generation, Testing, Support |
@@ -22,7 +22,7 @@ Konvensi penandaan:
 
 ## 1. Ringkasan Produk
 
-Science EduFun Portal adalah aplikasi e-learning berbasis web untuk MTs Persis 1 Bogor. Aplikasi ini menjadi satu tempat untuk distribusi materi pembelajaran (dokumen, video, teks), pemberian dan pengumpulan tugas, pengerjaan kuis/kuesioner, serta pengelolaan nilai. Kuis pilihan ganda dinilai otomatis oleh sistem dengan rumus `Skor = (Jumlah Jawaban Benar / Jumlah Seluruh Soal) x 100`, dan hasilnya langsung tampil ke siswa setelah jawaban dikirim.
+EduFun Portal adalah aplikasi e-learning berbasis web untuk sekolah. Aplikasi ini menjadi satu tempat untuk distribusi materi pembelajaran (dokumen, video, teks), pemberian dan pengumpulan tugas, pengerjaan kuis/kuesioner, serta pengelolaan nilai. Kuis pilihan ganda dinilai otomatis oleh sistem dengan rumus `Skor = (Jumlah Jawaban Benar / Jumlah Seluruh Soal) x 100`, dan hasilnya langsung tampil ke siswa setelah jawaban dikirim.
 
 Pengguna terdiri dari empat role: Admin, Guru, Siswa kelas VII, VIII, dan IX, serta Orang Tua. Akun orang tua dihubungkan ke akun anaknya sehingga orang tua bisa melihat perkembangan belajar, ketuntasan pengumpulan tugas, dan nilai anak tanpa harus menunggu laporan dari sekolah. Antarmuka tersedia dalam Bahasa Indonesia dan Bahasa Inggris melalui Language Switcher.
 
@@ -222,7 +222,7 @@ Format: *Sebagai <role>, saya ingin <aksi>, agar <manfaat>.* Setiap story meruju
 
 ## 7. Cakupan Fitur, Prioritas, dan Status
 
-Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `d87475b` ditambah `feat/batasi-jenis-berkas` dan `fix/nfr-tersisa` (17 Des 2026).
+Prioritas memakai MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (versi ini). Status berdasarkan kode di `master` commit `d87475b` ditambah `feat/batasi-jenis-berkas` , `fix/nfr-tersisa`, dan `feat/hapus-nama-sekolah` (17 Des 2026).
 
 Pemetaan ke skala prioritas SRS (Bagian 3):
 
@@ -411,7 +411,7 @@ Urutan disusun berdasarkan dampak ke skripsi. Setiap milestone ditutup dengan uj
 
 - **Lingkup**: menyusun skenario uji per ID kebutuhan, termasuk skenario negatif (kredensial salah, role tidak cocok, akses lintas role, kuis tanpa jawaban, tugas lewat deadline). Kemudian menjalankan dan mencatat hasilnya dalam tabel untuk Bab 4 skripsi.
 - **ID kebutuhan**: semua FR-ADM, FR-GRU, FR-SIS, FR-ORT, FR-UMM.
-- **Status**: skenario sudah dijalankan 16 Des 2026 (`docs/hasil-uji-black-box`): 79 skenario di Chrome dan Firefox, semuanya valid (UJ-50 valid penuh sejak `feat/batasi-jenis-berkas`). Hasilnya di [HASIL-UJI.md](HASIL-UJI.md). Sisa: uji manual di Edge (Windows) dan Android.
+- **Status**: skenario sudah dijalankan 16 Des 2026 (`docs/hasil-uji-black-box`): 79 skenario di Chrome dan Firefox, semuanya valid (UJ-50 valid penuh sejak `feat/batasi-jenis-berkas`). Hasilnya di [HASIL-UJI.md](HASIL-UJI.md). Uji manual di Edge (Windows) dan Chrome (Android) sesuai semua (17 Des 2026).
 - **Definisi selesai**
   - Setiap ID kebutuhan punya minimal satu skenario positif.
   - Setiap form punya minimal satu skenario negatif.

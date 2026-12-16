@@ -1,7 +1,7 @@
 import { prisma } from './prisma'
 import bcrypt from 'bcryptjs'
 
-// Data demo MTs Persis 1 Bogor, tahun ajaran 2026/2027.
+// Data demo, tahun ajaran 2026/2027.
 // Semua akun memakai password demo123. Email mengikuti pola lama
 // (teacher1..10, student1..10, parent1..10) supaya resep uji tetap berlaku.
 
@@ -492,7 +492,7 @@ const ASSIGNMENTS: AssignmentSeed[] = [
 ]
 
 async function main() {
-  console.log('Seeding database dengan data demo MTs...')
+  console.log('Seeding database dengan data demo...')
 
   // Hapus data lama (urutan mengikuti relasi).
   await prisma.grade.deleteMany()

@@ -74,7 +74,7 @@ export default function LoginPage() {
         </div>
 
         {/*
-          Slot foto sekolah (DESIGN.md 6): foto asli MTs Persis 1 Bogor (gedung, kelas, atau lab),
+          Slot foto sekolah (DESIGN.md 6): foto asli sekolah (gedung, kelas, atau lab),
           sepertiga atas panel, rasio 4:3, radius 12, hanya di desktop. Tidak ditampilkan sampai
           pemilik proyek memberi fotonya. Jangan diisi foto stok atau ilustrasi.
         */}

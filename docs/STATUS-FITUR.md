@@ -1,6 +1,6 @@
-# Status Fitur Science EduFun Portal
+# Status Fitur EduFun Portal
 
-Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: `fix/nfr-tersisa` setelah langkah 27 (17 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
+Per 9 Desember 2026. Diperiksa langsung ke kode dan server yang berjalan, bukan disalin dari SRS. Pemeriksaan awal di `feat/redesign-ui` (commit `d5e180b`), lalu diperbarui setiap kali satu langkah rencana kerja selesai. Pembaruan terakhir: `feat/hapus-nama-sekolah` setelah langkah 27 (17 Des 2026). Kebutuhan mengacu ke [SRS.md](SRS.md), urutan pengerjaan ke [PRD.md](PRD.md) bagian 9.
 
 Arti status:
 
@@ -16,7 +16,7 @@ Arti status:
 | Kelompok | Selesai | Sebagian | Rusak | Belum | Total |
 |---|---|---|---|---|---|
 | Kebutuhan fungsional (FR) | 30 | 0 | 0 | 0 | 30 |
-| Kebutuhan nonfungsional (NFR) | 16 | 2 | 0 | 0 | 18 |
+| Kebutuhan nonfungsional (NFR) | 18 | 0 | 0 | 0 | 18 |
 | Bug lama B1 s.d. B10 | 9 diperbaiki | 1 | 0 masih ada | | 10 |
 | Bug baru B11 s.d. B31 | 21 diperbaiki | 0 | 0 terbuka | | 21 |
 | Skenario uji black box (UJ) | 79 valid | 0 valid sebagian | | 0 belum diuji | 79 |
@@ -33,7 +33,7 @@ Gambaran singkat:
 - **Admin (langkah 19 sampai 23):** halaman Kelas untuk menambah, mengubah, menonaktifkan, dan menghapus kelas VII, VIII, IX, halaman Mata pelajaran untuk mengelola mapel per kelas, menetapkan guru pengampu, dan mengatur KKM, dan halaman Akun pengguna untuk membuat, mengubah, mereset kata sandi, menonaktifkan, dan menghapus akun guru, siswa, dan orang tua, termasuk menempatkan dan memindah kelas siswa serta menghubungkan setiap orang tua dengan anaknya. Beranda admin menampilkan jumlah akun guru, siswa, dan orang tua, jumlah kelas, dan jumlah mapel langsung dari database (langkah 23).
 - **Kelola materi (langkah 24):** guru mengubah dan menghapus materi buatannya dari dialog materi; judul baru, status Draf, dan penghapusan langsung terlihat di halaman siswa.
 - **Materi dokumen, video, dan gambar (langkah 25):** guru mengunggah dokumen (PDF, PowerPoint, Word) atau gambar (JPG, PNG), atau menempelkan tautan video. Siswa membuka dokumen di tab baru, memutar video YouTube langsung di dialog materi (tautan video lain dibuka di tab baru), dan melihat gambar langsung.
-- **Yang belum ada:** semua kebutuhan fungsional skripsi sudah selesai. Uji black box untuk Bab 4 sudah dijalankan di Chrome dan Firefox ([HASIL-UJI.md](HASIL-UJI.md)). Tinggal uji manual di Edge (Windows) dan Android.
+- **Yang belum ada:** semua kebutuhan fungsional skripsi sudah selesai. Uji black box untuk Bab 4 sudah dijalankan di Chrome dan Firefox, ditambah uji manual di Edge (Windows) dan Chrome (Android) ([HASIL-UJI.md](HASIL-UJI.md)).
 - **Validasi server:** materi, kuis, dan tugas sudah divalidasi zod (tugas sejak langkah 10, B7 selesai). Data demo sudah sesuai MTs (kelas VII-IX, kuis 10 soal) sejak langkah 4. Cek akses API (B4) dan pembuatan materi (B1) sudah diperbaiki di langkah 1.
 
 ## 2. Status per kebutuhan fungsional
@@ -109,8 +109,8 @@ Gambaran singkat:
 | NFR-10 | Dwibahasa menyeluruh | **Selesai** (halaman yang ada) | Lihat FR-UMM-01 |
 | NFR-11 | Kode rapi dan terketik | **Selesai** | `tsc`: 0 error. `eslint src`: 0 error, 0 warning. Perubahan schema lewat `prisma migrate` sejak `fix/nfr-tersisa`: migrasi awal `0_init` diuji di database kosong, di database lama dari `db push`, dan dengan satu kolom percobaan |
 | NFR-12 | Integritas data nilai | **Selesai** | Kirim kuis dalam satu transaksi dengan constraint unik (`studentId`, `quizId`). Lima kiriman bersamaan: satu tersimpan, empat 409 |
-| NFR-13 | Kompatibilitas browser | **Sebagian** | 79 skenario dijalankan di Chrome 154 dan Firefox 161 dengan hasil sama. Edge menunggu uji manual pemilik repo (HASIL-UJI.md bagian 6). Safari tidak termasuk target (KT-17) |
-| NFR-14 | Portabilitas OS | **Sebagian** | Jalan di Linux. Windows 10/11 dan Android menunggu uji manual pemilik repo (KT-17) |
+| NFR-13 | Kompatibilitas browser | **Selesai** | 79 skenario dijalankan di Chrome 154 dan Firefox 161 dengan hasil sama. Edge di Windows diuji manual oleh pemilik repo, semua langkah sesuai (HASIL-UJI.md bagian 6). Safari tidak termasuk target (KT-17) |
+| NFR-14 | Portabilitas OS | **Selesai** | Jalan di Linux. Dibuka di Windows dan Android lewat uji manual pemilik repo, semua langkah sesuai (KT-17) |
 | NFR-15 | HTTPS di produksi | **Selesai** | Situs live di Vercel: HTTP dialihkan ke HTTPS, alamat login memakai `https://` |
 | NFR-16 | Batas unggah berkas | **Selesai** | Ukuran paling besar 50 MB (batas paket gratis Supabase), diperiksa di form dan ditolak penyimpanan, untuk tugas dan materi. Jenis yang diterima: PDF, DOC/DOCX, PPT/PPTX, JPG/PNG (KT-09, 16 Des 2026); materi Dokumen tanpa gambar, materi Gambar hanya JPG/PNG. Diperiksa di form dan di server dari akhiran nama berkas |
 | NFR-17 | Perangkat pengguna | **Selesai** | Aplikasi web, cukup lewat browser |
@@ -195,10 +195,11 @@ Gambaran singkat:
 | Materi dokumen, video, dan gambar | `feat/materi-video-dokumen` | **Selesai**, di-merge lewat PR #30 |
 | Teks kuis dan tugas berisi karakter rusak tidak lagi 500 (B28) | `fix/validasi-teks-kuis` | **Selesai**, di-merge lewat PR #31 |
 | Merapikan repo: ESLint, `.env.example`, README, hapus zip lama | `chore/rapikan-repo` | **Selesai**, di-merge lewat PR #32 |
-| Hasil uji black box, kecepatan, dan kompatibilitas untuk Bab 4 | `docs/hasil-uji-black-box` | **Selesai**, di-merge lewat PR #33. Uji manual Edge dan Android menyusul |
+| Hasil uji black box, kecepatan, dan kompatibilitas untuk Bab 4 | `docs/hasil-uji-black-box` | **Selesai**, di-merge lewat PR #33. Uji manual Edge dan Android selesai 17 Des 2026 |
 | Temuan uji: teks Beranda guru (B29), tautan kembali (B30), rata-rata nilai dua desimal | `fix/temuan-uji` | **Selesai**, di-merge lewat PR #34 |
 | Jenis berkas unggahan dibatasi (NFR-16, UJ-50) | `feat/batasi-jenis-berkas` | **Selesai**, di-merge lewat PR #35 |
-| NFR yang masih sebagian: rahasia produksi (NFR-04), migrasi Prisma (NFR-11), pesan penyebab galat (NFR-18) | `fix/nfr-tersisa` | **Selesai**, PR #36. NFR-13 dan NFR-14 menunggu uji manual |
+| NFR yang masih sebagian: rahasia produksi (NFR-04), migrasi Prisma (NFR-11), pesan penyebab galat (NFR-18) | `fix/nfr-tersisa` | **Selesai**, di-merge lewat PR #36 |
+| Nama sekolah dihapus dan nama aplikasi menjadi "EduFun"; hasil uji manual Edge dan Android (NFR-13, NFR-14) | `feat/hapus-nama-sekolah` | **Selesai**, PR #37 |
 
 ## 6. Rencana kerja
 
@@ -243,7 +244,7 @@ Status langkah: **Belum mulai**, **Dikerjakan**, **Menunggu review** (PR terbuka
 | 24 | M5 Materi | `feat/materi-edit-hapus` | 1 | FR-GRU-02 | Selesai (PR #29) |
 | 25 | M5 Materi | `feat/materi-video-dokumen` | 1 | FR-GRU-02, FR-SIS-02, B2 | Selesai (PR #30) |
 | 26 | Kapan saja | `chore/rapikan-repo` | 0,5 | B26, NFR-04 (bersama B12 di langkah 0), NFR-11 (migrasi Prisma menyusul di `fix/nfr-tersisa`) | **Selesai** (PR #32) |
-| 27 | M6 | `docs/hasil-uji-black-box` | 2 | Bab 4 skripsi | **Selesai**, PR #33. Uji manual Edge dan Android menyusul |
+| 27 | M6 | `docs/hasil-uji-black-box` | 2 | Bab 4 skripsi | **Selesai**, PR #33. Uji manual Edge dan Android selesai 17 Des 2026 |
 
 Total sekitar 27 sesi.
 
@@ -602,7 +603,7 @@ Bisa dikerjakan kapan saja.
 
 - [x] Jalankan UJ-01 s.d. UJ-79 di Chrome dan Firefox, lalu isi kolom Hasil yang Didapat dan Kesimpulan untuk Bab 4 ([HASIL-UJI.md](HASIL-UJI.md))
 - [x] Ukur NFR-07 dan NFR-08, uji di Firefox, serta di lebar 1920 px
-- [ ] Uji manual di Edge (Windows 10/11) dan Chrome (Android) oleh pemilik repo, isi tabel HASIL-UJI.md bagian 6
+- [x] Uji manual di Edge (Windows 10/11) dan Chrome (Android) oleh pemilik repo, isi tabel HASIL-UJI.md bagian 6
 - [x] Sinkronkan status akhir di SRS, PRD, dan dokumen ini
 
 ## 7. Keputusan
@@ -613,7 +614,7 @@ Bisa dikerjakan kapan saja.
 |---|---|
 | 9 Des 2026 | KT-01 hanya pilihan ganda. KT-02 nilai maksimum kuis 100 tanpa bobot soal. KT-07 tingkat kelas hanya 7/8/9. KT-08 mapel dibuat per kelas. KT-10 refleksi materi dihapus. KT-16 sesi paling lama 8 jam dan status akun dicek setiap akses. Izin menjalankan `db:seed` (database hanya berisi data demo) |
 | 9 Des 2026 | KT-03 nilai disimpan bulat di `score`, 2 desimal di `Grade.percentage` dan itu yang ditampilkan. KT-04 kuis hanya sekali dikerjakan. KT-14 `Grade` untuk rekap, `Submission` untuk detail. KT-20 hitung mundur dan kirim otomatis, toleransi server 60 detik; jawaban tersimpan di server setiap dipilih dan dinilai bila waktu habis tanpa dikirim. KT-21 kuis yang sudah dikerjakan terkunci, hanya bisa dinonaktifkan |
-| 9 Des 2026 | KT-13 KKM dipakai, disimpan per mapel. Belum ada angka nasional (KKM/KKTP ditetapkan tiap sekolah), jadi semua mapel diisi 75 sebagai angka sementara sampai MTs Persis 1 Bogor memberi angka resmi. Nilai huruf A/B/C/D tidak dipakai |
+| 9 Des 2026 | KT-13 KKM dipakai, disimpan per mapel. Belum ada angka nasional (KKM/KKTP ditetapkan tiap sekolah), jadi semua mapel diisi 75 sebagai angka sementara sampai sekolah memberi angka resmi. Nilai huruf A/B/C/D tidak dipakai |
 | 10 Des 2026 | Penilaian tugas: guru boleh mengubah nilai dan umpan balik yang sudah diberi (rekap ikut berubah). Umpan balik opsional, nilai wajib |
 | 10 Des 2026 | KT-05 tugas yang dikirim setelah tenggat tetap diterima dan ditandai Terlambat. KT-06 siswa boleh mengirim ulang (menimpa jawaban lama) selama tugas belum dinilai. KT-19 tugas Teks+Berkas cukup diisi salah satu; langkah 11 hanya teks, berkas menyusul di langkah 13 |
 | 11 Des 2026 | KT-09 berkas disimpan di Supabase Storage, satu bucket publik `berkas` untuk tugas dan materi. Untuk saat ini tanpa batas jenis dan ukuran dari portal (paket gratis Supabase membatasi 50 MB per berkas). Materi juga menerima PPT dan dokumen sejenis |
@@ -632,14 +633,16 @@ Bisa dikerjakan kapan saja.
 | 16 Des 2026 | Rata-rata nilai di halaman siswa dan orang tua ditampilkan paling banyak dua desimal (83,33), sama seperti nilainya (KT-03). Sebelumnya dibulatkan |
 | 16 Des 2026 | KT-09 jenis berkas dibatasi ke PDF, DOC/DOCX, PPT/PPTX, dan JPG/PNG untuk jawaban tugas, lampiran tugas, dan materi (menggantikan "tanpa batas jenis" dari 11 Des 2026). Berkas yang sudah tersimpan dibiarkan |
 | 17 Des 2026 | Perubahan schema memakai `prisma migrate` (folder `prisma/migrations`), menggantikan keputusan 16 Des 2026 untuk tetap memakai `prisma db push`. Edge (Windows) dan Android diuji manual oleh pemilik repo |
+| 17 Des 2026 | Nama sekolah dihapus dari web dan dokumen karena sekolah penelitian mungkin berganti. Nama aplikasi disingkat dari "Science EduFun" menjadi "EduFun". Yang tampil: "EduFun", "E-learning sekolah", dan role pengguna |
 
 ### 7.2 Masih ditunggu
 
-Satu hal ini menunggu pemilik repo.
+Tidak ada yang menghalangi. Yang perlu diisi pemilik repo sebelum dipakai sekolah:
 
 | Dibutuhkan sebelum | Yang ditunggu |
 |---|---|
-| Sidang | NFR-13 dan NFR-14: uji manual 12 langkah di Edge (Windows) dan Chrome (Android), [HASIL-UJI.md](HASIL-UJI.md) bagian 6 |
+| Bab 4 dikumpulkan | Versi Windows, Android, Edge, dan Chrome yang dipakai saat uji manual ([HASIL-UJI.md](HASIL-UJI.md) bagian 6) |
+| Dipakai sekolah | Nama sekolah, KKM resmi tiap mapel, dan kata sandi baru untuk akun demo |
 
 ## 8. Hasil uji black box saat ini
 

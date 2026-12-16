@@ -17,9 +17,9 @@ const dmMono = DM_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Science EduFun | MTs Persis 1 Bogor",
+  title: "EduFun | E-learning",
   description:
-    "Portal e-learning MTs Persis 1 Bogor untuk materi, tugas, kuis, dan nilai siswa kelas VII, VIII, dan IX.",
+    "Portal e-learning untuk materi, tugas, kuis, dan nilai siswa kelas VII, VIII, dan IX.",
 }
 
 export const viewport: Viewport = {

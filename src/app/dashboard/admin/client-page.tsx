@@ -39,7 +39,7 @@ export default function AdminDashboardClient({ user }: { user: ShellUser }) {
     <AppShell user={user}>
       <PageHeader
         title={fill(t.greeting, { name: user.name ?? '' })}
-        lead={fill(t.lead, { school: dict.common.schoolName })}
+        lead={t.lead}
       />
 
       {loading ? (

@@ -2,8 +2,7 @@ import { Dictionary } from './en'
 
 export const id: Dictionary = {
   common: {
-    appName: "Science EduFun",
-    schoolName: "MTs Persis 1 Bogor",
+    appName: "EduFun",
     loading: "Memuat...",
     saving: "Menyimpan...",
     cancel: "Batal",
@@ -72,7 +71,7 @@ export const id: Dictionary = {
     done: "Sudah dikerjakan",
   },
   auth: {
-    heading: "E-learning MTs Persis 1 Bogor",
+    heading: "E-learning sekolah",
     lead: "Materi, tugas, kuis, dan nilai untuk kelas VII, VIII, dan IX.",
     roleListLabel: "Yang bisa dilakukan setiap peran",
     roleStudent: "Membaca materi, melihat tugas dan tenggatnya, membuka soal kuis, dan melihat nilai.",
@@ -140,7 +139,7 @@ export const id: Dictionary = {
   },
   adminDashboard: {
     greeting: "Halo, {name}",
-    lead: "Anda masuk sebagai admin {school}.",
+    lead: "Anda masuk sebagai admin sekolah.",
     focusLabel: "Akun pengguna",
     teachers: "Guru",
     students: "Siswa",
@@ -475,8 +474,8 @@ export const id: Dictionary = {
     tryAgain: "Coba lagi",
   },
   meta: {
-    title: "Science EduFun | MTs Persis 1 Bogor",
-    description: "Portal e-learning MTs Persis 1 Bogor untuk materi, tugas, kuis, dan nilai siswa kelas VII, VIII, dan IX.",
+    title: "EduFun | E-learning",
+    description: "Portal e-learning untuk materi, tugas, kuis, dan nilai siswa kelas VII, VIII, dan IX.",
   },
   materials: {
     title: "Materi",
