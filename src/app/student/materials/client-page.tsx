@@ -14,6 +14,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { Row, RowList } from '@/components/ui/rows'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
+import { subjectIcon } from '@/lib/subject-icon'
 import { useFetch } from '@/lib/use-fetch'
 import type { Material } from '@/types/api'
 
@@ -52,7 +53,9 @@ export default function StudentMaterialsClient({ user }: { user: ShellUser }) {
             const headingId = `subject-${group.key}`
             return (
               <section key={group.key} aria-labelledby={headingId}>
-                <SectionTitle id={headingId}>{group.name}</SectionTitle>
+                <SectionTitle id={headingId} icon={subjectIcon(group.name)}>
+                  {group.name}
+                </SectionTitle>
                 <RowList>
                   {group.items.map((material) => (
                     <Row

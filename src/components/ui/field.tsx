@@ -6,11 +6,11 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { cn } from '@/lib/utils'
 
 /**
- * Kelas dasar input dan select (DESIGN.md 5.5): tinggi 48px, latar putih, garis `control`,
+ * Kelas dasar input dan select (DESIGN.md 5.8): tinggi 48px, latar putih, garis `control`,
  * radius 8, teks 16px supaya iPhone tidak memperbesar halaman. Fokus: garis `ink` 2px.
  */
 export const controlClass =
-  'block w-full min-h-12 rounded-[8px] border border-control bg-white px-4 text-base text-ink placeholder:text-muted transition-colors duration-150 focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ink aria-[invalid=true]:border-danger aria-[invalid=true]:focus-visible:outline-danger'
+  'block w-full min-h-12 rounded-[10px] border border-control bg-card px-4 text-base text-ink placeholder:text-muted transition-colors duration-150 focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ink aria-[invalid=true]:border-danger aria-[invalid=true]:focus-visible:outline-danger'
 
 export const textareaClass = cn(controlClass, 'py-3 leading-[26px]')
 
@@ -28,7 +28,7 @@ export function Field({ id, label, required, error, hint, children, className }:
   const { dict } = useLanguage()
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-2 block text-[13px] leading-[18px] font-medium text-ink">
+      <label htmlFor={id} className="mb-2 block text-[13px] leading-[18px] font-bold text-ink">
         {label}
         {required && <span className="ml-1 font-normal text-muted">{dict.common.required}</span>}
       </label>

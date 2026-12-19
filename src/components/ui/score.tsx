@@ -5,7 +5,7 @@ import { formatScore } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 /**
- * Tampilan nilai (DESIGN.md 5.7): angka DM Mono besar lalu "/maks" kecil.
+ * Tampilan nilai (DESIGN.md 5.5): angka tebal besar lalu "/maks" kecil.
  * Nilai pecahan ditampilkan sampai 2 desimal sesuai bahasa (KT-03).
  * size: "focus" 56px (blok fokus atau ringkasan), "lg" 40px, "md" 28px (baris daftar).
  */
@@ -30,8 +30,8 @@ export function Score({
   }[size]
   return (
     <p className={cn('whitespace-nowrap', inverse ? 'text-secondary' : 'text-ink', className)}>
-      <span className={cn('font-mono font-medium tabular-nums', number)}>{value === null ? '-' : formatScore(value, locale)}</span>
-      <span className={cn('ml-0.5 font-mono text-base tabular-nums', inverse ? 'text-inverse-muted' : 'text-muted')}>
+      <span className={cn('font-extrabold tabular-nums', number)}>{value === null ? '-' : formatScore(value, locale)}</span>
+      <span className={cn('ml-0.5 font-bold text-base tabular-nums', inverse ? 'text-inverse-muted' : 'text-muted')}>
         /{max}
       </span>
     </p>

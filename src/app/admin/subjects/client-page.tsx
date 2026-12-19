@@ -8,10 +8,10 @@ import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-
 import { SegmentLinks } from '@/components/segment-links'
 import { Button, buttonClasses } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { MonoDate } from '@/components/ui/mono-date'
 import { Row, RowList } from '@/components/ui/rows'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
+import { subjectIcon } from '@/lib/subject-icon'
 import { useFetch } from '@/lib/use-fetch'
 import type { AdminSubject, AdminSubjectsData } from '@/types/api'
 import { SubjectFormDialog } from './subject-form'
@@ -207,12 +207,12 @@ export default function AdminSubjectsClient({ user, classId }: { user: ShellUser
                     {group.items.map((subject) => (
                       <Row
                         key={subject.id}
-                        leading={<MonoDate big={String(subject.kkm)} small={t.kkmShort} />}
+                        icon={subjectIcon(subject.name)}
                         title={subject.name}
                         meta={
                           <>
-                            {/* KKM di kiri disembunyikan dari pembaca layar, jadi ditulis di sini. */}
-                            <span className="sr-only">{fill(t.kkmSr, { kkm: subject.kkm })}, </span>
+                            {fill(dict.grades.kkm, { n: subject.kkm })}
+                            <span aria-hidden="true"> · </span>
                             {teacherMeta(subject)}
                             <span aria-hidden="true"> · </span>
                             {fill(t.contentMeta, { n: subject.counts.content })}

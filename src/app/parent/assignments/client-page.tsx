@@ -8,6 +8,7 @@ import { Row, RowList } from '@/components/ui/rows'
 import { Score } from '@/components/ui/score'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { StatusText } from '@/components/ui/status'
+import { SubjectLabel } from '@/components/subject-label'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { formatDateTime, formatScore } from '@/lib/format'
 import { useFetch, useNow } from '@/lib/use-fetch'
@@ -104,7 +105,7 @@ function AssignmentRow({ item, status }: { item: Item; status: DeadlineStatus })
       title={item.title}
       meta={
         <>
-          {item.subject.name}
+          <SubjectLabel name={item.subject.name} />
           <span aria-hidden="true"> · </span>
           {item.teacher.name}
           {/* Tanggal mono di kiri disembunyikan dari pembaca layar, jadi tenggat ditulis di sini. */}

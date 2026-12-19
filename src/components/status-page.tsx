@@ -39,7 +39,7 @@ export function StatusPage({
       </header>
       <main id="isi" className={cn(wrapClass, 'pt-16 pb-24 sm:pt-24')}>
         <div className="max-w-2xl">
-          <p className="font-mono text-sm leading-[22px] text-muted">{code}</p>
+          <p className="font-bold text-sm leading-[22px] text-muted">{code}</p>
           <h1 className="mt-3 text-[32px] leading-9 tracking-[-0.03em] text-ink sm:text-[44px] sm:leading-[48px]">
             {title}
           </h1>

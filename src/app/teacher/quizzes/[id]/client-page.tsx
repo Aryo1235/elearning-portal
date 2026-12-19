@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { FormMessage } from '@/components/ui/field'
 import { MonoDate } from '@/components/ui/mono-date'
+import { PersonAvatar } from '@/components/ui/person-avatar'
 import { Row, RowList } from '@/components/ui/rows'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { StatusText } from '@/components/ui/status'
@@ -18,9 +19,9 @@ import { useFetch } from '@/lib/use-fetch'
 import type { QuizResults, QuizStudentResult } from '@/types/api'
 import { EditQuizDialog, quizActionError } from './manage'
 
-/** Kepala kolom bergaya label (DESIGN.md 5.1): 13px 500 `muted`, tanpa latar. */
-const th = 'px-4 pb-3 text-left align-bottom text-[13px] leading-[18px] font-medium whitespace-nowrap text-muted'
-const td = 'px-4 py-5 align-baseline'
+/** Kepala kolom tabel (DESIGN.md 5.1): 13px tebal di latar `paper`. */
+const th = 'bg-paper px-4 py-3 text-left align-bottom text-[13px] leading-[18px] font-bold whitespace-nowrap text-muted'
+const td = 'px-4 py-4 align-baseline'
 
 /**
  * Hasil kuis per siswa untuk guru (FR-GRU-07, UJ-38): siswa yang sudah mengerjakan dengan waktu kirim,
@@ -182,16 +183,16 @@ export default function QuizResultsClient({ user, quizId }: { user: ShellUser; q
           {submitted.length > 0 && (
             <section aria-labelledby="results-submitted">
               <SectionTitle id="results-submitted">
-                {t.groupSubmitted} <span className="font-mono text-muted tabular-nums">{submitted.length}</span>
+                {t.groupSubmitted} <span className="font-bold text-muted tabular-nums">{submitted.length}</span>
               </SectionTitle>
 
               {/* 768px ke atas: tabel terbuka. */}
-              <div className="hidden overflow-x-auto md:block">
-                <table className="w-full min-w-[640px] border-b border-rule text-left">
+              <div className="hidden overflow-x-auto rounded-[18px] border border-line bg-card md:block">
+                <table className="w-full min-w-[640px] text-left">
                   <caption className="sr-only">{t.groupSubmitted}</caption>
                   <thead>
                     <tr>
-                      <th scope="col" className={`${th} sticky left-0 z-10 bg-paper pl-0`}>
+                      <th scope="col" className={`${th} sticky left-0 z-10 pl-5`}>
                         {dict.grades.colStudent}
                       </th>
                       <th scope="col" className={th}>
@@ -200,26 +201,26 @@ export default function QuizResultsClient({ user, quizId }: { user: ShellUser; q
                       <th scope="col" className={`${th} text-right`}>
                         {t.colCorrect}
                       </th>
-                      <th scope="col" className={`${th} pr-0 text-right`}>
+                      <th scope="col" className={`${th} pr-5 text-right`}>
                         {dict.grades.colScore}
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     {submitted.map((r) => (
-                      <tr key={r.studentId} className="border-t border-rule">
-                        <th scope="row" className={`${td} sticky left-0 z-10 bg-paper pl-0 text-left font-normal`}>
-                          <p className="font-medium text-ink">{r.name}</p>
+                      <tr key={r.studentId} className="border-t border-line">
+                        <th scope="row" className={`${td} sticky left-0 z-10 bg-card pl-5 text-left font-normal`}>
+                          <p className="font-bold text-ink">{r.name}</p>
                           <p className="text-sm leading-[22px] text-muted">{r.email}</p>
                         </th>
                         <td className={td}>
-                          <p className="font-mono text-sm leading-[22px] whitespace-nowrap text-ink tabular-nums">
+                          <p className="font-bold text-sm leading-[22px] whitespace-nowrap text-ink tabular-nums">
                             {r.submittedAt && formatDateTime(r.submittedAt, locale)}
                           </p>
                           {r.gradedAtTimeUp && <p className="text-sm leading-[22px] text-muted">{t.gradedAtTimeUp}</p>}
                         </td>
                         <td className={`${td} text-right whitespace-nowrap text-ink tabular-nums`}>{correctText(r)}</td>
-                        <td className={`${td} pr-0 text-right`}>
+                        <td className={`${td} pr-5 text-right`}>
                           {r.score !== null && <GradeScore value={r.score} kkm={kkm} align="right" />}
                         </td>
                       </tr>
@@ -260,13 +261,14 @@ export default function QuizResultsClient({ user, quizId }: { user: ShellUser; q
           {inProgress.length > 0 && (
             <section aria-labelledby="results-in-progress">
               <SectionTitle id="results-in-progress">
-                {t.groupInProgress} <span className="font-mono text-muted tabular-nums">{inProgress.length}</span>
+                {t.groupInProgress} <span className="font-bold text-muted tabular-nums">{inProgress.length}</span>
               </SectionTitle>
               <RowList label={t.groupInProgress}>
                 {inProgress.map((r) => (
                   <Row
                     key={r.studentId}
                     titleAs="p"
+                    leading={<PersonAvatar name={r.name} />}
                     title={r.name}
                     meta={r.startedAt ? fill(t.startedOn, { date: formatDateTime(r.startedAt, locale) }) : r.email}
                     status={<StatusText tone="due">{t.groupInProgress}</StatusText>}
@@ -279,13 +281,14 @@ export default function QuizResultsClient({ user, quizId }: { user: ShellUser; q
           {notStarted.length > 0 && (
             <section aria-labelledby="results-not-started">
               <SectionTitle id="results-not-started">
-                {t.groupNotStarted} <span className="font-mono text-muted tabular-nums">{notStarted.length}</span>
+                {t.groupNotStarted} <span className="font-bold text-muted tabular-nums">{notStarted.length}</span>
               </SectionTitle>
               <RowList label={t.groupNotStarted}>
                 {notStarted.map((r) => (
                   <Row
                     key={r.studentId}
                     titleAs="p"
+                    leading={<PersonAvatar name={r.name} />}
                     title={r.name}
                     meta={r.email}
                     status={<StatusText tone="muted">{t.groupNotStarted}</StatusText>}

@@ -1,7 +1,7 @@
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
 
-/** Batas "tenggat dekat" menurut DESIGN.md 6.6: dua hari atau kurang. */
+/** Batas "tenggat dekat" menurut DESIGN.md 2.5 dan 5.3: dua hari atau kurang. */
 const SOON_LIMIT = 2 * DAY
 
 export type DeadlineState = 'overdue' | 'soon' | 'normal'
@@ -66,10 +66,10 @@ export function formatCountdown(ms: number) {
   return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`
 }
 
-/** Dua huruf awal nama untuk avatar inisial. */
+/** Dua huruf awal nama untuk avatar inisial. Gelar di belakang koma ("Dewi Rahmawati, S.Pd.") tidak ikut. */
 export function initials(name: string | null | undefined) {
   if (!name) return '?'
-  const parts = name.trim().split(/\s+/)
+  const parts = (name.split(',')[0] || name).trim().split(/\s+/)
   const first = parts[0]?.[0] ?? ''
   const second = parts.length > 1 ? parts[parts.length - 1][0] : (parts[0]?.[1] ?? '')
   return (first + second).toUpperCase()

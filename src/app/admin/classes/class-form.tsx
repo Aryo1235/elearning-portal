@@ -22,7 +22,7 @@ function isAcademicYear(value: string) {
   return match !== null && Number(match[2]) === Number(match[1]) + 1
 }
 
-/** Atribut aksesibilitas (DESIGN.md 5.5). `Field` menampilkan error menggantikan hint, jadi yang dirujuk salah satunya. */
+/** Atribut aksesibilitas (DESIGN.md 5.8). `Field` menampilkan error menggantikan hint, jadi yang dirujuk salah satunya. */
 function describedBy(id: string, error?: string, hint?: boolean) {
   const described = error ? `${id}-error` : hint ? `${id}-hint` : undefined
   return { 'aria-invalid': error ? true : undefined, 'aria-describedby': described }

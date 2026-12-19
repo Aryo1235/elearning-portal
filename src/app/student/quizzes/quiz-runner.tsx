@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { FormMessage } from '@/components/ui/field'
@@ -479,7 +479,7 @@ export function QuizRunner({
                         setPhase('answering')
                         goTo(i)
                       }}
-                      className="w-11 px-0 font-mono tabular-nums"
+                      className="w-11 px-0 font-bold tabular-nums"
                     >
                       {pad(i + 1)}
                     </Button>
@@ -528,8 +528,8 @@ export function QuizRunner({
         <fieldset>
           <legend className="w-full">
             <span className="flex items-baseline justify-between gap-4">
-              <span className="flex items-baseline gap-0.5 font-mono tabular-nums">
-                <span aria-hidden="true" className="text-[28px] leading-7 font-medium tracking-[-0.02em] text-ink">
+              <span className="flex items-baseline gap-0.5 font-bold tabular-nums">
+                <span aria-hidden="true" className="text-[28px] leading-7 font-extrabold tracking-[-0.02em] text-ink">
                   {pad(index + 1)}
                 </span>
                 <span aria-hidden="true" className="text-base text-muted">
@@ -538,25 +538,31 @@ export function QuizRunner({
                 <span className="sr-only">{fill(t.questionOf, { i: index + 1, n: total })}</span>
               </span>
               {remaining !== null && (
-                <span className={cn('font-mono text-base font-medium tabular-nums', timerTone)}>
+                <span
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-[10px] bg-surface px-3 py-1.5 text-base font-extrabold tabular-nums',
+                    timerTone,
+                  )}
+                >
+                  <Clock className="size-[18px] shrink-0" strokeWidth={2} aria-hidden="true" />
                   <span className="sr-only">{fill(t.timeLeft, { t: formatCountdown(remaining) })}</span>
                   <span aria-hidden="true">{formatCountdown(remaining)}</span>
                 </span>
               )}
             </span>
-            <span className="mt-4 block text-lg leading-[26px] font-medium tracking-[-0.01em] whitespace-pre-wrap text-ink sm:text-xl sm:leading-7">
+            <span className="mt-4 block text-lg leading-[26px] font-bold tracking-[-0.01em] whitespace-pre-wrap text-ink sm:text-xl sm:leading-7">
               {question.questionText}
             </span>
           </legend>
-          <div className="mt-6 space-y-1">
+          <div className="mt-6 space-y-2">
             {question.answers.map((answer, i) => {
               const checked = answers[question.id] === answer.id
               return (
                 <label
                   key={answer.id}
                   className={cn(
-                    '-mx-3 flex min-h-14 cursor-pointer items-center gap-4 rounded-[12px] px-3 py-3 transition-colors duration-150 hover:bg-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[-2px] has-[:focus-visible]:outline-ink',
-                    checked && 'bg-surface',
+                    'flex min-h-14 cursor-pointer items-center gap-3 rounded-[12px] border px-3 py-2.5 transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink',
+                    checked ? 'border-ink bg-ink-tint' : 'border-line bg-card hover:bg-paper',
                   )}
                 >
                   <input
@@ -565,12 +571,19 @@ export function QuizRunner({
                     value={answer.id}
                     checked={checked}
                     onChange={() => choose(question.id, answer.id)}
-                    className="size-5 shrink-0 accent-ink focus-visible:outline-none"
+                    className="sr-only"
                   />
-                  <span aria-hidden="true" className="w-5 shrink-0 font-mono text-base text-muted">
+                  {/* Huruf pilihan di petak kecil; petak menjadi teal pekat saat dipilih, jadi radio asli disembunyikan. */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'flex size-9 shrink-0 items-center justify-center rounded-[10px] text-[15px] font-extrabold transition-colors duration-150',
+                      checked ? 'bg-ink text-paper' : 'bg-ink-tint text-ink',
+                    )}
+                  >
                     {String.fromCharCode(65 + i)}
                   </span>
-                  <span className={cn('min-w-0 text-base leading-[26px] text-ink', checked && 'font-medium')}>
+                  <span className={cn('min-w-0 text-base leading-[26px] text-ink', checked && 'font-bold')}>
                     {answer.answerText}
                   </span>
                 </label>

@@ -2,14 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Plus } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
 import { SegmentLinks } from '@/components/segment-links'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Field, controlClass } from '@/components/ui/field'
+import { PersonAvatar } from '@/components/ui/person-avatar'
 import { Row, RowList } from '@/components/ui/rows'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
+import { cn } from '@/lib/utils'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { useFetch } from '@/lib/use-fetch'
 import type { AdminUser, AdminUserRole, AdminUsersData } from '@/types/api'
@@ -250,15 +252,18 @@ export default function AdminUsersClient({ user, tab }: { user: ShellUser; tab?:
               <div className={role === 'STUDENT' ? 'mb-8 max-w-3xl' : 'mb-8 max-w-md'}>
                 <div className={role === 'STUDENT' ? 'grid gap-4 sm:grid-cols-2' : undefined}>
                   <Field id="user-search" label={role === 'PARENT' ? t.searchParents : t.search}>
-                    <input
-                      id="user-search"
-                      type="search"
-                      autoComplete="off"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      aria-describedby="user-filter-count"
-                      className={controlClass}
-                    />
+                    <div className="relative">
+                      <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" strokeWidth={1.9} aria-hidden="true" />
+                      <input
+                        id="user-search"
+                        type="search"
+                        autoComplete="off"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        aria-describedby="user-filter-count"
+                        className={cn(controlClass, 'pl-12')}
+                      />
+                    </div>
                   </Field>
                   {role === 'STUDENT' && (
                     <Field id="user-class-filter" label={t.filterClass}>
@@ -298,6 +303,7 @@ export default function AdminUsersClient({ user, tab }: { user: ShellUser; tab?:
                         {group.items.map((u) => (
                           <Row
                             key={u.id}
+                            leading={<PersonAvatar name={u.name} />}
                             title={u.name}
                             meta={
                               <>

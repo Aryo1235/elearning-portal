@@ -277,7 +277,7 @@ export function QuizFormDialog({
                       <li key={i} className="flex items-start gap-4 border-t border-rule py-4">
                         <span
                           aria-hidden="true"
-                          className="w-8 shrink-0 pt-0.5 font-mono text-base font-medium text-muted tabular-nums"
+                          className="w-8 shrink-0 pt-0.5 text-base font-extrabold text-muted tabular-nums"
                         >
                           {pad(i + 1)}
                         </span>

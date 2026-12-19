@@ -1,23 +1,26 @@
 'use client'
 
-import { CircleCheck, ClipboardList, ListChecks } from 'lucide-react'
+import { BarChart3, CalendarDays, CircleCheck, ClipboardList, Clock, HelpCircle, ListChecks, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { AppShell, PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
 import { DeadlineDate, DurationDate, useDeadlineStatus } from '@/components/deadline'
-import { FocusBlock, FocusMeta, FocusSkeleton, FocusTitle } from '@/components/focus-block'
+import { FocusBlock, FocusFacts, FocusRow, FocusSkeleton, FocusTitle, StatTile } from '@/components/focus-block'
 import { buttonClasses } from '@/components/ui/button'
-import { MonoDate } from '@/components/ui/mono-date'
 import { Row, RowList } from '@/components/ui/rows'
-import { GradeScore } from '@/components/grade-score'
+import { GradeRing, PassLabel } from '@/components/grade-score'
+import { SubjectLabel } from '@/components/subject-label'
+import { subjectIcon } from '@/lib/subject-icon'
+import { averagePercentage } from '@/lib/progress'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { StatusText } from '@/components/ui/status'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
-import { dayAndMonth, formatDateTime } from '@/lib/format'
+import { formatDateTime, formatScore } from '@/lib/format'
 import { quizState } from '@/lib/quiz-status'
 import { useFetch, useNow } from '@/lib/use-fetch'
+import { cn } from '@/lib/utils'
 import type { StudentAssignment, StudentGrade, StudentQuiz } from '@/types/api'
 
-const sectionGap = 'mt-10 sm:mt-12'
+const sectionGap = 'mt-8 sm:mt-10'
 
 export default function StudentDashboardClient({ user }: { user: ShellUser }) {
   const { dict, locale } = useLanguage()
@@ -89,11 +92,6 @@ export default function StudentDashboardClient({ user }: { user: ShellUser }) {
         <FocusBlock
           label={focusLabel}
           icon={ListChecks}
-          aside={
-            quiz.timeLimit !== null ? (
-              <MonoDate big={quiz.timeLimit} small={dict.time.minutes} size="focus" inverse />
-            ) : undefined
-          }
           action={
             <Link href="/student/quizzes" className={buttonClasses('inverse')}>
               {quizState(quiz) === 'inProgress' ? dict.quizzes.resume : t.doQuiz}
@@ -101,15 +99,15 @@ export default function StudentDashboardClient({ user }: { user: ShellUser }) {
           }
         >
           <FocusTitle>{quiz.title}</FocusTitle>
-          <FocusMeta>
-            {quiz.subject.name}
-            <span aria-hidden="true"> · </span>
-            {fill(t.quizQuestions, { n: quiz._count.questions })}
-            {quiz.timeLimit !== null && (
-              // Batas waktu sudah tampil besar di kolom kiri (aria-hidden); di sini untuk pembaca layar.
-              <span className="sr-only">, {fill(dict.time.minutesLong, { n: quiz.timeLimit })}</span>
-            )}
-          </FocusMeta>
+          <FocusFacts
+            items={[
+              { key: 'subject', icon: subjectIcon(quiz.subject.name), text: quiz.subject.name },
+              { key: 'count', icon: HelpCircle, text: fill(t.quizQuestions, { n: quiz._count.questions }) },
+              ...(quiz.timeLimit !== null
+                ? [{ key: 'time', icon: Clock, text: fill(dict.time.minutesLong, { n: quiz.timeLimit }) }]
+                : []),
+            ]}
+          />
         </FocusBlock>
       )
     }
@@ -117,9 +115,8 @@ export default function StudentDashboardClient({ user }: { user: ShellUser }) {
     const status = deadlineStatus(assignment.deadline, now)
     return (
       <FocusBlock
-        label={focusLabel}
+        label={`${focusLabel}, ${status.label.toLowerCase()}`}
         icon={ClipboardList}
-        aside={<DeadlineDate deadline={assignment.deadline} size="focus" inverse />}
         action={
           <Link href="/student/assignments" className={buttonClasses('inverse')}>
             {t.doAssignment}
@@ -127,13 +124,17 @@ export default function StudentDashboardClient({ user }: { user: ShellUser }) {
         }
       >
         <FocusTitle>{assignment.title}</FocusTitle>
-        <FocusMeta>
-          {assignment.subject.name}
-          <span aria-hidden="true"> · </span>
-          <span className="font-medium text-inverse-ink">{status.label}</span>
-          <span aria-hidden="true"> · </span>
-          {fill(dict.time.due, { date: formatDateTime(assignment.deadline, locale) })}
-        </FocusMeta>
+        <FocusFacts
+          items={[
+            { key: 'subject', icon: subjectIcon(assignment.subject.name), text: assignment.subject.name },
+            { key: 'teacher', icon: UserRound, text: assignment.teacher.name },
+            {
+              key: 'due',
+              icon: CalendarDays,
+              text: fill(dict.time.due, { date: formatDateTime(assignment.deadline, locale) }),
+            },
+          ]}
+        />
       </FocusBlock>
     )
   }
@@ -147,121 +148,143 @@ export default function StudentDashboardClient({ user }: { user: ShellUser }) {
         title={assignment.title}
         meta={
           <>
-            {assignment.subject.name}
+            <SubjectLabel name={assignment.subject.name} />
             <span aria-hidden="true"> · </span>
             {assignment.teacher.name}
           </>
         }
         status={<StatusText tone={status.tone}>{status.label}</StatusText>}
         href="/student/assignments"
-        actionLabel={t.doAssignment}
       />
     )
   }
 
   const gradeList = grades.data ?? []
+  const average = averagePercentage(gradeList)
+
+  // Angka ringkasan dari data yang sama dengan daftar di bawahnya (DESIGN.md 5.2).
+  const stats = (
+    <>
+      <StatTile
+        icon={ClipboardList}
+        tone="due"
+        value={pending.length}
+        label={t.statAssignments}
+        href="/student/assignments"
+      />
+      <StatTile icon={ListChecks} value={pendingQuizzes.length} label={t.statQuizzes} href="/student/quizzes" />
+      <StatTile
+        icon={BarChart3}
+        value={grades.loading || grades.error || average === null ? '-' : formatScore(average, locale)}
+        label={t.statAverage}
+        href="/student/grades"
+      />
+    </>
+  )
 
   return (
     <AppShell user={user}>
       <PageHeader title={fill(t.greeting, { name: user.name ?? '' })} lead={lead} />
 
       {todoLoading ? (
-        <>
-          <FocusSkeleton label={t.focusNextAssignment} />
-          <div className={sectionGap}>
-            <ListSkeleton rows={3} />
-          </div>
-        </>
+        <FocusSkeleton label={t.focusNextAssignment} />
       ) : todoError ? (
         <ErrorState message={t.todoLoadError} onRetry={reloadTodo} cause={todoError} />
       ) : (
-        <>
-          {renderFocus()}
-
-          {todoAssignments.length + todoQuizzes.length > 0 && (
-            <section aria-labelledby="todo-heading" className={sectionGap}>
-              <SectionTitle id="todo-heading">{t.todo}</SectionTitle>
-              <RowList>
-                {todoAssignments.map(assignmentRow)}
-                {todoQuizzes.map((quiz) => (
-                  <Row
-                    key={quiz.id}
-                    leading={<DurationDate minutes={quiz.timeLimit} />}
-                    title={quiz.title}
-                    meta={
-                      <>
-                        {quiz.subject.name}
-                        <span aria-hidden="true"> · </span>
-                        {fill(t.quizRow, { n: quiz._count.questions })}
-                      </>
-                    }
-                    status={
-                      quizState(quiz) === 'inProgress' ? (
-                        <StatusText tone="due">{dict.quizzes.statusInProgress}</StatusText>
-                      ) : (
-                        <StatusText tone="muted">{t.quizNotTaken}</StatusText>
-                      )
-                    }
-                    href="/student/quizzes"
-                    actionLabel={quizState(quiz) === 'inProgress' ? dict.quizzes.resume : t.doQuiz}
-                  />
-                ))}
-              </RowList>
-            </section>
-          )}
-
-          {overdueRows.length > 0 && (
-            <section aria-labelledby="overdue-heading" className={sectionGap}>
-              <SectionTitle id="overdue-heading">{t.overdue}</SectionTitle>
-              <RowList>{overdueRows.map(assignmentRow)}</RowList>
-            </section>
-          )}
-        </>
+        <FocusRow stats={stats}>{renderFocus()}</FocusRow>
       )}
 
-      <section aria-labelledby="grades-heading" className={sectionGap}>
-        <SectionTitle
-          id="grades-heading"
-          action={
-            gradeList.length > 0 ? (
-              <Link href="/student/grades" className={buttonClasses('link')}>
-                {t.allGrades}
-              </Link>
-            ) : undefined
-          }
-        >
-          {t.recentGrades}
-        </SectionTitle>
+      <div className={cn(sectionGap, 'grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6')}>
+        <div className="min-w-0">
+          {todoLoading ? (
+            <ListSkeleton rows={3} />
+          ) : todoError ? null : (
+            <>
+              {todoAssignments.length + todoQuizzes.length > 0 && (
+                <section aria-labelledby="todo-heading">
+                  <SectionTitle id="todo-heading">{t.todo}</SectionTitle>
+                  <RowList>
+                    {todoAssignments.map(assignmentRow)}
+                    {todoQuizzes.map((quiz) => (
+                      <Row
+                        key={quiz.id}
+                        leading={<DurationDate minutes={quiz.timeLimit} />}
+                        title={quiz.title}
+                        meta={
+                          <>
+                            <SubjectLabel name={quiz.subject.name} />
+                            <span aria-hidden="true"> · </span>
+                            {fill(t.quizRow, { n: quiz._count.questions })}
+                          </>
+                        }
+                        status={
+                          quizState(quiz) === 'inProgress' ? (
+                            <StatusText tone="due">{dict.quizzes.statusInProgress}</StatusText>
+                          ) : (
+                            <StatusText tone="muted">{t.quizNotTaken}</StatusText>
+                          )
+                        }
+                        href="/student/quizzes"
+                      />
+                    ))}
+                  </RowList>
+                </section>
+              )}
 
-        {grades.loading ? (
-          <ListSkeleton rows={2} />
-        ) : grades.error ? (
-          <ErrorState message={t.gradesLoadError} onRetry={grades.reload} cause={grades.error} />
-        ) : gradeList.length === 0 ? (
-          <EmptyState message={t.recentGradesEmpty} />
-        ) : (
-          <RowList>
-            {gradeList.slice(0, 3).map((grade) => {
-              const { day, month } = dayAndMonth(grade.createdAt, locale)
-              return (
+              {overdueRows.length > 0 && (
+                <section
+                  aria-labelledby="overdue-heading"
+                  className={todoAssignments.length + todoQuizzes.length > 0 ? sectionGap : undefined}
+                >
+                  <SectionTitle id="overdue-heading">{t.overdue}</SectionTitle>
+                  <RowList>{overdueRows.map(assignmentRow)}</RowList>
+                </section>
+              )}
+            </>
+          )}
+        </div>
+
+        <section aria-labelledby="grades-heading" className="min-w-0">
+          <SectionTitle
+            id="grades-heading"
+            action={
+              gradeList.length > 0 ? (
+                <Link href="/student/grades" className={buttonClasses('link')}>
+                  {t.allGrades}
+                </Link>
+              ) : undefined
+            }
+          >
+            {t.recentGrades}
+          </SectionTitle>
+
+          {grades.loading ? (
+            <ListSkeleton rows={2} />
+          ) : grades.error ? (
+            <ErrorState message={t.gradesLoadError} onRetry={grades.reload} cause={grades.error} />
+          ) : gradeList.length === 0 ? (
+            <EmptyState message={t.recentGradesEmpty} icon={BarChart3} />
+          ) : (
+            <RowList>
+              {gradeList.slice(0, 3).map((grade) => (
                 <Row
                   key={grade.id}
-                  leading={<MonoDate big={day} small={month} />}
+                  leading={<GradeRing value={grade.percentage} kkm={grade.subject.kkm} />}
                   title={grade.assignment?.title ?? grade.quiz?.title}
                   meta={
                     <>
-                      {grade.subject.name}
-                      <span aria-hidden="true"> · </span>
                       {grade.assignment ? t.kindAssignment : t.kindQuiz}
+                      <span aria-hidden="true"> · </span>
+                      <SubjectLabel name={grade.subject.name} />
                     </>
                   }
-                  status={<GradeScore value={grade.percentage} kkm={grade.subject.kkm} align="right" />}
+                  status={<PassLabel value={grade.percentage} kkm={grade.subject.kkm} />}
                 />
-              )
-            })}
-          </RowList>
-        )}
-      </section>
+              ))}
+            </RowList>
+          )}
+        </section>
+      </div>
     </AppShell>
   )
 }

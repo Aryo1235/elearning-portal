@@ -1,5 +1,6 @@
 'use client'
 
+import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { AppShell, PageHeader, ShellUser } from '@/components/app-shell'
 import { Field, controlClass } from '@/components/ui/field'
@@ -7,15 +8,16 @@ import { MonoDate } from '@/components/ui/mono-date'
 import { Row, RowList } from '@/components/ui/rows'
 import { GradeScore } from '@/components/grade-score'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
+import { cn } from '@/lib/utils'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { dayAndMonth, formatDate } from '@/lib/format'
 import { useFetch } from '@/lib/use-fetch'
 import type { TeacherGrade } from '@/types/api'
 
-/** Kepala kolom bergaya label (DESIGN.md 5.1): 13px 500 `muted`, tanpa latar. */
-const th = 'px-4 pb-3 text-left align-bottom text-[13px] leading-[18px] font-medium whitespace-nowrap text-muted'
+/** Kepala kolom tabel (DESIGN.md 5.1): 13px tebal di latar `paper`. */
+const th = 'bg-paper px-4 py-3 text-left align-bottom text-[13px] leading-[18px] font-bold whitespace-nowrap text-muted'
 // Baseline: nama, judul, angka nilai, dan tanggal sejajar walau ukuran hurufnya berbeda.
-const td = 'px-4 py-5 align-baseline'
+const td = 'px-4 py-4 align-baseline'
 
 export default function TeacherGradesClient({ user }: { user: ShellUser }) {
   const { dict, locale } = useLanguage()
@@ -57,14 +59,17 @@ export default function TeacherGradesClient({ user }: { user: ShellUser }) {
         <div className="space-y-8">
           <div className="max-w-md">
             <Field id="grade-search" label={t.search}>
-              <input
-                id="grade-search"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-describedby={q ? 'grade-search-count' : undefined}
-                className={controlClass}
-              />
+              <div className="relative">
+                <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" strokeWidth={1.9} aria-hidden="true" />
+                <input
+                  id="grade-search"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  aria-describedby={q ? 'grade-search-count' : undefined}
+                  className={cn(controlClass, 'pl-12')}
+                />
+              </div>
             </Field>
             <p id="grade-search-count" role="status" className="mt-2 text-sm leading-[22px] text-muted">
               {q && grades.length > 0 ? fill(t.filteredCount, { shown: grades.length, total: all.length }) : ''}
@@ -76,12 +81,12 @@ export default function TeacherGradesClient({ user }: { user: ShellUser }) {
           ) : (
             <>
               {/* 768px ke atas: tabel terbuka. Bila lebih sempit dari isinya, scroll di wadahnya sendiri dengan kolom nama tetap. */}
-              <div className="hidden overflow-x-auto md:block">
-                <table className="w-full min-w-[640px] border-b border-rule text-left">
+              <div className="hidden overflow-x-auto rounded-[18px] border border-line bg-card md:block">
+                <table className="w-full min-w-[640px] text-left">
                   <caption className="sr-only">{t.teacherTitle}</caption>
                   <thead>
                     <tr>
-                      <th scope="col" className={`${th} sticky left-0 z-10 bg-paper pl-0`}>
+                      <th scope="col" className={`${th} sticky left-0 z-10 pl-5`}>
                         {t.colStudent}
                       </th>
                       <th scope="col" className={th}>
@@ -93,16 +98,16 @@ export default function TeacherGradesClient({ user }: { user: ShellUser }) {
                       <th scope="col" className={`${th} text-right`}>
                         {t.colScore}
                       </th>
-                      <th scope="col" className={`${th} pr-0`}>
+                      <th scope="col" className={`${th} pr-5`}>
                         {t.colDate}
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     {grades.map((g) => (
-                      <tr key={g.id} className="border-t border-rule">
-                        <th scope="row" className={`${td} sticky left-0 z-10 bg-paper pl-0 text-left font-normal`}>
-                          <p className="font-medium text-ink">{g.student.user.name}</p>
+                      <tr key={g.id} className="border-t border-line">
+                        <th scope="row" className={`${td} sticky left-0 z-10 bg-card pl-5 text-left font-normal`}>
+                          <p className="font-bold text-ink">{g.student.user.name}</p>
                           <p className="text-sm leading-[22px] text-muted">{g.student.user.email}</p>
                         </th>
                         <td className={`${td} whitespace-nowrap text-ink`}>{className(g)}</td>
@@ -117,7 +122,7 @@ export default function TeacherGradesClient({ user }: { user: ShellUser }) {
                         <td className={`${td} text-right`}>
                           <GradeScore value={g.percentage} kkm={g.subject.kkm} align="right" />
                         </td>
-                        <td className={`${td} pr-0 font-mono text-sm leading-[22px] whitespace-nowrap text-muted tabular-nums`}>
+                        <td className={`${td} pr-5 font-bold text-sm leading-[22px] whitespace-nowrap text-muted tabular-nums`}>
                           {formatDate(g.createdAt, locale)}
                         </td>
                       </tr>

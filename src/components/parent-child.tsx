@@ -53,7 +53,7 @@ interface FrameContext {
  * belum ada anak (UJ-64), dan id anak yang tidak tertaut (UJ-63; datanya tidak pernah dimuat).
  * Isi untuk anak terpilih dibuat oleh `children`, termasuk kepala halamannya; datanya dimuat ulang
  * setiap kali anak lain dipilih.
- * `beranda`: keadaan kosong memakai blok teal (hanya Beranda yang punya blok teal, DESIGN.md 5.3).
+ * `beranda`: keadaan kosong memakai blok teal (hanya Beranda yang punya blok teal, DESIGN.md 5.2).
  */
 export function ParentChildFrame({
   user,
