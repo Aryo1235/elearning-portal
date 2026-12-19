@@ -13,6 +13,7 @@ import { Field, FormMessage } from '@/components/ui/field'
 import { Row, RowList } from '@/components/ui/rows'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { StatusText } from '@/components/ui/status'
+import { SubjectLabel } from '@/components/subject-label'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { formatDateTime } from '@/lib/format'
 import { useFetch, useNow } from '@/lib/use-fetch'
@@ -136,7 +137,7 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
                     title={a.title}
                     meta={
                       <>
-                        {a.subject.name}
+                        <SubjectLabel name={a.subject.name} />
                         <span aria-hidden="true"> · </span>
                         {a.class.name}
                         {/* Tanggal mono di kiri disembunyikan dari pembaca layar, jadi tenggat ditulis di sini. */}
@@ -214,7 +215,7 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
             <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,4fr)]">
               <div>
                 <dt className="text-[13px] leading-[18px] font-medium text-muted">{dict.assignments.fieldDeadline}</dt>
-                <dd className="mt-1 font-mono text-base text-ink tabular-nums">{formatDateTime(selected.deadline, locale)}</dd>
+                <dd className="mt-1 font-bold text-base text-ink tabular-nums">{formatDateTime(selected.deadline, locale)}</dd>
                 <dd className="mt-0.5">
                   <StatusText tone="muted">
                     {!selected.isActive
@@ -227,7 +228,7 @@ export default function TeacherAssignmentsClient({ user }: { user: ShellUser }) 
               </div>
               <div>
                 <dt className="text-[13px] leading-[18px] font-medium text-muted">{dict.assignments.fieldMaxScore}</dt>
-                <dd className="mt-1 font-mono text-base text-ink tabular-nums">{selected.maxScore}</dd>
+                <dd className="mt-1 font-bold text-base text-ink tabular-nums">{selected.maxScore}</dd>
               </div>
               <div>
                 <dt className="text-[13px] leading-[18px] font-medium text-muted">{dict.assignments.type}</dt>

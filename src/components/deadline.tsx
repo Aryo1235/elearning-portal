@@ -13,7 +13,7 @@ export interface DeadlineStatus {
 }
 
 /**
- * Status tenggat untuk siswa (DESIGN.md 2.3 dan 7): warna tanggal dan keterangan teksnya.
+ * Status tenggat untuk siswa (DESIGN.md 2.5 dan 5.3): warna tanggal dan keterangan teksnya.
  * Sudah dikumpulkan: ink. Lewat tenggat: danger. Dua hari atau kurang: due. Selain itu: muted.
  */
 export function useDeadlineStatus() {
@@ -65,7 +65,7 @@ export function SubmissionTiming({ isLate }: { isLate: boolean }) {
   )
 }
 
-/** Tanggal tenggat dalam DM Mono untuk kolom kiri baris daftar atau blok fokus. */
+/** Petak tanggal tenggat untuk kolom kiri baris daftar, atau angka besar di blok fokus (DESIGN.md 5.3). */
 export function DeadlineDate({
   deadline,
   tone = 'ink',

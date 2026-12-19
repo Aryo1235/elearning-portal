@@ -7,6 +7,7 @@ import { GradeScore } from '@/components/grade-score'
 import { Row, RowList } from '@/components/ui/rows'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { StatusText } from '@/components/ui/status'
+import { SubjectLabel } from '@/components/subject-label'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { formatDate } from '@/lib/format'
 import { quizScore, quizState } from '@/lib/quiz-status'
@@ -39,7 +40,7 @@ export default function StudentQuizzesClient({ user }: { user: ShellUser }) {
 
   const meta = (quiz: StudentQuiz) => (
     <>
-      {quiz.subject.name}
+      <SubjectLabel name={quiz.subject.name} />
       <span aria-hidden="true"> · </span>
       {fill(t.questions, { n: quiz._count.questions })}
       <span aria-hidden="true"> · </span>

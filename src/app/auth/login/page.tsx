@@ -3,7 +3,17 @@
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { Eye, EyeOff, GraduationCap, LockKeyhole, Mail, Presentation, type LucideIcon } from 'lucide-react'
+import {
+  Eye,
+  EyeOff,
+  GraduationCap,
+  LockKeyhole,
+  Mail,
+  Presentation,
+  School,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Field, FormMessage, controlClass } from '@/components/ui/field'
 import { LanguageToggle } from '@/components/language-toggle'
@@ -60,8 +70,14 @@ export default function LoginPage() {
       {/* Panel teal (DESIGN.md 6). Di bawah 1024px menjadi pita atas tanpa daftar role. */}
       <section
         aria-labelledby="login-heading"
-        className="on-inverse flex flex-col bg-inverse px-5 pt-3 pb-8 text-inverse-ink sm:px-8 sm:pb-10 lg:col-span-7 lg:min-h-screen lg:px-14 lg:pt-6 lg:pb-14"
+        className="on-inverse relative isolate flex flex-col overflow-hidden bg-inverse px-5 pt-3 pb-8 text-inverse-ink sm:px-8 sm:pb-10 lg:col-span-7 lg:min-h-screen lg:px-14 lg:pt-6 lg:pb-14"
       >
+        {/* Ikon topi wisuda besar dan samar: motif yang sama dengan blok fokus Beranda, hanya di desktop. */}
+        <GraduationCap
+          className="absolute -right-16 -bottom-20 -z-10 hidden size-[420px] text-inverse-decor lg:block"
+          strokeWidth={1.1}
+          aria-hidden="true"
+        />
         <div className="flex min-h-11 items-center justify-between gap-4 lg:min-h-16">
           <Brand inverse />
           {/* Di bawah 640px label pendek (ID / EN), supaya "Bahasa Indonesia" tidak mematahkan nama di 320px. */}
@@ -82,7 +98,7 @@ export default function LoginPage() {
         <div className="mt-6 sm:mt-10 lg:mt-auto lg:pt-16">
           <h1
             id="login-heading"
-            className="max-w-[14em] text-[32px] leading-9 tracking-[-0.03em] text-balance lg:text-[44px] lg:leading-[48px]"
+            className="max-w-[14em] text-[32px] leading-9 font-extrabold tracking-[-0.02em] text-balance lg:text-[48px] lg:leading-[52px]"
           >
             {dict.auth.heading}
           </h1>
@@ -94,9 +110,9 @@ export default function LoginPage() {
             {roleFacts.map((fact) => (
               <li
                 key={fact.role}
-                className="grid grid-cols-[136px_1fr] gap-6 border-t border-inverse-surface py-5 text-base leading-[26px]"
+                className="grid grid-cols-[156px_1fr] gap-6 border-t border-inverse-surface py-5 text-base leading-[26px]"
               >
-                <span className="flex items-center gap-2.5 font-medium">
+                <span className="flex items-center gap-3 font-bold">
                   <RoleIcon role={fact.role} />
                   {dict.roles[fact.role]}
                 </span>
@@ -115,24 +131,24 @@ export default function LoginPage() {
 
         <div className="px-5 pt-8 pb-16 sm:px-8 sm:pt-12 lg:px-10 lg:pt-[12vh] lg:pb-24">
           <div className="w-full max-w-[420px] lg:mx-auto">
-            <h2 className="text-2xl leading-[30px] tracking-[-0.03em] text-ink sm:text-[28px] sm:leading-[34px]">
+            <h2 className="text-2xl leading-[30px] font-extrabold tracking-[-0.01em] text-ink sm:text-[28px] sm:leading-[34px]">
               {dict.auth.title}
             </h2>
             <p className="mt-2 text-base leading-[26px] text-ink">{dict.auth.subtitle}</p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-6">
               <fieldset>
-                <legend className="mb-2 text-[13px] leading-[18px] font-medium text-ink">{dict.auth.role}</legend>
+                <legend className="mb-2 text-[13px] leading-[18px] font-bold text-ink">{dict.auth.role}</legend>
                 {/* Radio asli supaya panah kiri dan kanan berpindah pilihan; tampilannya kontrol segmen. */}
-                <div className="flex gap-1 rounded-full bg-surface p-1">
+                <div className="flex gap-1 rounded-[14px] border border-line bg-card p-1">
                   {ROLES.map((value) => {
                     const selected = role === value
                     return (
                       <label
                         key={value}
                         className={cn(
-                          'flex min-h-11 min-w-fit flex-1 cursor-pointer items-center justify-center rounded-full px-2 text-[15px] leading-[18px] font-medium whitespace-nowrap transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink',
-                          selected ? 'bg-ink text-paper' : 'text-ink hover:bg-surface-strong',
+                          'flex min-h-11 min-w-fit flex-1 cursor-pointer items-center justify-center rounded-[10px] px-2 text-[15px] leading-[18px] font-bold whitespace-nowrap transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink',
+                          selected ? 'bg-ink text-paper' : 'text-ink hover:bg-ink-tint',
                         )}
                       >
                         <input
@@ -216,13 +232,18 @@ export default function LoginPage() {
 /** Ikon di kiri field login: menunjukkan isi field (email, kata sandi). */
 const fieldIcon = 'pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted'
 
-const ROLE_ICONS: Partial<Record<Role, LucideIcon>> = {
+const ROLE_ICONS: Record<Role, LucideIcon> = {
   STUDENT: GraduationCap,
   TEACHER: Presentation,
+  PARENT: UsersRound,
+  ADMIN: School,
 }
 
 function RoleIcon({ role }: { role: Role }) {
   const Icon = ROLE_ICONS[role]
-  if (!Icon) return null
-  return <Icon className="size-5 shrink-0 text-secondary" strokeWidth={1.75} aria-hidden="true" />
+  return (
+    <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-inverse-chip">
+      <Icon className="size-5 text-secondary" strokeWidth={1.9} />
+    </span>
+  )
 }

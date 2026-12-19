@@ -6,6 +6,7 @@ import { Row, RowList } from '@/components/ui/rows'
 import { GradeScore } from '@/components/grade-score'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
+import { subjectIcon } from '@/lib/subject-icon'
 import { dayAndMonth, formatDate, formatScore } from '@/lib/format'
 import { groupGradesBySubject } from '@/lib/grade-groups'
 import { averagePercentage } from '@/lib/progress'
@@ -51,6 +52,7 @@ export default function StudentGradesClient({ user }: { user: ShellUser }) {
             <section key={group.id} aria-labelledby={group.id}>
               <SectionTitle
                 id={group.id}
+                icon={subjectIcon(group.name)}
                 action={
                   <p className="text-sm leading-[22px] text-muted">
                     {/* Dengan satu mapel, rata-ratanya sama dengan yang sudah disebut di lead. */}

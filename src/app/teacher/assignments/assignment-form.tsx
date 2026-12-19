@@ -47,7 +47,7 @@ const fieldId: Record<FieldKey, string> = {
   attachment: 'a-attachment',
 }
 
-/** Atribut aksesibilitas untuk field yang bisa salah (DESIGN.md 5.5). */
+/** Atribut aksesibilitas untuk field yang bisa salah (DESIGN.md 5.8). */
 function invalidProps(id: string, error?: string) {
   return {
     'aria-invalid': error ? true : undefined,

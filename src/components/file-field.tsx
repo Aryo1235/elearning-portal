@@ -69,7 +69,7 @@ export function FileField({
         {file ? (
           <p className="text-base leading-[26px] text-ink">
             <span className="[overflow-wrap:anywhere]">{file.name}</span>{' '}
-            <span className="font-mono text-sm whitespace-nowrap text-muted tabular-nums">
+            <span className="font-bold text-sm whitespace-nowrap text-muted tabular-nums">
               {formatFileSize(file.size, locale)}
             </span>
           </p>

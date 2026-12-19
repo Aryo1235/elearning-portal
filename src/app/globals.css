@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
-/* Token dari DESIGN.md bagian 11: teal-on-paper dengan sekunder mustard, Urbanist, radius soft. Hanya tema terang. */
+/* Token dari DESIGN.md bagian 11: arah "Teal Segar", teal-on-paper dengan sekunder mustard, Urbanist. Hanya tema terang. */
 @theme {
   --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
 
   --color-paper: #f7f9f8;
   --color-surface: #ebf0ee;
@@ -25,9 +24,20 @@
   --color-due: #7a5600;
   --color-danger: #b42318;
 
+  /* Arah "Teal Segar" (DESIGN.md 2.2): kartu putih bergaris tipis dan petak ikon berwarna lembut. */
+  --color-card: #ffffff;
+  --color-line: #e1e8e6;
+  --color-ink-tint: #e3efed;
+  --color-ink-fill: #c6e0dc;
+  --color-secondary-fill: #f4d77e;
+  --color-danger-tint: #fde7e4;
+  --color-inverse-chip: #0b6570;
+  --color-inverse-decor: #0d6772;
+
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 20px;
+  --radius-card: 18px;
 
   --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -46,9 +56,12 @@ body {
 }
 
 h1,
-h2,
+h2 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
 h3 {
-  font-weight: 500;
+  font-weight: 700;
 }
 
 :focus-visible {

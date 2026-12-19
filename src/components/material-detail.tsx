@@ -37,7 +37,7 @@ export function groupBySubject(materials: Material[]) {
     .map(([name, items], index) => ({ key: String(index), name, items }))
 }
 
-/** Tanggal unggah dalam DM Mono untuk kolom kiri baris (motif identitas, DESIGN.md 7). */
+/** Petak tanggal unggah untuk kolom kiri baris (DESIGN.md 5.3). */
 export function MaterialDate({ createdAt }: { createdAt: string }) {
   const { locale } = useLanguage()
   const { day, month } = dayAndMonth(createdAt, locale)

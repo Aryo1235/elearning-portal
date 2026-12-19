@@ -10,6 +10,7 @@ import { Field, FormMessage } from '@/components/ui/field'
 import { Row, RowList } from '@/components/ui/rows'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
 import { StatusText } from '@/components/ui/status'
+import { SubjectLabel } from '@/components/subject-label'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { useFetch } from '@/lib/use-fetch'
 import type { TeacherOptions, TeacherQuiz } from '@/types/api'
@@ -82,7 +83,7 @@ export default function TeacherQuizzesClient({ user }: { user: ShellUser }) {
                 <>
                   {quiz.class.name}
                   <span aria-hidden="true"> · </span>
-                  {quiz.subject.name}
+                  <SubjectLabel name={quiz.subject.name} />
                   <span aria-hidden="true"> · </span>
                   {fill(dict.quizzes.questions, { n: quiz._count.questions })}
                   <span className="sr-only">

@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Dialog } from '@/components/ui/dialog'
 import { Field, FormMessage, controlClass, textareaClass } from '@/components/ui/field'
 import { MonoDate } from '@/components/ui/mono-date'
+import { PersonAvatar } from '@/components/ui/person-avatar'
 import { Row, RowList } from '@/components/ui/rows'
 import { Score } from '@/components/ui/score'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
@@ -28,7 +29,7 @@ type GradeErrors = { score?: string; feedback?: string; form?: string }
 /** Hasil simpan nilai dari server, dipakai sampai daftar selesai dimuat ulang. */
 type Graded = Pick<Submission, 'id' | 'submittedAt' | 'score' | 'feedback' | 'gradedAt'>
 
-/** Atribut aksesibilitas field: pesan galat menggantikan petunjuk (DESIGN.md 5.5). */
+/** Atribut aksesibilitas field: pesan galat menggantikan petunjuk (DESIGN.md 5.8). */
 function describedBy(id: string, error?: string) {
   return { 'aria-invalid': error ? true : undefined, 'aria-describedby': error ? `${id}-error` : `${id}-hint` }
 }
@@ -325,7 +326,7 @@ export default function AssignmentSubmissionsClient({ user, assignmentId }: { us
           {toGrade.length > 0 && (
             <section aria-labelledby="sub-to-grade">
               <SectionTitle id="sub-to-grade">
-                {t.groupToGrade} <span className="font-mono text-muted tabular-nums">{toGrade.length}</span>
+                {t.groupToGrade} <span className="font-bold text-muted tabular-nums">{toGrade.length}</span>
               </SectionTitle>
               <RowList>
                 {toGrade.map((r) => (
@@ -346,7 +347,7 @@ export default function AssignmentSubmissionsClient({ user, assignmentId }: { us
           {done.length > 0 && (
             <section aria-labelledby="sub-graded">
               <SectionTitle id="sub-graded">
-                {t.groupGraded} <span className="font-mono text-muted tabular-nums">{done.length}</span>
+                {t.groupGraded} <span className="font-bold text-muted tabular-nums">{done.length}</span>
               </SectionTitle>
               <RowList>
                 {done.map((r) => (
@@ -367,13 +368,14 @@ export default function AssignmentSubmissionsClient({ user, assignmentId }: { us
           {missing.length > 0 && (
             <section aria-labelledby="sub-missing">
               <SectionTitle id="sub-missing">
-                {t.groupNotSubmitted} <span className="font-mono text-muted tabular-nums">{missing.length}</span>
+                {t.groupNotSubmitted} <span className="font-bold text-muted tabular-nums">{missing.length}</span>
               </SectionTitle>
               <RowList label={t.groupNotSubmitted}>
                 {missing.map((r) => (
                   <Row
                     key={r.studentId}
                     titleAs="p"
+                    leading={<PersonAvatar name={r.name} />}
                     title={r.name}
                     meta={r.email}
                     status={
@@ -526,9 +528,9 @@ export default function AssignmentSubmissionsClient({ user, assignmentId }: { us
                       setErrors((prev) => ({ ...prev, score: undefined }))
                       setSavedNotice(false)
                     }}
-                    className={cn(controlClass, 'w-32 font-mono tabular-nums')}
+                    className={cn(controlClass, 'w-32 font-bold tabular-nums')}
                   />
-                  <span aria-hidden="true" className="font-mono text-base text-muted tabular-nums">
+                  <span aria-hidden="true" className="font-bold text-base text-muted tabular-nums">
                     /{maxScore}
                   </span>
                 </div>

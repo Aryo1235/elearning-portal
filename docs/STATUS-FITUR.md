@@ -557,7 +557,7 @@ Hasil: 80 pemeriksaan API lolos. Tanpa login 401; siswa, guru, dan orang tua 403
 Keputusan (14 Des 2026): KT-15 b) halaman analitik tidak dibuat; penggantinya angka ringkas di Beranda admin.
 
 - [x] API GET `/api/admin/stats` (hanya admin): jumlah akun guru, siswa, dan orang tua, jumlah kelas, dan jumlah mapel, masing-masing dipisah aktif dan nonaktif. Akun admin tidak dihitung. Kelima angka dibaca dalam satu transaksi REPEATABLE READ supaya berasal dari keadaan database yang sama
-- [x] Blok fokus Beranda admin berisi jumlah akun guru, siswa, dan orang tua (angka besar mustard DM Mono) dengan tombol Kelola akun. Jumlah akun mencakup akun nonaktif, sama seperti kalimat pembuka halaman Akun pengguna, dan akun nonaktif disebut terpisah di bawah angkanya ("2 nonaktif")
+- [x] Blok fokus Beranda admin berisi jumlah akun guru, siswa, dan orang tua (angka besar mustard) dengan tombol Kelola akun. Jumlah akun mencakup akun nonaktif, sama seperti kalimat pembuka halaman Akun pengguna, dan akun nonaktif disebut terpisah di bawah angkanya ("2 nonaktif")
 - [x] Di bawah blok fokus, bagian Kelas dan mata pelajaran: baris Kelas dan baris Mata pelajaran dengan jumlah aktif dan nonaktif, masing-masing mengarah ke Kelola kelas dan Kelola mapel
 - [x] Keadaan memuat (kerangka blok dan daftar), galat (pesan dan tombol Muat ulang), dan kosong (bila belum ada akun guru, siswa, atau orang tua, blok fokus menampilkan kalimat itu beserta langkah awal; kelas dan mapel kosong ditulis "Belum ada kelas" dan "Belum ada mata pelajaran")
 

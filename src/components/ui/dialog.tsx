@@ -20,7 +20,7 @@ interface DialogProps {
 
 /**
  * Dialog yang bisa ditutup dengan Escape, tombol tutup, atau klik di luar panel.
- * Fokus dikunci di dalam dialog dan dikembalikan ke tombol pembuka saat ditutup (DESIGN.md 5.6 dan 9.2).
+ * Fokus dikunci di dalam dialog dan dikembalikan ke tombol pembuka saat ditutup (DESIGN.md 5.10 dan 9.2).
  */
 export function Dialog({ open, onClose, title, description, children, footer, size = 'md' }: DialogProps) {
   const { dict } = useLanguage()
@@ -87,13 +87,13 @@ export function Dialog({ open, onClose, title, description, children, footer, si
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         className={cn(
-          'drop-in flex max-h-[92vh] w-full flex-col rounded-t-[20px] bg-paper shadow-[0_24px_48px_rgb(6_82_92/0.18)] sm:rounded-[20px]',
+          'drop-in flex max-h-[92vh] w-full flex-col rounded-t-[20px] bg-card shadow-[0_24px_48px_rgb(6_82_92/0.18)] sm:rounded-[20px]',
           size === 'lg' ? 'sm:max-w-[720px]' : 'sm:max-w-[560px]',
         )}
       >
         <div className="flex items-start justify-between gap-4 px-6 pt-6 sm:px-8 sm:pt-8">
           <div>
-            <h2 id={titleId} className="text-2xl leading-[30px] tracking-[-0.03em] text-ink">
+            <h2 id={titleId} className="text-2xl leading-[30px] font-extrabold tracking-[-0.01em] text-ink">
               {title}
             </h2>
             {description && (
@@ -106,7 +106,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
             type="button"
             onClick={onClose}
             aria-label={dict.common.close}
-            className="-mt-1 -mr-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink transition-colors duration-150 hover:bg-surface"
+            className="-mt-1 -mr-3 inline-flex size-11 shrink-0 items-center justify-center rounded-[12px] text-ink transition-colors duration-150 hover:bg-surface"
           >
             <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
           </button>

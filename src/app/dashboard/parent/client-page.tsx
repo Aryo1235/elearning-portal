@@ -1,21 +1,22 @@
 'use client'
 
-import { CircleCheck, ClipboardList } from 'lucide-react'
+import { BarChart3, BookOpen, CircleCheck, ClipboardList, ListChecks } from 'lucide-react'
 import Link from 'next/link'
 import { PageHeader, SectionTitle, ShellUser } from '@/components/app-shell'
-import { FocusBlock, FocusMeta, FocusSkeleton, FocusTitle } from '@/components/focus-block'
+import { FocusBlock, FocusMeta, FocusRow, FocusSkeleton, FocusTitle, StatTile } from '@/components/focus-block'
+import { GradeRing, PassLabel } from '@/components/grade-score'
 import { ParentChildFrame, childHref, useChildIdentity } from '@/components/parent-child'
 import { buttonClasses } from '@/components/ui/button'
 import { MonoDate } from '@/components/ui/mono-date'
 import { Row, RowList } from '@/components/ui/rows'
-import { Score } from '@/components/ui/score'
-import { ErrorState, ListSkeleton } from '@/components/ui/states'
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states'
+import { SubjectLabel } from '@/components/subject-label'
 import { fill, useLanguage } from '@/contexts/LanguageContext'
 import { formatScore } from '@/lib/format'
 import { useFetch } from '@/lib/use-fetch'
 import type { ChildGrades, ChildProgress, ParentChild } from '@/types/api'
 
-const sectionGap = 'mt-10 sm:mt-12'
+const sectionGap = 'mt-8 sm:mt-10'
 
 /**
  * Beranda orang tua (FR-ORT-01, FR-ORT-02): daftar anak yang tertaut, lalu ringkasan perkembangan
@@ -64,7 +65,7 @@ export default function ParentDashboardClient({ user, childId }: { user: ShellUs
 
 /**
  * Blok fokus dan ringkasan belajar satu anak. Blok fokus berisi tugas yang belum dikumpulkan dan nilai terbaru
- * (DESIGN.md 5.3), dari GET /api/parent/children/[id]/progress dan /grades (nilai urut terbaru dulu).
+ * (DESIGN.md 5.2), dari GET /api/parent/children/[id]/progress dan /grades (nilai urut terbaru dulu).
  */
 function ChildSummary({ child }: { child: ParentChild }) {
   const { dict, locale } = useLanguage()
@@ -99,83 +100,94 @@ function ChildSummary({ child }: { child: ParentChild }) {
   // Nilai persisnya tetap ditulis di kalimat di bawah judul.
   const percentBig = assignments.completion === null ? null : `${Math.floor(assignments.completion)}%`
 
+  const recent = gradeList.data.grades.slice(0, 3)
+
+  // Ringkasan belajar (FR-ORT-02) sebagai angka di samping blok fokus; nilainya sama dengan data perkembangan anak.
+  const stats = (
+    <>
+      <StatTile icon={BookOpen} value={materials.published} label={t.materialsTitle} />
+      <StatTile
+        icon={ListChecks}
+        value={`${quizzes.done}/${quizzes.total}`}
+        label={t.statQuizzes}
+        note={quizzes.total === 0 ? t.quizzesNone : quizzes.notDone > 0 ? fill(t.quizzesNotDone, { n: quizzes.notDone }) : undefined}
+      />
+      <StatTile
+        icon={BarChart3}
+        tone="due"
+        value={grades.average === null ? '-' : formatScore(grades.average, locale)}
+        label={t.statAverage}
+        note={grades.average === null ? t.gradesNone : fill(t.gradesMeta, { n: grades.count })}
+        href={childHref('/parent/grades', child.id)}
+      />
+    </>
+  )
+
   return (
     <>
-      <FocusBlock
-        label={focusLabel}
-        icon={left > 0 ? ClipboardList : CircleCheck}
-        aside={percentBig !== null ? <MonoDate big={percentBig} small={t.completion} size="focus" inverse /> : undefined}
-        // Tombol hanya bila sudah ada nilai untuk dilihat (DESIGN.md 5.3); menu Nilai tetap ada di sidebar.
-        action={
-          latest ? (
-            <Link href={childHref('/parent/grades', child.id)} className={buttonClasses('inverse')}>
-              {t.viewGrades}
-            </Link>
-          ) : undefined
-        }
-      >
-        <FocusTitle>
-          {assignments.total === 0
-            ? t.assignmentsNone
-            : left > 0
-              ? fill(t.assignmentsLeft, { n: left })
-              : t.assignmentsAllDone}
-        </FocusTitle>
-        {percent !== null && (
-          <FocusMeta>
-            {fill(t.assignmentsMeta, { submitted: assignments.submitted, total: assignments.total, percent })}
-          </FocusMeta>
-        )}
-        {latest && (
-          <FocusMeta>
-            {fill(t.latestGrade, {
-              title: latest.assignment?.title ?? latest.quiz?.title ?? '',
-              subject: latest.subject.name,
-              score: formatScore(latest.percentage, locale),
-            })}
-          </FocusMeta>
-        )}
-      </FocusBlock>
+      <FocusRow stats={stats}>
+        <FocusBlock
+          label={focusLabel}
+          icon={left > 0 ? ClipboardList : CircleCheck}
+          aside={percentBig !== null ? <MonoDate big={percentBig} small={t.completion} size="focus" inverse /> : undefined}
+          // Tombol hanya bila sudah ada nilai untuk dilihat (DESIGN.md 5.2); menu Nilai tetap ada di sidebar.
+          action={
+            latest ? (
+              <Link href={childHref('/parent/grades', child.id)} className={buttonClasses('inverse')}>
+                {t.viewGrades}
+              </Link>
+            ) : undefined
+          }
+        >
+          <FocusTitle>
+            {assignments.total === 0
+              ? t.assignmentsNone
+              : left > 0
+                ? fill(t.assignmentsLeft, { n: left })
+                : t.assignmentsAllDone}
+          </FocusTitle>
+          {percent !== null && (
+            <FocusMeta>
+              {fill(t.assignmentsMeta, { submitted: assignments.submitted, total: assignments.total, percent })}
+            </FocusMeta>
+          )}
+        </FocusBlock>
+      </FocusRow>
 
-      <section aria-labelledby="summary-heading" className={sectionGap}>
-        <SectionTitle id="summary-heading">{t.summaryTitle}</SectionTitle>
-        {/* Angka jumlah ditulis apa adanya (String), tanpa nol di depan seperti pada tanggal. */}
-        <RowList>
-          <Row
-            leading={<MonoDate big={String(materials.published)} small={materials.published === 1 ? t.materialsUnitOne : t.materialsUnit} />}
-            title={
-              <>
-                {t.materialsTitle}
-                <span className="sr-only">: {materials.published}</span>
-              </>
-            }
-            meta={t.materialsMeta}
-          />
-          <Row
-            leading={<MonoDate big={String(quizzes.done)} small={fill(t.ofTotal, { n: quizzes.total })} />}
-            title={
-              <>
-                {t.quizzesTitle}
-                <span className="sr-only">
-                  : {quizzes.done} {fill(t.ofTotal, { n: quizzes.total })}
-                </span>
-              </>
-            }
-            meta={
-              quizzes.total === 0
-                ? t.quizzesNone
-                : quizzes.notDone > 0
-                  ? fill(t.quizzesNotDone, { n: quizzes.notDone })
-                  : t.quizzesAllDone
-            }
-          />
-          <Row
-            leading={<MonoDate big={String(grades.count)} small={grades.count === 1 ? t.gradesUnitOne : t.gradesUnit} />}
-            title={t.gradesTitle}
-            meta={grades.average === null ? t.gradesNone : fill(t.gradesMeta, { n: grades.count })}
-            status={grades.average !== null ? <Score value={grades.average} max={100} size="md" /> : undefined}
-          />
-        </RowList>
+      <section aria-labelledby="recent-heading" className={sectionGap}>
+        <SectionTitle
+          id="recent-heading"
+          action={
+            recent.length > 0 ? (
+              <Link href={childHref('/parent/grades', child.id)} className={buttonClasses('link')}>
+                {t.viewGrades}
+              </Link>
+            ) : undefined
+          }
+        >
+          {t.recentGrades}
+        </SectionTitle>
+        {recent.length === 0 ? (
+          <EmptyState message={t.gradesNone} icon={BarChart3} />
+        ) : (
+          <RowList>
+            {recent.map((grade) => (
+              <Row
+                key={grade.id}
+                leading={<GradeRing value={grade.percentage} kkm={grade.subject.kkm} />}
+                title={grade.assignment?.title ?? grade.quiz?.title}
+                meta={
+                  <>
+                    {grade.assignment ? dict.studentDashboard.kindAssignment : dict.studentDashboard.kindQuiz}
+                    <span aria-hidden="true"> · </span>
+                    <SubjectLabel name={grade.subject.name} />
+                  </>
+                }
+                status={<PassLabel value={grade.percentage} kkm={grade.subject.kkm} />}
+              />
+            ))}
+          </RowList>
+        )}
       </section>
     </>
   )
